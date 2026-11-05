@@ -15,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
 }
 
+require_once 'auth_check.php';
 require_once 'db_connect.php';
 
 if (!isset($connect) || !$connect) {

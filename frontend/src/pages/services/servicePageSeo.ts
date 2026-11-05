@@ -34,7 +34,7 @@ const PRIMARY_AREAS = [
   { slug: 'gaur-city-2', label: 'Gaur City 2' },
   { slug: 'greater-noida-west', label: 'Greater Noida West' },
   { slug: 'noida-extension', label: 'Noida Extension' },
-  { slug: 'gaur-city-1', label: 'Ace City' }
+  { slug: 'greater-noida-west', label: 'Ace City' }
 ];
 
 const PRIMARY_NEIGHBORHOODS = [

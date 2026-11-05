@@ -24,7 +24,18 @@ export const ShopPage: React.FC<ShopPageProps> = ({ isLoggedIn }) => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<ProductCategory | 'All'>('All');
-  const [cart, setCart] = useState<{ product: Product; qty: number }[]>([]);
+  const [cart, setCart] = useState<{ product: Product; qty: number }[]>(() => {
+    try {
+      const saved = sessionStorage.getItem('shop_cart');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    sessionStorage.setItem('shop_cart', JSON.stringify(cart));
+  }, [cart]);
 
   useEffect(() => {
     getProductsFromDb().then(p => {

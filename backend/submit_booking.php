@@ -2,9 +2,16 @@
 // submit_booking.php - Safe Database Handler for Customer Bookings
 header('Content-Type: application/json');
 
-// Enable CORS for cross-domain React app submissions
-if (isset($_SERVER['HTTP_ORIGIN'])) {
-    header("Access-Control-Allow-Origin: " . $_SERVER['HTTP_ORIGIN']);
+// Enable CORS for cross-domain React app submissions safely
+$allowed_origins = [
+    'https://www.kselectrical.in',
+    'https://kselectrical.in',
+    'http://localhost:5173',
+    'http://localhost:3000'
+];
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if (in_array($origin, $allowed_origins)) {
+    header("Access-Control-Allow-Origin: " . $origin);
 } else {
     header("Access-Control-Allow-Origin: https://www.kselectrical.in");
 }
@@ -24,19 +31,31 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// 1. Gather and Sanitize Input
+// 1. Gather and Sanitize Input (supporting direct fields and common aliases)
 $customer_name = isset($_POST['customer_name']) ? trim(strip_tags($_POST['customer_name'])) : '';
 $phone = isset($_POST['phone']) ? trim(strip_tags($_POST['phone'])) : '';
 $alternate_phone = isset($_POST['alternate_phone']) ? trim(strip_tags($_POST['alternate_phone'])) : '';
-$service_type = isset($_POST['service_type']) ? trim(strip_tags($_POST['service_type'])) : '';
+
+$service_type = isset($_POST['service_type']) ? trim(strip_tags($_POST['service_type'])) : (isset($_POST['services']) ? trim(strip_tags($_POST['services'])) : '');
 if (strlen($service_type) > 250) {
     $service_type = substr($service_type, 0, 247) . '...';
 }
+
 $address = isset($_POST['address']) ? trim(strip_tags($_POST['address'])) : '';
-$area = isset($_POST['area']) ? trim(strip_tags($_POST['area'])) : '';
+$area = isset($_POST['area']) ? trim(strip_tags($_POST['area'])) : (isset($_POST['location']) ? trim(strip_tags($_POST['location'])) : '');
+
 $preferred_date = isset($_POST['preferred_date']) ? trim(strip_tags($_POST['preferred_date'])) : '';
 $preferred_time = isset($_POST['preferred_time']) ? trim(strip_tags($_POST['preferred_time'])) : '';
-$subtotal = isset($_POST['subtotal']) ? floatval($_POST['subtotal']) : 0.00;
+
+if (empty($preferred_date) && isset($_POST['date_time'])) {
+    $dt_parts = explode(' at ', $_POST['date_time']);
+    $preferred_date = trim($dt_parts[0]);
+    if (isset($dt_parts[1]) && empty($preferred_time)) {
+        $preferred_time = trim($dt_parts[1]);
+    }
+}
+
+$subtotal = isset($_POST['subtotal']) ? floatval($_POST['subtotal']) : (isset($_POST['total_amount']) ? floatval($_POST['total_amount']) : 0.00);
 $items_json = isset($_POST['items_json']) ? trim($_POST['items_json']) : null;
 
 // 2. Field Validations & Sensible Defaults

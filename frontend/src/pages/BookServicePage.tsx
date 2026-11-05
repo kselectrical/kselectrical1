@@ -16,21 +16,22 @@ interface ServiceOption {
   name: string;
   category: string;
   icon: string;
+  price: number;
   popular?: boolean;
 }
 
 const POPULAR_SERVICES: ServiceOption[] = [
-  { id: 'ac-service', name: 'AC Service & Repair', category: 'AC Services', icon: '❄️', popular: true },
-  { id: 'electrician-service', name: 'Electrician & Wiring', category: 'Electrical', icon: '🔌', popular: true },
-  { id: 'ro-service', name: 'RO Water Purifier Service', category: 'RO Services', icon: '💧', popular: true },
-  { id: 'washing-machine-repair', name: 'Washing Machine Repair', category: 'Appliances', icon: '🧺' },
-  { id: 'refrigerator-repair', name: 'Refrigerator Repair', category: 'Appliances', icon: '🧊' },
-  { id: 'geyser-service', name: 'Geyser Service & Install', category: 'Heating', icon: '♨️' },
-  { id: 'chimney-service', name: 'Kitchen Chimney Service', category: 'Kitchen', icon: '🌬️' },
-  { id: 'fan-service', name: 'Fan & Light Repair', category: 'Electrical', icon: '🌀' },
-  { id: 'microwave-service', name: 'Microwave Oven Repair', category: 'Appliances', icon: '🍿' },
-  { id: 'ac-on-rent', name: 'AC on Rent', category: 'AC Services', icon: '⚡' },
-  { id: 'custom-service', name: 'Other / Custom Service', category: 'Other', icon: '⚙️' }
+  { id: 'ac-service', name: 'AC Service & Repair', category: 'AC Services', icon: '❄️', price: 499, popular: true },
+  { id: 'electrician-service', name: 'Electrician & Wiring', category: 'Electrical', icon: '🔌', price: 299, popular: true },
+  { id: 'ro-service', name: 'RO Water Purifier Service', category: 'RO Services', icon: '💧', price: 499, popular: true },
+  { id: 'washing-machine-repair', name: 'Washing Machine Repair', category: 'Appliances', icon: '🧺', price: 399 },
+  { id: 'refrigerator-repair', name: 'Refrigerator Repair', category: 'Appliances', icon: '🧊', price: 399 },
+  { id: 'geyser-service', name: 'Geyser Service & Install', category: 'Heating', icon: '♨️', price: 349 },
+  { id: 'chimney-service', name: 'Kitchen Chimney Service', category: 'Kitchen', icon: '🌬️', price: 499 },
+  { id: 'fan-service', name: 'Fan & Light Repair', category: 'Electrical', icon: '🌀', price: 199 },
+  { id: 'microwave-service', name: 'Microwave Oven Repair', category: 'Appliances', icon: '🍿', price: 349 },
+  { id: 'ac-on-rent', name: 'AC on Rent', category: 'AC Services', icon: '⚡', price: 999 },
+  { id: 'custom-service', name: 'Other / Custom Service', category: 'Other', icon: '⚙️', price: 299 }
 ];
 
 const TIME_SLOTS = [
@@ -244,12 +245,25 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
       return found ? found.name : id;
     });
 
-    const itemsForBooking = chosenServiceNames.map((svcName, idx) => ({
-      serviceId: selectedServices[idx] || `svc-${idx}`,
-      serviceName: svcName,
-      price: 299, // Inspection base fee
-      quantity: 1
-    }));
+    const itemsForBooking = selectedServices.map((id, idx) => {
+      if (id === 'custom-service') {
+        return {
+          serviceId: 'custom-service',
+          serviceName: customServiceName.trim() || 'Custom Service',
+          price: 299,
+          quantity: 1
+        };
+      }
+      const found = POPULAR_SERVICES.find(s => s.id === id);
+      return {
+        serviceId: id,
+        serviceName: found ? found.name : (chosenServiceNames[idx] || id),
+        price: found?.price || 299,
+        quantity: 1
+      };
+    });
+
+    const calculatedSubtotal = itemsForBooking.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
     const bookingPayload: Omit<BookingData, 'id' | 'createdAt' | 'status'> = {
       customerName: name.trim(),
@@ -258,7 +272,7 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
       selectedLocation: location,
       dateTime: `${date} (${timeSlot})`,
       items: itemsForBooking,
-      subtotal: 299,
+      subtotal: calculatedSubtotal,
       problemDescription: problemDescription.trim() || undefined,
       photoBase64: photoBase64 || undefined
     };
@@ -284,9 +298,13 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
         params.append('service_type', chosenServiceNames.join(', '));
         params.append('preferred_date', date);
         params.append('preferred_time', timeSlot);
+        params.append('subtotal', String(calculatedSubtotal));
         params.append('problem_description', problemDescription.trim());
+        if (photoBase64) {
+          params.append('items_json', JSON.stringify({ photoAttached: true, count: itemsForBooking.length }));
+        }
 
-        fetch('/backend/create_booking.php', {
+        fetch('/backend/submit_booking.php', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: params
@@ -306,6 +324,7 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
 *Services Requested:*
 ${chosenServiceNames.map(s => `• ${s}`).join('\n')}
 
+*Estimated Subtotal:* ₹${calculatedSubtotal}
 *Preferred Date:* ${date}
 *Preferred Time Slot:* ${timeSlot}
 *Doorstep Address:* ${address.trim()}
@@ -314,7 +333,8 @@ ${problemDescription.trim() ? `*Problem Description:* ${problemDescription.trim(
 Please confirm technician dispatch. Thank you!`;
 
       const encodedText = encodeURIComponent(textMessage);
-      const waUrl = `https://api.whatsapp.com/send?phone=919625724903&text=${encodedText}`;
+      const cleanWaPhone = (businessConfig.contacts[0] || '7895321472').replace(/\D/g, '');
+      const waUrl = `https://api.whatsapp.com/send?phone=91${cleanWaPhone}&text=${encodedText}`;
       setWhatsappLink(waUrl);
 
       // 4. Update local state to show confirmation card

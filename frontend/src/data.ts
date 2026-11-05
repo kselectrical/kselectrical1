@@ -21,7 +21,7 @@ export const businessConfig: BusinessConfig = {
   contacts: ['7895321472', '9625724903'],
   email: 'kselectrical004@gmail.com',
   website: 'www.kselectrical.in',
-  reviewLink: 'https://reviewthis.biz/b4d5f51f',
+  reviewLink: 'https://maps.google.com/?cid=12154388435165985055',
   serviceAreas: ['Gaur City 1', 'Gaur City 2', 'Noida Extension', 'Ghaziabad'],
   logoUrl: '/log.png',
   profileUrl: '/profile.webp'

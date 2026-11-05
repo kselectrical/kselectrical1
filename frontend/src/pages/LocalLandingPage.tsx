@@ -45,6 +45,8 @@ const normalizeLocationName = (slug: string): string => {
   if (slug === 'gaur-city-2') return 'Gaur City 2';
   if (slug === 'noida-extension') return 'Noida Extension';
   if (slug === 'greater-noida-west') return 'Greater Noida West';
+  if (slug === 'crossing-republik' || slug === 'crossings-republik') return 'Crossing Republik';
+  if (slug === 'ghaziabad') return 'Ghaziabad';
   
   return slug
     .split('-')
@@ -57,7 +59,9 @@ const VALID_HUBS = [
   'gaur-city-2',
   'noida-extension',
   'greater-noida-west',
+  'crossing-republik',
   'crossings-republik',
+  'ghaziabad',
   'indirapuram',
   'vaishali',
   'vasundhara',

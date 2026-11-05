@@ -1,5 +1,6 @@
 <?php
 // setup.php - Interactive Database Installer for KS Electrical and AC Services
+require_once 'auth_check.php';
 
 // Disable mysqli exceptions for PHP 8.1+ compatibility
 @mysqli_report(MYSQLI_REPORT_OFF);

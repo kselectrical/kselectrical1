@@ -173,7 +173,7 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
             "@type": "EmergencyService",
             "name": "24x7 Emergency Electrician Greater Noida West - KS Electrical",
             "image": "https://kselectrical.in/log.webp",
-            "telephone": "+91-9625724903",
+            "telephone": "+91-7895321472",
             "priceRange": "₹399 - ₹999",
             "address": {
               "@type": "PostalAddress",

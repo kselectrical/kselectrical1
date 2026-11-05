@@ -15,6 +15,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_once 'auth_check.php';
+}
+
 $file = __DIR__ . '/branding.json';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

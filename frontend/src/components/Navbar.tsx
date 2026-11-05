@@ -12,7 +12,7 @@ interface NavbarProps {
   cartCount: number;
   onCartClick: () => void;
   isLoggedIn: boolean;
-  userRole: 'customer' | 'admin' | null;
+  userRole: 'customer' | 'admin' | 'technician' | null;
   currentUser: { name: string; email?: string; photoUrl: string; phone?: string } | null;
   onLoginClick: () => void;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -24,9 +24,11 @@ interface NavbarProps {
 }
 
 const LOCATIONS = [
-  'H37, Block H, Saket, New Delhi',
   'Gaur City 1, Noida Extension, UP',
   'Gaur City 2, Noida Extension, UP',
+  'Greater Noida West, UP',
+  'Crossing Republik, Ghaziabad, UP',
+  'Indirapuram, Ghaziabad, UP',
   'Siddharth Vihar, Ghaziabad, UP',
   'Sector 62, Noida, UP'
 ];

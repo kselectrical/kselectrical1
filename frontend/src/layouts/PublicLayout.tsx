@@ -13,7 +13,7 @@ interface PublicLayoutProps {
   setSelectedLocation: (loc: string) => void;
   cartCount: number;
   isLoggedIn: boolean;
-  userRole: 'customer' | 'admin' | null;
+  userRole: 'customer' | 'admin' | 'technician' | null;
   currentUser: { name: string; email?: string; photoUrl: string; phone?: string } | null;
   onLoginClick: () => void;
   onLogoutClick: () => void;

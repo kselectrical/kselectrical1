@@ -153,6 +153,14 @@ export const Requests: React.FC<RequestsProps> = ({
                           Note: {booking.problemDescription}
                         </p>
                       )}
+                      {booking.photoBase64 && (
+                        <div className="mt-1.5 flex items-center gap-1.5">
+                          <a href={booking.photoBase64} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[9px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            View Customer Photo
+                          </a>
+                        </div>
+                      )}
                       <div className="text-[9px] text-gray-400 font-bold mt-1.5 block leading-none">
                         Schedule: <span className="text-gray-700">{booking.dateTime}</span>
                       </div>

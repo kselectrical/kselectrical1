@@ -85,7 +85,23 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
       return b.items.map(item => {
         // Find catalog service to fetch warranty duration
         const catalogService = services.find(s => s.id === item.serviceId);
-        const warrantyDays = catalogService?.warranty.toLowerCase().includes('90') ? 90 : 30;
+        let warrantyDays = 30;
+        if (catalogService?.warranty) {
+          const wStr = catalogService.warranty.toLowerCase();
+          const match = wStr.match(/(\d+)\s*(days?|months?|years?)/);
+          if (match) {
+            const val = parseInt(match[1], 10);
+            if (match[2].startsWith('year')) warrantyDays = val * 365;
+            else if (match[2].startsWith('month')) warrantyDays = val * 30;
+            else warrantyDays = val;
+          } else if (wStr.includes('180')) {
+            warrantyDays = 180;
+          } else if (wStr.includes('90')) {
+            warrantyDays = 90;
+          } else if (wStr.includes('15')) {
+            warrantyDays = 15;
+          }
+        }
         
         const bookingDate = new Date(b.createdAt || b.dateTime);
         const expiryDate = new Date(bookingDate.getTime() + warrantyDays * 24 * 60 * 60 * 1000);
@@ -131,7 +147,9 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
         await saveCustomerToCloud({
           name: editName,
           phone: savePhone,
-          photoUrl: currentUser.photoUrl
+          photoUrl: currentUser.photoUrl,
+          address: editAddress,
+          email: editEmail
         });
       } catch (err) {
         console.warn("Could not save to Cloud store:", err);

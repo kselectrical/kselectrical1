@@ -283,11 +283,17 @@ Please dispatch a technician. Thank you!`;
       bookingParams.append('customer_name', formData.name);
       bookingParams.append('phone', formData.phone);
       bookingParams.append('address', formData.address);
+      bookingParams.append('area', selectedLocation);
       bookingParams.append('location', selectedLocation);
+      bookingParams.append('service_type', cartItems.map(i => `${i.serviceName} x${i.quantity}`).join(', '));
+      bookingParams.append('services', cartItems.map(i => `${i.serviceName} x${i.quantity}`).join(', '));
+      bookingParams.append('preferred_date', formData.date);
+      bookingParams.append('preferred_time', formData.timeSlot);
+      bookingParams.append('subtotal', String(finalCalculatedPrice));
+      bookingParams.append('total_amount', String(finalCalculatedPrice));
       bookingParams.append('date_time', `${formData.date} at ${formData.timeSlot.split('(')[0].trim()}`);
       bookingParams.append('urgency', formData.urgency);
-      bookingParams.append('services', cartItems.map(i => `${i.serviceName} x${i.quantity}`).join(', '));
-      bookingParams.append('total_amount', String(finalCalculatedPrice));
+      bookingParams.append('items_json', JSON.stringify(cartItems));
 
       fetch('/backend/submit_booking.php', {
         method: 'POST',

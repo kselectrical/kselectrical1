@@ -16,7 +16,7 @@ if ($_POST) {
     
     // Set your secure username and hashed password
     $correct_username = "admin";
-    $correct_password_hash = '$2y$10$T68zsQzLgKuF6Jpyk4m7He39bU3vN1WGq06SQtNwaFHf.WSwwVzaS'; // Hash for KSElectrical@2026
+    $correct_password_hash = '$2y$10$T68zsQzLgKuF6Jpyk4m7He39bU3vN1WGq06SQtNwaFHf.WSwwVzaS';
     
     if ($username === $correct_username && password_verify($password, $correct_password_hash)) {
         $_SESSION['logged_in'] = true;

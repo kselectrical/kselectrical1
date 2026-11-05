@@ -193,9 +193,9 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
                 <div className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 shrink-0">
                   <MapPin size={13} />
                 </div>
-                <span className="leading-snug text-[11px]">
-                  Gaur City 1, Greater Noida West, Noida Extension, UP 201301
-                </span>
+                <a href="https://maps.google.com/?cid=12154388435165985055" target="_blank" rel="noopener noreferrer" className="leading-snug text-[11px] hover:text-white hover:underline">
+                  📍 Gaur City 1, Greater Noida West, UP 201301 (View on Google Maps)
+                </a>
               </div>
 
               {/* Phone — full row is clickable to fix dead click zones */}
@@ -225,7 +225,7 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
             <div className="pt-3 border-t border-slate-800/60 text-left space-y-4">
               <div className="flex flex-col sm:flex-row gap-3">
                 <a 
-                  href={businessConfig.reviewLink || "https://reviewthis.biz/b4d5f51f"}
+                  href={businessConfig.reviewLink || "https://maps.google.com/?cid=12154388435165985055"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center space-x-2 bg-yellow-500 hover:bg-yellow-600 text-slate-900 px-4 py-2.5 rounded-2xl text-xs font-semibold transition-all duration-200 shadow-button hover:shadow-card-hover active:scale-95 cursor-pointer w-full sm:w-auto"

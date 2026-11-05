@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Briefcase, Phone, MapPin, User, Star, CheckCircle } from 'lucide-react';
+import { db } from '../firebase';
+import { collection, addDoc } from 'firebase/firestore';
 
 export const CareersPage: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -90,7 +92,17 @@ export const CareersPage: React.FC = () => {
     bodyData.append('note', formData.note);
     bodyData.append('photo', photoFile);
 
-    // Proceed directly to WhatsApp application (since PHP server is decommissioned)
+    // Submit to backend
+    fetch('/backend/submit_technician.php', { method: 'POST', body: bodyData }).catch(() => {});
+    if (db) {
+      addDoc(collection(db, 'technicians'), {
+        name: formData.name, phone: formData.phone, role: formData.role,
+        experience: formData.experience, location: formData.location,
+        current_employment: formData.current_employment,
+        preferred_locations: formData.preferred_locations,
+        note: formData.note, submittedAt: new Date().toISOString()
+      }).catch(() => {});
+    }
     const phoneNum = "917895321472"; // Kaushindra Singh's WhatsApp
     const message = `Hello KS Electrical, I would like to apply for a job role.\n\n*Application Details:*\n- *Name:* ${formData.name}\n- *Phone:* ${formData.phone}\n- *Role Applied:* ${formData.role}\n- *Experience:* ${formData.experience} Years\n- *Current Location:* ${formData.location}\n- *Current Employment:* ${formData.current_employment}\n- *Preferred Locations:* ${formData.preferred_locations}\n- *Additional Notes:* ${formData.note || 'None'}`;
     

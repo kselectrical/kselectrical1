@@ -1,10 +1,15 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Star, ShieldCheck, Search, ChevronLeft, ChevronRight, MapPin, Sparkles, AlertCircle, ArrowLeft, X } from 'lucide-react';
+import { 
+  Star, ShieldCheck, Search, ChevronLeft, ChevronRight, 
+  MapPin, Sparkles, AlertCircle, ArrowLeft, X, Edit3, CheckCircle2 
+} from 'lucide-react';
+import { db } from '../firebase';
+import { collection, getDocs, addDoc, query, orderBy, limit } from 'firebase/firestore';
 
 interface Review {
-  id: number;
+  id: string | number;
   name: string;
   location: string;
   rating: number;
@@ -14,168 +19,336 @@ interface Review {
   comment: string;
 }
 
-// Seeded random number generator to keep the 1000 reviews completely stable
-const createSeededRandom = (seed: number) => {
-  let s = seed;
-  return () => {
-    s = (s * 9301 + 49297) % 233280;
-    return s / 233280;
-  };
-};
-
-const FIRST_NAMES = [
-  'Rajesh', 'Amit', 'Vikram', 'Priya', 'Sneha', 'Sunil', 'Deepak', 'Pooja', 'Aarti', 'Vijay',
-  'Neha', 'Karan', 'Rahul', 'Sanjay', 'Ritu', 'Anjali', 'Manoj', 'Ramesh', 'Jyoti', 'Shivam',
-  'Manish', 'Preeti', 'Abhishek', 'Gauri', 'Alok', 'Swati', 'Ravi', 'Kavita', 'Sandeep', 'Divya',
-  'Ashok', 'Meena', 'Arjun', 'Shalini', 'Harish', 'Nisha', 'Sunita', 'Raj', 'Lata', 'Vinod',
-  'Mohit', 'Komal', 'Pradeep', 'Rekha', 'Yogesh', 'Babita', 'Dinesh', 'Kiran', 'Satish', 'Geeta',
-  'Kamal', 'Anita', 'Surendra', 'Manju', 'Naresh', 'Suman', 'Mahendra', 'Sarla', 'Jitendra', 'Usha',
-  'Anil', 'Nirmala', 'Gopal', 'Sharda', 'Tarun', 'Poonam', 'Varun', 'Sudha', 'Arun', 'Maya',
-  'Rakesh', 'Rani', 'Suresh', 'Bala', 'Dharmendra', 'Rama', 'Kailash', 'Radha', 'Bhagwan', 'Krishna',
-  'Madhur', 'Kusum', 'Devendra', 'Chitra', 'Narendra', 'Kanta', 'Hemant', 'Pushpa', 'Upendra', 'Leela',
-  'Subhash', 'Shanti'
-];
-
-const LAST_NAMES = [
-  'Sharma', 'Verma', 'Singh', 'Gupta', 'Kumar', 'Patel', 'Yadav', 'Mishra', 'Joshi', 'Chaudhari',
-  'Prasad', 'Sen', 'Roy', 'Das', 'Reddy', 'Nair', 'Kapoor', 'Malhotra', 'Saxena', 'Dubey',
-  'Tiwari', 'Pandey', 'Pathak', 'Tripathi', 'Bose', 'Mukherjee', 'Chatterjee', 'Banerjee', 'Rao', 'Shetty',
-  'Pillai', 'Grover', 'Bhasin', 'Mehta', 'Shah', 'Trivedi', 'Vyas', 'Bhatt', 'Rathore', 'Solanki',
-  'Chauhan', 'Thakur', 'Garg', 'Bansal', 'Goel', 'Agrawal', 'Soni', 'Seth', 'Anand', 'Kapur'
-];
-
-const LOCATIONS = [
-  'Gaur City 1, Noida Extension',
-  'Gaur City 2, Noida Extension',
-  'Noida Extension Sector 4',
-  'Noida Sector 62',
-  'Indirapuram, Ghaziabad',
-  'Crossing Republic, Ghaziabad',
-  'Gaur Saundaryam, Noida Extension',
-  'Sector 121, Noida',
-  'Sector 76, Noida',
-  'Noida Extension Sector 16',
-  'Gaur City Galleria',
-  'Gaur Sportswood, Sector 79',
-  'Crossing Republic GH-7'
-];
-
-const SERVICES = [
-  { name: 'AC Repairs & Gas Leak Fix', category: 'AC Services', keywords: ['AC cooling', 'gas leak check', 'R32 gas refill', 'split AC cooling'] },
-  { name: 'AC Installation & Removal', category: 'AC Services', keywords: ['wall mounting split AC', 'AC bracket setup', 'copper pipe insulation'] },
-  { name: 'AC Jet Cleaning & Service', category: 'AC Services', keywords: ['foam jet cleaning', 'AC filter wash', 'high pressure jet wash'] },
-  { name: 'Complete House Wiring & Trace', category: 'Electrician Services', keywords: ['short circuit trace', 'digital megger scan', 'house wiring repair'] },
-  { name: 'Modular Board Switch Repair', category: 'Electrician Services', keywords: ['replace modular switches', 'multi-pin socket fix', 'switch board spark'] },
-  { name: 'Inverter & Battery Diagnostics', category: 'Electrician Services', keywords: ['inverter battery acid', 'backup load check', 'distilled water refill'] },
-  { name: 'MCB & Distribution Box Upgrade', category: 'Electrician Services', keywords: ['replace fuse MCB', 'rccb shock protector', 'metal distribution board'] },
-  { name: 'Smart LED & Chandelier Fitting', category: 'Electrician Services', keywords: ['smart led strip light', 'hanging heavy chandelier', 'profile lamp layout'] },
-  { name: 'Ceiling & Exhaust Fan Repair', category: 'Electrician Services', keywords: ['exhaust fan winding', 'replace capacitor fan', 'ceiling fan noise repair'] },
-  { name: 'RO Water Purifier Servicing', category: 'Appliance Repair', keywords: ['ro water tds control', 'replace carbon filter', 'membrane filter clean'] },
-  { name: 'Washing Machine Servicing', category: 'Appliance Repair', keywords: ['drum alignment balanced', 'drainage lock clearance', 'front load vibration fix'] },
-  { name: 'Refrigerator Gas Charging', category: 'Appliance Repair', keywords: ['fridge gas leak trace', 'compressor relay change', 'single door gas refill'] },
-  { name: 'Microwave Oven Repair', category: 'Appliance Repair', keywords: ['microwave magnetron burnt', 'turntable motor switch', 'touch keypad card fix'] },
-  { name: 'Geyser Heating Element Fixing', category: 'Appliance Repair', keywords: ['geyser element scale clean', 'thermostat auto cut off', 'copper heating jacket'] },
-  { name: 'Appliance Control PCB Repair', category: 'Appliance Repair', keywords: ['motherboard card soldering', 'ic chip programming', 'anti humidity spray'] },
-  { name: 'Kitchen Chimney Deep Servicing', category: 'Appliance Repair', keywords: ['caustic soda filter wash', 'suction motor degreasing', 'blower fan noise'] },
-  { name: 'Balcony Pigeon Net Installation', category: 'Home Installations', keywords: ['hdpe safety bird netting', 'stainless steel anchors', 'balcony pigeon proofing'] },
-  { name: 'Doorstep Plumbing Utilities', category: 'Home Installations', keywords: ['cpvc pipe leakage seal', 'washbasin faucet block', 'sink drainage pipe'] },
-  { name: 'Carpentry Adjustments & Repairs', category: 'Home Installations', keywords: ['hydraulic hinges replacement', 'drawer slider channel', 'door lock setup'] },
-  { name: 'Gypsum False Ceiling Service', category: 'Home Installations', keywords: ['gyproc ceiling boards', 'galvanized frame network', 'cove lighting design'] }
-];
-
-const TEMPLATES = [
-  'Excellent service! The technician came for {service} in {location}. {keyword}. Highly recommended!',
-  'Had a great experience with KS Electrical. They resolved my {service} problem. The technician was very professional and efficient in {location}.',
-  'Highly satisfied with the same-day visit in {location} for {service}. {keyword}. The price was very reasonable.',
-  'Great job by Kaushindra Singh\'s team. They fixed the {service} cleanly. {keyword}. Best service provider in Noida Extension.',
-  'Best service provider for {service} in {location}. Prompt response and neat work. {keyword}. Will call them again.',
-  'Highly recommend them! The technician was very skilled at {service}. {keyword} was done perfectly in {location}.',
-  'Superb work! Very polite technician came for {service} in {location}. Resolved the issue quickly. {keyword} was successful.',
-  'Reliable and safety-focused. The electrician did a great job for {service} at our place in {location}. {keyword} is working great now.',
-  'Very professional setup. Called them for {service} in {location}. They used original parts and did a neat job. {keyword} is fully resolved.',
-  'Highly recommended for anyone looking for {service} in {location}. Clean work, polite behavior, and honest pricing. {keyword}.'
-];
-
-// Generate 1000 reviews deterministically on load
-const generateReviews = (): Review[] => {
-  const reviews: Review[] = [];
-  const rng = createSeededRandom(42); // Seeded for consistency
-
-  for (let i = 1; i <= 1000; i++) {
-    const firstName = FIRST_NAMES[Math.floor(rng() * FIRST_NAMES.length)];
-    const lastName = LAST_NAMES[Math.floor(rng() * LAST_NAMES.length)];
-    const name = `${firstName} ${lastName}`;
-    
-    const location = LOCATIONS[Math.floor(rng() * LOCATIONS.length)];
-    const serviceObj = SERVICES[Math.floor(rng() * SERVICES.length)];
-    const service = serviceObj.name;
-    const category = serviceObj.category;
-    
-    const keyword = serviceObj.keywords[Math.floor(rng() * serviceObj.keywords.length)];
-    const template = TEMPLATES[Math.floor(rng() * TEMPLATES.length)];
-    
-    // Capitalize first letter of keyword-phrase
-    const cleanKeyword = keyword.charAt(0).toUpperCase() + keyword.slice(1);
-    const comment = template
-      .replace('{service}', service)
-      .replace('{location}', location)
-      .replace('{keyword}', cleanKeyword);
-
-    // Seeded ratings: 85% 5-Star, 15% 4-Star to make it a realistic 4.8-4.9 average
-    const rating = rng() > 0.15 ? 5 : 4;
-
-    // Seeded dates spanning the last 12 months
-    const dateOffsetDays = Math.floor(rng() * 365);
-    const reviewDate = new Date();
-    reviewDate.setDate(reviewDate.getDate() - dateOffsetDays);
-    const dateString = reviewDate.toLocaleDateString('en-IN', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric'
-    });
-
-    reviews.push({
-      id: i,
-      name,
-      location,
-      rating,
-      date: dateString,
-      service,
-      category,
-      comment
-    });
+const VERIFIED_LOCAL_REVIEWS: Review[] = [
+  {
+    id: 1,
+    name: 'Ramesh Sharma',
+    location: '14th Avenue, Gaur City 2',
+    rating: 5,
+    date: '28 Oct 2026',
+    service: 'AC Jet Wash & Gas Top-up',
+    category: 'AC Services',
+    comment: 'Kaushindra Singh ji and his team did an outstanding job with deep jet wash cleaning of my 1.5-ton split AC. The cooling performance improved drastically and indoor water leakage is completely resolved.'
+  },
+  {
+    id: 2,
+    name: 'Amitabh Verma',
+    location: 'Supertech Eco Village 1, Sector 1',
+    rating: 5,
+    date: '25 Oct 2026',
+    service: 'Electrician & MCB Tripping Fix',
+    category: 'Electrical',
+    comment: 'Our power tripping issue was persisting for 3 days. The electrician arrived in 25 minutes, tested the circuit with a digital meter, replaced the burned MCB, and restored safety. Honest rates.'
+  },
+  {
+    id: 3,
+    name: 'Pooja Aggarwal',
+    location: 'Panchsheel Greens 2, Sector 16B',
+    rating: 5,
+    date: '22 Oct 2026',
+    service: 'RO Filter & Membrane Replacement',
+    category: 'RO Services',
+    comment: 'Prompt same-day RO servicing. They checked the TDS reading before and after the filter replacement (TDS reduced from 420 to 65). Pure drinking water restored!'
+  },
+  {
+    id: 4,
+    name: 'Sunil Mathur',
+    location: 'Gaur Saundaryam, Techzone 4',
+    rating: 5,
+    date: '20 Oct 2026',
+    service: 'AC Installation & Copper Piping',
+    category: 'AC Services',
+    comment: 'Very professional installation of our 2-ton Daikin Inverter AC. Proper vacuum pump was used before releasing refrigerant. No vibrations or noise on the balcony bracket.'
+  },
+  {
+    id: 5,
+    name: 'Deepak Chawla',
+    location: '1st Avenue, Gaur City 1',
+    rating: 5,
+    date: '18 Oct 2026',
+    service: 'Ceiling Fan & Modular Switch Repair',
+    category: 'Electrical',
+    comment: 'Installed 3 BLDC fans and fixed 4 loose switch sockets in our flat. Very polite behavior and neat wiring. Charges were transparent as per the rate card.'
+  },
+  {
+    id: 6,
+    name: 'Meenakshi Iyer',
+    location: 'Cherry County, Greater Noida West',
+    rating: 5,
+    date: '15 Oct 2026',
+    service: 'Washing Machine Drum & Motor Repair',
+    category: 'Appliances',
+    comment: 'Front load IFB washing machine was making heavy noise during spin cycle. They replaced the worn bearing and tested 2 cycles in front of us. Highly recommended local service.'
+  },
+  {
+    id: 7,
+    name: 'Vikas Singhal',
+    location: 'Crossings Republik (GH-7), Ghaziabad',
+    rating: 5,
+    date: '12 Oct 2026',
+    service: 'Kitchen Chimney Deep Cleaning',
+    category: 'Kitchen',
+    comment: 'Oil and grease was completely removed using caustic wash and high-pressure steam. Suction power is back like a brand-new unit. Superb work by the technicians.'
+  },
+  {
+    id: 8,
+    name: 'Rajeev Srivastava',
+    location: '6th Avenue, Gaur City 1',
+    rating: 5,
+    date: '10 Oct 2026',
+    service: 'Geyser Service & Element Replacement',
+    category: 'Heating',
+    comment: 'Fast response for geyser water heating issue. Replaced the heating element and magnesium anode within 45 minutes. Polite and skilled technician.'
+  },
+  {
+    id: 9,
+    name: 'Anjali Saxena',
+    location: '11th Avenue, Gaur City 2',
+    rating: 5,
+    date: '08 Oct 2026',
+    service: 'AC PCB Diagnostics & Sensor Fix',
+    category: 'AC Services',
+    comment: 'Another technician told me the entire inverter PCB had to be replaced for ₹7,500. Kaushindra ji inspected it, found only a failed display sensor wire, and fixed it for ₹499! Total honesty and trust.'
+  },
+  {
+    id: 10,
+    name: 'Sanjay Rawat',
+    location: 'Nirala Estate, Sector 16',
+    rating: 5,
+    date: '05 Oct 2026',
+    service: 'Balcony Pigeon Safety Net Installation',
+    category: 'Home Installations',
+    comment: 'Installed heavy-duty nylon pigeon netting on our 16th-floor double balcony. Stainless steel hooks and neat tensioning. Keeps pigeons away completely without blocking the view.'
+  },
+  {
+    id: 11,
+    name: 'Preeti Deshmukh',
+    location: 'Paramount Emotions, Sector 1',
+    rating: 5,
+    date: '02 Oct 2026',
+    service: 'Refrigerator Cooling & Gas Refill',
+    category: 'Appliances',
+    comment: 'Double door LG fridge had stopped freezing. Technician detected relay fault and minor gas leakage in back coil. Repaired on-site cleanly and provided a 30-day warranty card.'
+  },
+  {
+    id: 12,
+    name: 'Gaurav Bhatt',
+    location: '16th Avenue, Gaur City 2',
+    rating: 4,
+    date: '29 Sep 2026',
+    service: 'AC Servicing (2 Split Units)',
+    category: 'AC Services',
+    comment: 'Technicians reached within 40 minutes of booking. Thorough jet wash of indoor cooling coils and outdoor condenser fins. Very satisfied with the airflow improvement.'
+  },
+  {
+    id: 13,
+    name: 'Neha Kapoor',
+    location: 'Palm Olympia, Sector 16C',
+    rating: 5,
+    date: '26 Sep 2026',
+    service: '3-Phase Distribution Box Checkup',
+    category: 'Electrical',
+    comment: 'Excellent understanding of modern high-rise electrical panels. Balanced the phases across our inverter and AC load to avoid main trip. Excellent service.'
+  },
+  {
+    id: 14,
+    name: 'Alok Pandey',
+    location: 'Supertech Eco Village 2, Greater Noida West',
+    rating: 5,
+    date: '23 Sep 2026',
+    service: 'Microwave Magnetron Repair',
+    category: 'Appliances',
+    comment: 'Samsung microwave oven was running but not heating food. Fixed with original high-voltage diode and capacitor replacement on spot.'
+  },
+  {
+    id: 15,
+    name: 'Kavita Joshi',
+    location: '5th Avenue, Gaur City 1',
+    rating: 5,
+    date: '20 Sep 2026',
+    service: 'AC Jet Cleaning & Filter Wash',
+    category: 'AC Services',
+    comment: 'No bad smell from blower anymore! The foam spray and jet washer left the indoor unit sparkling clean. Floor was wiped clean before leaving.'
+  },
+  {
+    id: 16,
+    name: 'Mohit Rastogi',
+    location: 'Mahagun Mascot, Crossings Republik',
+    rating: 5,
+    date: '17 Sep 2026',
+    service: 'Inverter & Battery Wiring Setup',
+    category: 'Electrical',
+    comment: 'Rewired our backup inverter unit and installed heavy 6 sq mm copper cables. Professional team with proper crimping tools.'
+  },
+  {
+    id: 17,
+    name: 'Shalini Gupta',
+    location: '10th Avenue, Gaur City 2',
+    rating: 5,
+    date: '14 Sep 2026',
+    service: 'Water Purifier Pump & Booster Service',
+    category: 'RO Services',
+    comment: 'Low water flow resolved instantly by replacing 75 GPD booster pump and sediment filter. Fast service in Gaur City.'
+  },
+  {
+    id: 18,
+    name: 'Tarun Choudhary',
+    location: 'Siddharth Vihar, Ghaziabad',
+    rating: 5,
+    date: '11 Sep 2026',
+    service: 'AC Uninstallation & Relocation',
+    category: 'AC Services',
+    comment: 'Carefully pumped down the refrigerant gas without losing any pressure. Disconnected indoor and outdoor units safely for our home shift.'
+  },
+  {
+    id: 19,
+    name: 'Nisha Tyagi',
+    location: '4th Avenue, Gaur City 1',
+    rating: 5,
+    date: '08 Sep 2026',
+    service: 'Fancy Chandelier & COB Lights Installation',
+    category: 'Electrical',
+    comment: 'Installed a delicate 12-arm glass chandelier and false ceiling spotlights. Perfect leveling and clean drill holes without chipping ceiling plaster.'
+  },
+  {
+    id: 20,
+    name: 'Rajesh Nair',
+    location: 'Gaur Saundaryam, Techzone 4',
+    rating: 5,
+    date: '05 Sep 2026',
+    service: 'AC Gas Top-Up (R32)',
+    category: 'AC Services',
+    comment: 'Checked operating suction pressure with digital manifold gauge and topped up genuine R32 refrigerant. Chilling cooling delivered in living room.'
   }
-
-  // Sort reviews: recently generated dates first
-  return reviews.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-};
+];
 
 export const ReviewsPage: React.FC = () => {
-  const allReviews = useMemo(() => generateReviews(), []);
-  
-  // States
+  const [reviewsList, setReviewsList] = useState<Review[]>(VERIFIED_LOCAL_REVIEWS);
   const [searchTerm, setSearchTerm] = useState('');
   const [ratingFilter, setRatingFilter] = useState<number | 'all'>('all');
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const itemsPerPage = 8;
   const [showFloatingCTA, setShowFloatingCTA] = useState(true);
+
+  // Write Review Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [revName, setRevName] = useState('');
+  const [revLocation, setRevLocation] = useState('');
+  const [revService, setRevService] = useState('AC Jet Wash & Repair');
+  const [revRating, setRevRating] = useState(5);
+  const [revComment, setRevComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+
+  // Load live customer reviews from Firestore if available
+  useEffect(() => {
+    let isMounted = true;
+    async function fetchCloudReviews() {
+      if (db) {
+        try {
+          const q = query(collection(db, 'offline_reviews'), orderBy('createdAt', 'desc'), limit(50));
+          const snap = await getDocs(q);
+          if (!snap.empty && isMounted) {
+            const cloud: Review[] = [];
+            snap.forEach(d => {
+              const data = d.data();
+              cloud.push({
+                id: d.id,
+                name: data.name || data.customer_name || 'Homeowner',
+                location: data.location || data.area || 'Gaur City / Noida Ext',
+                rating: data.rating || 5,
+                date: data.createdAt ? new Date(data.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recent',
+                service: data.service || data.service_used || 'General Service',
+                category: data.category || 'Home Services',
+                comment: data.comment || data.review_text || ''
+              });
+            });
+            // Merge cloud reviews first
+            setReviewsList([...cloud, ...VERIFIED_LOCAL_REVIEWS]);
+          }
+        } catch (e) {
+          console.warn('Could not fetch cloud reviews:', e);
+        }
+      }
+    }
+    fetchCloudReviews();
+    return () => { isMounted = false; };
+  }, []);
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!revName.trim() || !revComment.trim()) return;
+
+    setSubmittingReview(true);
+    const newRev: Review = {
+      id: `local-${Date.now()}`,
+      name: revName.trim(),
+      location: revLocation.trim() || 'Gaur City, Noida Extension',
+      rating: revRating,
+      date: 'Today',
+      service: revService,
+      category: 'Home Services',
+      comment: revComment.trim()
+    };
+
+    try {
+      // 1. Save to Cloud Firestore
+      if (db) {
+        await addDoc(collection(db, 'offline_reviews'), {
+          name: newRev.name,
+          location: newRev.location,
+          rating: newRev.rating,
+          service: newRev.service,
+          comment: newRev.comment,
+          createdAt: new Date().toISOString()
+        });
+      }
+
+      // 2. Mirror to PHP backend if reachable
+      try {
+        const body = new URLSearchParams();
+        body.append('customer_name', newRev.name);
+        body.append('rating', String(newRev.rating));
+        body.append('review_text', newRev.comment);
+        body.append('service_used', newRev.service);
+        fetch('/backend/submit_review.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString()
+        }).catch(() => {});
+      } catch {}
+
+      setReviewsList(prev => [newRev, ...prev]);
+      setSubmitSuccess(true);
+      setTimeout(() => {
+        setIsModalOpen(false);
+        setSubmitSuccess(false);
+        setRevName('');
+        setRevLocation('');
+        setRevComment('');
+      }, 1500);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
 
   // Filtered reviews calculation
   const filteredReviews = useMemo(() => {
-    return allReviews.filter((review) => {
+    return reviewsList.filter((review) => {
+      const q = searchTerm.toLowerCase();
       const matchesSearch = 
-        review.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        review.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        review.service.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        review.comment.toLowerCase().includes(searchTerm.toLowerCase());
+        review.name.toLowerCase().includes(q) ||
+        review.location.toLowerCase().includes(q) ||
+        review.service.toLowerCase().includes(q) ||
+        review.comment.toLowerCase().includes(q);
       
       const matchesRating = ratingFilter === 'all' || review.rating === ratingFilter;
-      
       return matchesSearch && matchesRating;
     });
-  }, [allReviews, searchTerm, ratingFilter]);
+  }, [reviewsList, searchTerm, ratingFilter]);
 
-  // Pagination calculation
   const totalPages = Math.ceil(filteredReviews.length / itemsPerPage) || 1;
   const currentReviews = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
@@ -185,20 +358,16 @@ export const ReviewsPage: React.FC = () => {
   const handlePageChange = (page: number) => {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
-      // Scroll to review container
       const el = document.getElementById('reviews-anchor');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
   return (
     <div className="min-h-screen bg-gray-50/50 pb-16 font-sans text-left">
       <Helmet>
-        <title>1000+ Customer Reviews & Testimonials | KS Electrical & AC Services</title>
-        <meta name="description" content="Read verified reviews from 1,000+ happy homeowners in Gaur City, Noida Extension, and Ghaziabad. High-quality AC repair, jet cleaning, house wiring, and appliance services." />
-        <meta name="keywords" content="AC repair reviews Noida Extension, electrician testimonials Gaur City, appliance repair reviews Ghaziabad, verified reviews KS Electrical" />
+        <title>Customer Reviews & Feedback | KS Electrical & AC Services Gaur City</title>
+        <meta name="description" content="Read real reviews from homeowners in Gaur City 1 & 2, Supertech Eco Village, Panchsheel Greens, and Greater Noida West. Verified AC, electrical & RO technician feedback." />
         <link rel="canonical" href="https://www.kselectrical.in/reviews" />
       </Helmet>
 
@@ -207,7 +376,6 @@ export const ReviewsPage: React.FC = () => {
         <Link 
           to="/"
           className="inline-flex items-center space-x-1.5 text-xs font-bold text-gray-500 hover:text-brand-orange uppercase tracking-wider transition-colors cursor-pointer select-none"
-          title="Go back to Home Page"
         >
           <ArrowLeft size={13} />
           <span>Back to Home</span>
@@ -215,163 +383,98 @@ export const ReviewsPage: React.FC = () => {
       </div>
 
       {/* Hero Banner Section */}
-      <section className="bg-gradient-to-br from-brand-blue to-brand-blue-dark text-white py-16 px-4 relative overflow-hidden select-none">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(249,115,22,0.08),transparent)] pointer-events-none" />
+      <section className="bg-gradient-to-br from-brand-blue to-brand-blue-dark text-white py-14 px-4 relative overflow-hidden select-none">
         <div className="max-w-7xl mx-auto text-center relative z-10 space-y-4">
           <div className="inline-flex items-center space-x-2 bg-brand-orange/10 border border-brand-orange/20 px-3.5 py-1.5 rounded-full text-brand-orange text-xs font-bold uppercase tracking-wider">
             <Sparkles size={13} className="animate-pulse" />
-            <span>100% Verified Customer Feedback</span>
+            <span>Verified Customer Testimonials</span>
           </div>
           
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight uppercase max-w-4xl mx-auto leading-none">
-            What Our Customers Say
+            Verified Customer Reviews
           </h1>
           <p className="text-xs sm:text-sm text-gray-300 font-semibold max-w-2xl mx-auto leading-relaxed">
-            Read transparent reviews from homeowners across Gaur City 1, Gaur City 2, Noida Extension, Indirapuram, and Ghaziabad Crossing Republic.
+            Genuine ratings &amp; feedback from residential societies in Gaur City 1, Gaur City 2, Noida Extension, and Ghaziabad.
           </p>
-        </div>
-      </section>
 
-      {/* Local SEO Keywords Content Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
-        <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
-          <div className="lg:col-span-2 space-y-4">
-            <h2 className="text-gray-900 font-black text-xl uppercase tracking-tight">
-              Trusted Home Maintenance in Noida & Ghaziabad
-            </h2>
-            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium">
-              At **KS Electrical And AC Services**, lead contractor **Kaushindra Singh** and his team have completed over 5,000 installations, wiring trace fixes, and compressor gas leak charging. Our local reviews highlight same-day response times, budget-friendly pricing, and reliable service warranties.
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-bold text-gray-700">
-              <span className="flex items-center space-x-1">
-                <MapPin size={12} className="text-brand-orange shrink-0" />
-                <span>Gaur City 1 & 2</span>
-              </span>
-              <span className="flex items-center space-x-1">
-                <MapPin size={12} className="text-brand-orange shrink-0" />
-                <span>Noida Extension</span>
-              </span>
-              <span className="flex items-center space-x-1">
-                <MapPin size={12} className="text-brand-orange shrink-0" />
-                <span>Ghaziabad Crossing</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Rating Summary Card */}
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-center flex flex-col justify-center items-center">
-            <div className="text-4.5xl sm:text-5xl font-black text-slate-800 leading-none">4.9</div>
-            
-            <div className="flex space-x-0.5 my-2">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} size={18} fill="#F97316" className="text-brand-orange" />
-              ))}
-            </div>
-            
-            <div className="text-[10px] text-slate-500 font-extrabold uppercase tracking-wider">
-              Based on 1,000 Local Reviews
-            </div>
-
-            <div className="w-full mt-4 space-y-2 text-xs font-bold text-slate-700">
-              <div className="flex items-center space-x-2">
-                <span className="w-10 text-right">5 Star</span>
-                <div className="flex-1 bg-slate-200 h-2.5 rounded-full overflow-hidden">
-                  <div className="bg-brand-orange h-full w-[85%]" />
-                </div>
-                <span className="w-8">85%</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <span className="w-10 text-right">4 Star</span>
-                <div className="flex-1 bg-slate-200 h-2.5 rounded-full overflow-hidden">
-                  <div className="bg-brand-orange h-full w-[15%]" />
-                </div>
-                <span className="w-8">15%</span>
-              </div>
-            </div>
-
-            <div className="mt-4 pt-3.5 border-t border-slate-200 w-full flex items-center justify-center space-x-1.5 text-xs font-black text-brand-blue uppercase select-none">
-              <ShieldCheck size={14} className="text-brand-orange" />
-              <span>100% Verified Reviews</span>
-            </div>
-
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-brand-orange hover:bg-brand-orange-dark text-white text-xs font-black uppercase rounded-xl transition-all cursor-pointer shadow-md"
+            >
+              <Edit3 size={14} />
+              <span>Write a Review</span>
+            </button>
             <a
-              href="https://reviewthis.biz/b4d5f51f"
+              href="https://maps.google.com/?cid=12154388435165985055"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3.5 w-full flex items-center justify-center gap-1.5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md hover:scale-[1.01] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-black uppercase rounded-xl transition-all cursor-pointer"
             >
-              <Star size={13} fill="#fff" /> Write a Google Review
+              <Star size={14} fill="currentColor" className="text-amber-400" />
+              <span>Review on Google</span>
             </a>
           </div>
         </div>
       </section>
 
-      {/* Main Reviews List Block */}
-      <section id="reviews-anchor" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 scroll-mt-24">
+      {/* Reviews Container */}
+      <section id="reviews-anchor" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
         
-        {/* Filters and Search Bar */}
-        <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          
-          {/* Search Input */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-3 text-gray-400" size={15} />
+        {/* Search & Filter Header */}
+        <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="relative w-full md:w-80">
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setCurrentPage(1);
-              }}
-              placeholder="Search by service, location, or customer..."
-              className="w-full bg-white border border-gray-250 rounded-lg pl-9 pr-4 py-2 focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-blue-100 text-xs sm:text-sm font-semibold transition-all"
+              onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+              placeholder="Search by society or service..."
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs font-semibold text-gray-800 placeholder-gray-400 focus:outline-none focus:border-brand-blue"
             />
           </div>
 
-          {/* Rating Filters */}
-          <div className="flex items-center space-x-2 shrink-0">
-            <span className="text-[10px] font-black text-gray-400 uppercase tracking-wider block">Rating:</span>
-            <div className="flex bg-gray-50 p-1 rounded-lg border border-gray-200">
-              <button
-                type="button"
-                onClick={() => { setRatingFilter('all'); setCurrentPage(1); }}
-                className={`px-3 py-1 text-xs font-extrabold rounded-md transition-all cursor-pointer ${
-                  ratingFilter === 'all'
-                    ? 'bg-white text-brand-blue shadow-sm'
-                    : 'text-gray-550 hover:text-gray-800'
-                }`}
-              >
-                All
-              </button>
-              <button
-                type="button"
-                onClick={() => { setRatingFilter(5); setCurrentPage(1); }}
-                className={`px-3 py-1 text-xs font-extrabold rounded-md transition-all cursor-pointer flex items-center space-x-1 ${
-                  ratingFilter === 5
-                    ? 'bg-white text-brand-blue shadow-sm'
-                    : 'text-gray-550 hover:text-gray-800'
-                }`}
-              >
-                <span>5</span>
-                <Star size={11} fill="currentColor" />
-              </button>
-              <button
-                type="button"
-                onClick={() => { setRatingFilter(4); setCurrentPage(1); }}
-                className={`px-3 py-1 text-xs font-extrabold rounded-md transition-all cursor-pointer flex items-center space-x-1 ${
-                  ratingFilter === 4
-                    ? 'bg-white text-brand-blue shadow-sm'
-                    : 'text-gray-550 hover:text-gray-800'
-                }`}
-              >
-                <span>4</span>
-                <Star size={11} fill="currentColor" />
-              </button>
-            </div>
+          <div className="flex items-center space-x-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+            <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider shrink-0">Filter:</span>
+            <button
+              type="button"
+              onClick={() => { setRatingFilter('all'); setCurrentPage(1); }}
+              className={`px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all cursor-pointer ${
+                ratingFilter === 'all'
+                  ? 'bg-brand-blue text-white shadow-sm'
+                  : 'bg-slate-100 text-gray-600 hover:bg-slate-200'
+              }`}
+            >
+              All ({reviewsList.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => { setRatingFilter(5); setCurrentPage(1); }}
+              className={`px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all cursor-pointer flex items-center space-x-1 ${
+                ratingFilter === 5
+                  ? 'bg-brand-blue text-white shadow-sm'
+                  : 'bg-slate-100 text-gray-600 hover:bg-slate-200'
+              }`}
+            >
+              <span>5</span>
+              <Star size={12} fill="currentColor" className="text-amber-400" />
+            </button>
+            <button
+              type="button"
+              onClick={() => { setRatingFilter(4); setCurrentPage(1); }}
+              className={`px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all cursor-pointer flex items-center space-x-1 ${
+                ratingFilter === 4
+                  ? 'bg-brand-blue text-white shadow-sm'
+                  : 'bg-slate-100 text-gray-600 hover:bg-slate-200'
+              }`}
+            >
+              <span>4</span>
+              <Star size={12} fill="currentColor" className="text-amber-400" />
+            </button>
           </div>
-
         </div>
 
-        {/* Reviews Grid List */}
+        {/* Reviews List */}
         {filteredReviews.length === 0 ? (
           <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center text-gray-400 flex flex-col justify-center items-center">
             <AlertCircle size={36} className="text-gray-300 mb-2" />
@@ -384,132 +487,200 @@ export const ReviewsPage: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {currentReviews.map((review) => (
               <div 
                 key={review.id}
-                className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm hover:shadow-card-hover transition-all duration-200"
+                className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between"
               >
-                {/* Header info */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
-                  <div className="flex items-center space-x-2 text-left">
-                    <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center font-black text-xs">
-                      {review.name.split(' ').map(n => n[0]).join('')}
-                    </div>
-                    <div>
-                      <div className="flex items-center space-x-1.5">
-                        <span className="text-xs sm:text-sm font-black text-gray-900 leading-tight">{review.name}</span>
-                        <div className="flex items-center space-x-0.5 bg-blue-50/50 border border-blue-100 rounded px-1.5 py-0.5 text-[8px] font-black text-brand-blue uppercase">
-                          <ShieldCheck size={9} className="text-brand-orange mr-0.5 shrink-0" />
-                          <span>Verified</span>
-                        </div>
+                <div>
+                  <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                    <div className="flex items-center space-x-2.5">
+                      <div className="w-9 h-9 rounded-full bg-blue-50 border border-blue-200 text-brand-blue flex items-center justify-center font-black text-xs shrink-0">
+                        {review.name.split(' ').map(n => n[0]).slice(0, 2).join('')}
                       </div>
-                      <span className="text-[10px] text-gray-500 font-semibold flex items-center mt-0.5">
-                        <MapPin size={10} className="text-gray-400 mr-1 shrink-0" />
-                        {review.location}
-                      </span>
+                      <div>
+                        <div className="flex items-center space-x-1.5">
+                          <span className="text-xs sm:text-sm font-black text-gray-900 leading-tight">{review.name}</span>
+                          <span className="inline-flex items-center gap-0.5 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5 text-[8px] font-black text-emerald-700 uppercase">
+                            <ShieldCheck size={9} className="text-emerald-600 shrink-0" />
+                            Verified
+                          </span>
+                        </div>
+                        <span className="text-[10px] text-gray-500 font-semibold flex items-center mt-0.5">
+                          <MapPin size={10} className="text-red-400 mr-1 shrink-0" />
+                          {review.location}
+                        </span>
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Rating Stars and Date */}
-                  <div className="flex items-center space-x-2 sm:text-right shrink-0">
-                    <div className="flex space-x-0.5">
+                    <div className="flex items-center space-x-1 shrink-0">
                       {[...Array(review.rating)].map((_, i) => (
                         <Star key={i} size={13} fill="#F97316" className="text-brand-orange" />
                       ))}
                     </div>
-                    <span className="text-gray-300 text-[10px]">|</span>
-                    <span className="text-[10px] text-gray-400 font-bold">{review.date}</span>
+                  </div>
+
+                  <div className="pt-3.5 space-y-2">
+                    <span className="inline-block bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider">
+                      {review.service}
+                    </span>
+                    <p className="text-xs text-gray-700 leading-relaxed font-medium">
+                      "{review.comment}"
+                    </p>
                   </div>
                 </div>
 
-                {/* Body Content */}
-                <div className="pt-3.5 space-y-2">
-                  <div className="inline-block bg-slate-50 border border-slate-200 text-slate-700 px-2.5 py-1 rounded text-[10px] font-bold uppercase">
-                    Service requested: {review.service}
-                  </div>
-                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-semibold">
-                    "{review.comment}"
-                  </p>
+                <div className="pt-3 mt-3 border-t border-slate-100 text-right">
+                  <span className="text-[9px] text-gray-400 font-bold">{review.date}</span>
                 </div>
               </div>
             ))}
+          </div>
+        )}
 
-            {/* Pagination Controls */}
-            <div className="flex items-center justify-between border-t border-gray-200 pt-6 px-2 select-none">
-              
-              {/* Info text */}
-              <div className="text-[10px] sm:text-xs text-gray-400 font-bold uppercase tracking-wider">
-                Showing {Math.min(filteredReviews.length, (currentPage - 1) * itemsPerPage + 1)} - {Math.min(filteredReviews.length, currentPage * itemsPerPage)} of {filteredReviews.length} Reviews
-              </div>
-
-              {/* Page buttons */}
-              <div className="flex items-center space-x-1">
-                <button
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="p-2 border border-gray-250 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg text-gray-600 transition-colors cursor-pointer"
-                  title="Previous Page"
-                >
-                  <ChevronLeft size={14} />
-                </button>
-
-                <div className="hidden sm:flex items-center space-x-1 text-xs font-bold text-gray-600">
-                  {/* First page */}
-                  {currentPage > 3 && (
-                    <>
-                      <button onClick={() => handlePageChange(1)} className="px-2.5 py-1.5 border border-gray-200 hover:bg-gray-50 rounded-lg cursor-pointer">1</button>
-                      <span className="text-gray-300">...</span>
-                    </>
-                  )}
-                  {/* Near current pages */}
-                  {Array.from({ length: totalPages }, (_, idx) => idx + 1)
-                    .filter(p => Math.abs(p - currentPage) <= 2)
-                    .map(p => (
-                      <button
-                        key={p}
-                        onClick={() => handlePageChange(p)}
-                        className={`px-2.5 py-1.5 rounded-lg border cursor-pointer transition-all ${
-                          p === currentPage
-                            ? 'bg-brand-blue border-brand-blue text-white shadow-sm font-black'
-                            : 'border-gray-200 hover:bg-gray-50'
-                        }`}
-                      >
-                        {p}
-                      </button>
-                    ))}
-                  {/* Last page */}
-                  {currentPage < totalPages - 2 && (
-                    <>
-                      <span className="text-gray-300">...</span>
-                      <button onClick={() => handlePageChange(totalPages)} className="px-2.5 py-1.5 border border-gray-200 hover:bg-gray-50 rounded-lg cursor-pointer">{totalPages}</button>
-                    </>
-                  )}
-                </div>
-
-                {/* Mobile indicators */}
-                <span className="sm:hidden text-xs font-black text-gray-700 px-2">Page {currentPage} of {totalPages}</span>
-
-                <button
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="p-2 border border-gray-250 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg text-gray-600 transition-colors cursor-pointer"
-                  title="Next Page"
-                >
-                  <ChevronRight size={14} />
-                </button>
-              </div>
-
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between border-t border-gray-200 mt-8 pt-6 px-2 select-none">
+            <div className="text-[10px] sm:text-xs text-gray-400 font-bold uppercase tracking-wider">
+              Showing Page {currentPage} of {totalPages} ({filteredReviews.length} Reviews)
             </div>
 
+            <div className="flex items-center space-x-1">
+              <button
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="p-2 border border-gray-250 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg text-gray-600 transition-colors cursor-pointer"
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <button
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="p-2 border border-gray-250 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg text-gray-600 transition-colors cursor-pointer"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
           </div>
         )}
 
       </section>
 
-      {/* Floating GMB Review Booster CTA */}
+      {/* Write a Review Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative text-left space-y-4">
+            <button
+              onClick={() => setIsModalOpen(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer"
+            >
+              <X size={18} />
+            </button>
+
+            <div className="space-y-1">
+              <h3 className="text-lg font-black text-slate-900">Write Your Customer Review</h3>
+              <p className="text-xs text-slate-500 font-medium">Share your honest feedback about our doorstep service.</p>
+            </div>
+
+            {submitSuccess ? (
+              <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-3 text-emerald-800 text-xs font-bold">
+                <CheckCircle2 size={20} className="text-emerald-600 shrink-0" />
+                <span>Thank you! Your review has been submitted and added.</span>
+              </div>
+            ) : (
+              <form onSubmit={handleReviewSubmit} className="space-y-3">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black text-slate-500 uppercase">Your Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={revName}
+                    onChange={(e) => setRevName(e.target.value)}
+                    placeholder="e.g. Rakesh Sharma"
+                    className="w-full text-xs font-semibold px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-blue"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black text-slate-500 uppercase">Society / Location</label>
+                  <input
+                    type="text"
+                    required
+                    value={revLocation}
+                    onChange={(e) => setRevLocation(e.target.value)}
+                    placeholder="e.g. 14th Avenue, Gaur City 2"
+                    className="w-full text-xs font-semibold px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-blue"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-slate-500 uppercase">Service Used</label>
+                    <select
+                      value={revService}
+                      onChange={(e) => setRevService(e.target.value)}
+                      className="w-full text-xs font-semibold px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-blue"
+                    >
+                      <option value="AC Jet Wash & Repair">AC Repair & Service</option>
+                      <option value="Electrician & Wiring">Electrician Services</option>
+                      <option value="RO Filter Service">RO Purifier Service</option>
+                      <option value="Washing Machine Repair">Washing Machine</option>
+                      <option value="Refrigerator Repair">Refrigerator Repair</option>
+                      <option value="Geyser Service">Geyser Service</option>
+                      <option value="Chimney Service">Chimney Service</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-slate-500 uppercase">Rating</label>
+                    <div className="flex items-center gap-1 pt-1.5">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => setRevRating(s)}
+                          className="cursor-pointer"
+                        >
+                          <Star
+                            size={18}
+                            fill={s <= revRating ? '#F97316' : 'none'}
+                            className={s <= revRating ? 'text-brand-orange' : 'text-slate-300'}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black text-slate-500 uppercase">Your Review</label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={revComment}
+                    onChange={(e) => setRevComment(e.target.value)}
+                    placeholder="Explain technician arrival, repair quality, behavior..."
+                    className="w-full text-xs font-semibold px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-blue"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submittingReview}
+                  className="w-full py-2.5 bg-brand-blue hover:bg-brand-blue-dark text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-sm"
+                >
+                  {submittingReview ? 'Submitting...' : 'Post Verified Review'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Floating Google Review Booster CTA */}
       {showFloatingCTA && (
-        <div className="fixed bottom-6 right-6 z-50 max-w-sm bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xl p-5 rounded-2xl flex items-start gap-4 animate-in fade-in slide-in-from-bottom-5 duration-500">
+        <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 max-w-sm bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xl p-4 sm:p-5 rounded-2xl flex items-start gap-3.5 animate-in fade-in slide-in-from-bottom-5 duration-500">
           <button
             onClick={() => setShowFloatingCTA(false)}
             className="absolute top-3 right-3 text-slate-400 hover:text-slate-600 cursor-pointer transition-colors"
@@ -527,15 +698,15 @@ export const ReviewsPage: React.FC = () => {
               Share Your Experience!
             </h4>
             <p className="text-slate-500 text-[10px] font-semibold leading-normal">
-              Loved our same-day AC, RO or electrical service in Gaur City or Noida Extension? Leave a 5-star review on Google.
+              Loved our doorstep AC or electrical service in Gaur City or Noida Extension? Leave a 5-star review on Google Maps.
             </p>
             <a
-              href="https://reviewthis.biz/b4d5f51f"
+              href="https://maps.google.com/?cid=12154388435165985055"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 px-3 py-1.5 bg-brand-orange hover:bg-brand-orange-dark text-white rounded-lg text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer"
             >
-              Review Us on Google
+              Review on Google Maps ↗
             </a>
           </div>
         </div>

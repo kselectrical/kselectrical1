@@ -25,9 +25,9 @@
   ],
   "screenshots": [
     {
-      "src": "/hero_technician.jpg",
+      "src": "/hero_technician.webp",
       "sizes": "800x600",
-      "type": "image/jpeg",
+      "type": "image/webp",
       "form_factor": "wide",
       "label": "KS Electrical AC Repair Service"
     }

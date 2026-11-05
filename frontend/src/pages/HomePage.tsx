@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import {
@@ -548,6 +548,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <Clock size={14} className="text-blue-400" />
                   <span>30-Min Dispatch</span>
                 </div>
+                <div className="flex items-center gap-2 bg-purple-500/10 border border-purple-500/30 text-purple-400 px-3 py-1.5 rounded-full text-xs font-extrabold">
+                  <ShieldCheck size={14} className="text-purple-400" />
+                  <span>Police-Verified Techs</span>
+                </div>
+                <div className="flex items-center gap-2 bg-sky-500/10 border border-sky-500/30 text-sky-400 px-3 py-1.5 rounded-full text-xs font-extrabold">
+                  <CheckCircle2 size={14} className="text-sky-400" />
+                  <span>Govt. MSME Registered</span>
+                </div>
                 <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-400 px-3 py-1.5 rounded-full text-xs font-extrabold">
                   <ShieldCheck size={14} className="text-amber-400" />
                   <span>100% Honest Rates</span>
@@ -947,6 +955,148 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="absolute top-3 left-3 bg-black/60 text-white text-[10px] font-bold px-2 py-1 rounded-md pointer-events-none">BEFORE</div>
               <div className="absolute top-3 right-3 bg-emerald-600/80 text-white text-[10px] font-bold px-2 py-1 rounded-md pointer-events-none">AFTER</div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ANNUAL MAINTENANCE CONTRACT (AMC) SECTION */}
+      <section className="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white py-16 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
+        <div className="max-w-7xl mx-auto space-y-10">
+          <div className="text-center space-y-3">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-black uppercase tracking-widest">
+              ⭐ Society Special Annual Plan
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-black tracking-tight">
+              Annual Home Maintenance Contract (AMC @ ₹1,499/Year)
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 font-medium max-w-2xl mx-auto leading-relaxed">
+              Designed specifically for high-rise apartments in Gaur City 1 &amp; 2, Supertech Eco Village, Panchsheel Greens &amp; Greater Noida West. Complete peace of mind for 365 days.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+            {/* AMC Card 1: AC Care */}
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all">
+              <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-black">
+                ❄️
+              </div>
+              <h3 className="text-lg font-black text-white">2x AC Jet Wash Servicing</h3>
+              <p className="text-xs text-slate-300 font-normal leading-relaxed">
+                Includes pre-summer deep pressure jet wash cleaning and post-monsoon inspection for up to 2 split AC units. 100% cooling guarantee.
+              </p>
+              <ul className="text-xs text-slate-300 space-y-1.5 pt-2 border-t border-white/10">
+                <li className="flex items-center gap-2">✓ Foam cleaning &amp; fin alignment</li>
+                <li className="flex items-center gap-2">✓ Operating gas pressure checkup</li>
+              </ul>
+            </div>
+
+            {/* AMC Card 2: RO Purifier */}
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-black">
+                💧
+              </div>
+              <h3 className="text-lg font-black text-white">2x RO Purifier Maintenance</h3>
+              <p className="text-xs text-slate-300 font-normal leading-relaxed">
+                Complete health checkup of your domestic RO plant. 2 free visits for sediment filter flush, TDS calibration, and leakage inspection.
+              </p>
+              <ul className="text-xs text-slate-300 space-y-1.5 pt-2 border-t border-white/10">
+                <li className="flex items-center gap-2">✓ TDS test before &amp; after service</li>
+                <li className="flex items-center gap-2">✓ Membrane pump pressure testing</li>
+              </ul>
+            </div>
+
+            {/* AMC Card 3: Unlimited Electrician */}
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-black">
+                ⚡
+              </div>
+              <h3 className="text-lg font-black text-white">365 Days Free Electrical Visits</h3>
+              <p className="text-xs text-slate-300 font-normal leading-relaxed">
+                Zero visiting charge for all minor electrical problems: switch replacement, fan repair, MCB trips, and light fittings.
+              </p>
+              <ul className="text-xs text-slate-300 space-y-1.5 pt-2 border-t border-white/10">
+                <li className="flex items-center gap-2">✓ Priority 30-min doorstep dispatch</li>
+                <li className="flex items-center gap-2">✓ 10% flat discount on genuine spare parts</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="text-center pt-2">
+            <a
+              href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('Hello KS Electrical, I want to book the Annual AC + RO Maintenance Contract (AMC @ ₹1499/yr) for my flat in Gaur City / Noida Extension.')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 rounded-2xl font-black text-sm uppercase tracking-wider transition-all shadow-xl hover:scale-105 active:scale-95 cursor-pointer"
+            >
+              <span>Book AMC Package on WhatsApp</span>
+              <ArrowRight size={16} />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* TRANSPARENT RATE CARD / VISITING CHARGES SECTION */}
+      <section className="bg-white py-16 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
+        <div className="max-w-5xl mx-auto space-y-8 text-left">
+          <div className="text-center space-y-2">
+            <span className="text-[10px] text-blue-600 bg-blue-600/10 border border-blue-600/20 px-3.5 py-1.5 rounded-full font-black uppercase tracking-widest">
+              Zero Hidden Charges
+            </span>
+            <h2 className="text-slate-900 font-black text-2xl sm:text-3xl tracking-tight">
+              Transparent Doorstep Rate Card
+            </h2>
+            <p className="text-slate-500 text-xs sm:text-sm font-semibold max-w-xl mx-auto leading-relaxed">
+              Standardized pricing for common electrical, AC, and appliance services. Visiting fee is adjusted in the bill upon repair.
+            </p>
+          </div>
+
+          <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-slate-900 text-white text-[11px] font-black uppercase tracking-wider">
+                  <th className="py-3 px-4">Service / Task</th>
+                  <th className="py-3 px-4">Warranty</th>
+                  <th className="py-3 px-4 text-right">Standard Rate</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-xs font-semibold text-slate-700">
+                <tr className="hover:bg-slate-50 transition-colors">
+                  <td className="py-3 px-4 font-bold text-slate-900">Doorstep Inspection / Diagnostic Visit</td>
+                  <td className="py-3 px-4 text-slate-500">Same Day</td>
+                  <td className="py-3 px-4 text-right font-black text-slate-950">₹199 <span className="text-[10px] text-emerald-600 font-bold block">(Adjusted in repair bill)</span></td>
+                </tr>
+                <tr className="hover:bg-slate-50 transition-colors">
+                  <td className="py-3 px-4 font-bold text-slate-900">Split AC Wet Pressure Jet Wash</td>
+                  <td className="py-3 px-4 text-slate-500">30 Days Cooling Cover</td>
+                  <td className="py-3 px-4 text-right font-black text-blue-600">₹499</td>
+                </tr>
+                <tr className="hover:bg-slate-50 transition-colors">
+                  <td className="py-3 px-4 font-bold text-slate-900">AC Complete Gas Refill (R32 / R410A)</td>
+                  <td className="py-3 px-4 text-slate-500">60 Days Leakage Warranty</td>
+                  <td className="py-3 px-4 text-right font-black text-blue-600">₹1,800</td>
+                </tr>
+                <tr className="hover:bg-slate-50 transition-colors">
+                  <td className="py-3 px-4 font-bold text-slate-900">Heavy AC Capacitor Replacement (45/50 MFD)</td>
+                  <td className="py-3 px-4 text-slate-500">90 Days Replacement</td>
+                  <td className="py-3 px-4 text-right font-black text-blue-600">₹450</td>
+                </tr>
+                <tr className="hover:bg-slate-50 transition-colors">
+                  <td className="py-3 px-4 font-bold text-slate-900">RO Purifier Complete Service &amp; TDS Check</td>
+                  <td className="py-3 px-4 text-slate-500">30 Days Service Cover</td>
+                  <td className="py-3 px-4 text-right font-black text-blue-600">₹349</td>
+                </tr>
+                <tr className="hover:bg-slate-50 transition-colors">
+                  <td className="py-3 px-4 font-bold text-slate-900">Ceiling / BLDC Fan Installation or Repair</td>
+                  <td className="py-3 px-4 text-slate-500">30 Days Work Warranty</td>
+                  <td className="py-3 px-4 text-right font-black text-blue-600">₹199</td>
+                </tr>
+                <tr className="hover:bg-slate-50 transition-colors">
+                  <td className="py-3 px-4 font-bold text-slate-900">Kitchen Chimney High-Pressure Steam Degrease</td>
+                  <td className="py-3 px-4 text-slate-500">30 Days Suction Cover</td>
+                  <td className="py-3 px-4 text-right font-black text-blue-600">₹499</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>

@@ -1,11 +1,11 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Navigate, Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Users, ShoppingBag, FileText, ArrowLeft, LogOut, Menu, X, TrendingUp, Package } from 'lucide-react';
+import { Users, ShoppingBag, FileText, ArrowLeft, LogOut, Menu, X, TrendingUp, Package, Layers, Folder, Settings } from 'lucide-react';
 import type { BusinessConfig } from '../data';
 
 interface AdminLayoutProps {
   isLoggedIn: boolean;
-  userRole: 'customer' | 'admin' | null;
+  userRole: 'customer' | 'admin' | 'technician' | null;
   onLogout: () => void;
   businessConfig: BusinessConfig;
 }
@@ -35,6 +35,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     { path: '/admin/customers', label: 'Customer Directory', icon: Users },
     { path: '/admin/requests', label: 'Customer Requests', icon: ShoppingBag },
     { path: '/admin/billbook', label: 'Bill Book', icon: FileText },
+    { path: '/admin/catalog', label: 'Service Catalog', icon: Layers },
+    { path: '/admin/categories', label: 'Categories', icon: Folder },
+    { path: '/admin/branding', label: 'Branding & Business', icon: Settings },
     { path: '/admin/products', label: 'Product Shop', icon: Package, isNew: true }
   ];
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { 
   MapPin, CheckCircle2, ShieldCheck, Zap, PhoneCall, 
   ArrowRight, Star, Clock, Sparkles, Building
@@ -133,6 +134,14 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
   if (areaSlug && currentArea) {
     return (
       <div className="min-h-screen bg-slate-50 font-sans pb-16">
+        <Helmet>
+          <title>{`${currentArea.name} Doorstep AC & Electrician Service | KS Electrical`}</title>
+          <meta
+            name="description"
+            content={`Fast 30-min doorstep electrician, AC repair, RO service, and appliance repair in ${currentArea.name} (${currentArea.tagline}). Verified local technicians.`}
+          />
+          <link rel="canonical" href={`https://www.kselectrical.in/we-serve/${currentArea.slug}`} />
+        </Helmet>
         
         {/* Dynamic SEO JSON-LD Schema */}
         <script
@@ -143,7 +152,7 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
               "@type": "LocalBusiness",
               "name": `KS Electrical & AC Services - ${currentArea.name}`,
               "description": `Certified doorstep electrician, AC repair, RO service, and appliance repair in ${currentArea.name}. Under 30-minute dispatch guaranteed.`,
-              "telephone": "+91-9625724903",
+              "telephone": `+91-${businessConfig.contacts[0]}`,
               "areaServed": currentArea.name,
               "postalCode": currentArea.postalCode,
               "address": {
@@ -308,6 +317,14 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
   // Render MAIN AREA DIRECTORY HUB (`/we-serve`)
   return (
     <div className="min-h-screen bg-slate-50 font-sans pb-16">
+      <Helmet>
+        <title>Areas We Serve | KS Electrical & AC Services Noida Extension & Gaur City</title>
+        <meta
+          name="description"
+          content="Explore all areas served by KS Electrical across Gaur City 1 & 2, Noida Extension, Greater Noida West, and Ghaziabad. Under 30-min technician arrival."
+        />
+        <link rel="canonical" href="https://www.kselectrical.in/we-serve" />
+      </Helmet>
       
       {/* Top Header */}
       <section className="bg-slate-900 text-white py-12 md:py-16 px-4 sm:px-6 lg:px-8 text-center space-y-4">

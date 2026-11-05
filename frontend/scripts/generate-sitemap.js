@@ -146,6 +146,22 @@ localServices.forEach(srv => {
   });
 });
 
+// 12 High-Intent Regional Area Hub Routes
+const areaHubRoutes = [
+  '/we-serve/gaur-city-1',
+  '/we-serve/gaur-city-2',
+  '/we-serve/noida-extension',
+  '/we-serve/crossing-republik',
+  '/we-serve/sector-4',
+  '/we-serve/sector-16b',
+  '/we-serve/pari-chowk',
+  '/we-serve/bisrakh',
+  '/we-serve/techzone-4',
+  '/we-serve/ecotech',
+  '/we-serve/greater-noida-west',
+  '/we-serve/ghaziabad'
+];
+
 function generateSitemap() {
   console.log('Generating sitemap.xml...');
   
@@ -190,6 +206,16 @@ function generateSitemap() {
     xml += `    <lastmod>${today}</lastmod>\n`;
     xml += '    <changefreq>weekly</changefreq>\n';
     xml += '    <priority>0.75</priority>\n';
+    xml += '  </url>\n';
+  });
+
+  // Add 12 regional area hub routes
+  areaHubRoutes.forEach(route => {
+    xml += '  <url>\n';
+    xml += `    <loc>${BASE_URL}${route}</loc>\n`;
+    xml += `    <lastmod>${today}</lastmod>\n`;
+    xml += '    <changefreq>weekly</changefreq>\n';
+    xml += '    <priority>0.85</priority>\n';
     xml += '  </url>\n';
   });
 

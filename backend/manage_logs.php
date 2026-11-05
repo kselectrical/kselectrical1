@@ -15,6 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
 }
 
+require_once 'auth_check.php';
+
 $type = isset($_GET['type']) ? $_GET['type'] : '';
 
 if (!in_array($type, ['audit', 'price', 'admin'])) {

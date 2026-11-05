@@ -52,7 +52,7 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
     if (!activeWorkflow) return;
     
     const expected = getExpectedOtp(activeWorkflow.bookingId);
-    if (enteredOtp.toUpperCase() === expected || enteredOtp === '1234') {
+    if (enteredOtp.trim().toUpperCase() === expected) {
       setActiveWorkflow({
         ...activeWorkflow,
         step: 'photos',
@@ -65,22 +65,29 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
     }
   };
 
-  const handlePhotoUpload = (type: 'before' | 'after') => {
-    // Simulate image uploading
-    if (!activeWorkflow) return;
-    if (type === 'before') {
-      setActiveWorkflow({
-        ...activeWorkflow,
-        beforePhoto: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=400&q=80'
-      });
-    } else {
-      setActiveWorkflow({
-        ...activeWorkflow,
-        afterPhoto: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=400&q=80',
-        step: 'payment'
-      });
-    }
+  const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'before' | 'after') => {
+    const file = e.target.files?.[0];
+    if (!file || !activeWorkflow) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64 = reader.result as string;
+      if (type === 'before') {
+        setActiveWorkflow({
+          ...activeWorkflow,
+          beforePhoto: base64
+        });
+      } else {
+        setActiveWorkflow({
+          ...activeWorkflow,
+          afterPhoto: base64,
+          step: 'payment'
+        });
+      }
+    };
+    reader.readAsDataURL(file);
   };
+
+
 
   const handleConfirmPayment = (mode: 'Cash' | 'UPI') => {
     if (!activeWorkflow) return;
@@ -131,14 +138,13 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
               ) : (
                 <div className="space-y-3">
                   {assignedJobs.map((job) => {
-                    const expectedOtp = getExpectedOtp(job.id);
                     return (
                       <div key={job.id} className="bg-white border border-slate-200 rounded-3xl p-5 shadow-xs space-y-4">
                         
                         <div className="flex justify-between items-start">
                           <div className="space-y-0.5">
-                            <span className="text-[9px] font-black bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded uppercase">
-                              OTP Lock: {expectedOtp}
+                            <span className="text-[9px] font-black bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded uppercase">
+                              Customer OTP Required
                             </span>
                             <h3 className="text-xs font-black text-slate-800 pt-2">
                               {job.items.map(i => `${i.serviceName} (x${i.quantity})`).join(', ')}
@@ -253,13 +259,11 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
                       {activeWorkflow.beforePhoto ? (
                         <img src={activeWorkflow.beforePhoto} className="w-full h-full object-cover" alt="Before" />
                       ) : (
-                        <button
-                          onClick={() => handlePhotoUpload('before')}
-                          className="text-[10px] text-blue-600 font-black cursor-pointer uppercase flex flex-col items-center space-y-1"
-                        >
+                        <label className="text-[10px] text-blue-600 font-black cursor-pointer uppercase flex flex-col items-center space-y-1">
+                          <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => handlePhotoFileChange(e, 'before')} />
                           <Camera size={18} className="text-slate-400" />
                           <span className="pt-1">Capture</span>
-                        </button>
+                        </label>
                       )}
                     </div>
                   </div>
@@ -271,16 +275,13 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
                       {activeWorkflow.afterPhoto ? (
                         <img src={activeWorkflow.afterPhoto} className="w-full h-full object-cover" alt="After" />
                       ) : (
-                        <button
-                          disabled={!activeWorkflow.beforePhoto}
-                          onClick={() => handlePhotoUpload('after')}
-                          className={`text-[10px] font-black uppercase flex flex-col items-center space-y-1 ${
-                            activeWorkflow.beforePhoto ? 'text-blue-600 cursor-pointer' : 'text-slate-400 cursor-not-allowed'
-                          }`}
-                        >
+                        <label className={`text-[10px] font-black uppercase flex flex-col items-center space-y-1 ${
+                          activeWorkflow.beforePhoto ? 'text-blue-600 cursor-pointer' : 'text-slate-400 cursor-not-allowed'
+                        }`}>
+                          <input type="file" accept="image/*" capture="environment" disabled={!activeWorkflow.beforePhoto} className="hidden" onChange={(e) => handlePhotoFileChange(e, 'after')} />
                           <Camera size={18} className="text-slate-350" />
                           <span className="pt-1">Capture</span>
-                        </button>
+                        </label>
                       )}
                     </div>
                   </div>
@@ -299,20 +300,27 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
                   <p className="text-[10px] text-slate-500 font-medium">Show dynamic scan QR Code or collect cash from the customer.</p>
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center space-y-4">
-                  {/* Dynamic UPI QR Code Scan */}
-                  <div className="w-32 h-32 bg-white border border-slate-250 rounded-xl flex items-center justify-center p-2">
-                    <img 
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=7895321472@paytm%26pn=KS%20Electrical%26am=299`} 
-                      className="w-full h-full object-contain" 
-                      alt="UPI QR Code" 
-                    />
-                  </div>
-                  <div className="text-center">
-                    <span className="text-[10px] text-slate-450 font-bold uppercase">Scan dynamic QR to pay</span>
-                    <span className="text-xs font-black text-slate-900 block mt-0.5">UPI ID: 7895321472@paytm</span>
-                  </div>
-                </div>
+                {(() => {
+                  const activeBooking = bookings.find(b => b.id === activeWorkflow.bookingId);
+                  const currentAmount = activeBooking ? activeBooking.subtotal : 299;
+                  return (
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center space-y-4">
+                      {/* Dynamic UPI QR Code Scan */}
+                      <div className="w-32 h-32 bg-white border border-slate-250 rounded-xl flex items-center justify-center p-2">
+                        <img 
+                          src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=7895321472@paytm%26pn=KS%20Electrical%26am=${currentAmount}`} 
+                          className="w-full h-full object-contain" 
+                          alt="UPI QR Code" 
+                        />
+                      </div>
+                      <div className="text-center">
+                        <span className="text-[10px] text-slate-450 font-bold uppercase">Scan dynamic QR to pay</span>
+                        <span className="text-xs font-black text-slate-900 block mt-0.5">UPI ID: 7895321472@paytm</span>
+                        <span className="text-xs font-black text-emerald-600 block mt-0.5">Bill Amount: ₹{currentAmount.toLocaleString('en-IN')}</span>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 <div className="flex gap-3">
                   <button

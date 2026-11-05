@@ -262,15 +262,18 @@ export const isAdminEmail = async (email: string): Promise<boolean> => {
         return true;
       }
       
-      // Auto-seed current email if the collection is empty
-      const adminsCol = await getDocs(collection(db, 'admins'));
-      if (adminsCol.empty) {
-        await setDoc(doc(db, 'admins', cleanEmail), {
-          role: 'admin',
-          seededAt: new Date().toISOString()
-        });
-        console.log(`🌱 Auto-seeded first admin in Firestore: ${cleanEmail}`);
-        return true;
+      // Only seed primary authorized admin emails if the collection is empty
+      const PRIMARY_ADMIN_EMAILS = ['kselectrical004@gmail.com', 'kaushindrasingh04@gmail.com'];
+      if (PRIMARY_ADMIN_EMAILS.includes(cleanEmail)) {
+        const adminsCol = await getDocs(collection(db, 'admins'));
+        if (adminsCol.empty) {
+          await setDoc(doc(db, 'admins', cleanEmail), {
+            role: 'admin',
+            seededAt: new Date().toISOString()
+          });
+          console.log(`🌱 Auto-seeded primary admin in Firestore: ${cleanEmail}`);
+          return true;
+        }
       }
     } catch (e) {
       console.error("Firestore Admin check failed:", e);
@@ -580,7 +583,7 @@ export const saveServicesToDb = async (services: TechnicalService[]): Promise<vo
 export const saveBookingToCloud = async (booking: Omit<BookingData, 'id' | 'createdAt' | 'status'>): Promise<BookingData> => {
   const newBooking: BookingData = {
     ...booking,
-    id: 'BK-' + Math.floor(1000 + Math.random() * 9000),
+    id: `BK-${Date.now().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`,
     sourceType: 'booking',
     status: 'Pending',
     createdAt: new Date().toISOString()
@@ -1595,17 +1598,58 @@ export const getAllOrdersFromDb = async (): Promise<ProductOrder[]> => {
   return finalOrders;
 };
 
-/** Get orders for a specific customer by phone */
+/** Get orders for a specific customer by phone without leaking global store orders */
 export const getOrdersByPhoneFromDb = async (phone: string): Promise<ProductOrder[]> => {
   const rawClean = phone.trim().replace(/\D/g, '');
   const targetTen = rawClean.length >= 10 ? rawClean.slice(-10) : rawClean;
 
-  const all = await getAllOrdersFromDb();
-  return all.filter(o => {
-    const oClean = (o.phone || '').replace(/\D/g, '');
-    const oTen = oClean.length >= 10 ? oClean.slice(-10) : oClean;
-    return oTen === targetTen;
-  });
+  const orders: ProductOrder[] = [];
+  if (isFirebaseConfigured && db) {
+    try {
+      const ordersCol = collection(db, 'orders');
+      const snap = await getDocs(query(ordersCol, where('phone', '==', targetTen)));
+      snap.forEach(d => {
+        orders.push({ id: d.id, ...d.data() } as ProductOrder);
+      });
+
+      if (rawClean !== targetTen) {
+        const snapRaw = await getDocs(query(ordersCol, where('phone', '==', rawClean)));
+        snapRaw.forEach(d => {
+          if (!orders.some(o => o.id === d.id)) {
+            orders.push({ id: d.id, ...d.data() } as ProductOrder);
+          }
+        });
+      }
+
+      const snapPlus = await getDocs(query(ordersCol, where('phone', '==', `+91${targetTen}`)));
+      snapPlus.forEach(d => {
+        if (!orders.some(o => o.id === d.id)) {
+          orders.push({ id: d.id, ...d.data() } as ProductOrder);
+        }
+      });
+    } catch (e) {
+      console.error('getOrdersByPhoneFromDb query error:', e);
+    }
+  }
+
+  // Also check local cache if offline or simulating
+  const localStr = localStorage.getItem('ks_product_orders');
+  if (localStr) {
+    try {
+      const localOrders = JSON.parse(localStr) as ProductOrder[];
+      localOrders.forEach(o => {
+        const oClean = (o.phone || '').replace(/\D/g, '');
+        const oTen = oClean.length >= 10 ? oClean.slice(-10) : oClean;
+        if (oTen === targetTen && !orders.some(existing => existing.id === o.id)) {
+          orders.push(o);
+        }
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  return orders.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 };
 
 /** Update order status — admin */
