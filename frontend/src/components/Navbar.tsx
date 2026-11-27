@@ -15,7 +15,6 @@ interface NavbarProps {
   userRole: 'customer' | 'admin' | 'technician' | null;
   currentUser: { name: string; email?: string; photoUrl: string; phone?: string } | null;
   onLoginClick: () => void;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onLogoutClick: () => void;
   onAdminPanelClick: () => void;
   onProfileClick: () => void;
@@ -26,6 +25,9 @@ interface NavbarProps {
 const LOCATIONS = [
   'Gaur City 1, Noida Extension, UP',
   'Gaur City 2, Noida Extension, UP',
+  'Char Murti (Gaur Chowk), Noida Extension, UP',
+  'Ek Murti, Sector 16B / Techzone 4, UP',
+  'Greater Noida West (All High-Rise Societies)',
   'Greater Noida West, UP',
   'Crossing Republik, Ghaziabad, UP',
   'Indirapuram, Ghaziabad, UP',
@@ -42,7 +44,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   userRole,
   currentUser,
   onLoginClick,
-  onLogoutClick: _onLogoutClick, // kept in API, mobile menu logout removed in refactor
   onAdminPanelClick,
   onProfileClick,
   businessConfig
@@ -373,7 +374,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       )}
 
       {/* MOBILE STICKY BOTTOM NAVIGATION BAR */}
-      {!location.pathname.startsWith('/blog/') && !location.pathname.startsWith('/sell-old-ac') && (
+      {!location.pathname.startsWith('/blog/') && !location.pathname.startsWith('/sell-old-ac') && !location.pathname.startsWith('/ac-on-rent') && (
         <div className="md:hidden fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-md border-t border-slate-200/50 px-4 py-3 z-50">
           <div className="flex justify-around">
             <Link

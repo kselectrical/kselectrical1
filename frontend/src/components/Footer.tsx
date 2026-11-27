@@ -77,7 +77,7 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
                 Operational Coverage Areas:
               </span>
               <div className="flex flex-wrap gap-2 pt-1">
-                {['Gaur City 1', 'Gaur City 2', 'Noida Extension', 'Ghaziabad'].map((area, idx) => (
+                {['Gaur City 1', 'Gaur City 2', 'Char Murti', 'Ek Murti', 'Noida Extension', 'Greater Noida West', 'Ghaziabad'].map((area, idx) => (
                   <span 
                     key={idx} 
                     className="bg-slate-800/80 text-slate-400 border border-slate-700 text-[10px] font-black px-2.5 py-1 rounded-full"
@@ -198,19 +198,16 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
                 </a>
               </div>
 
-              {/* Phone — full row is clickable to fix dead click zones */}
-              <a
-                href="tel:7895321472"
-                className="flex items-center space-x-3 text-slate-400 hover:text-white transition-colors duration-200 group"
-              >
+              {/* Phone — each number independently clickable */}
+              <div className="flex items-center space-x-3 text-slate-400 group">
                 <div className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 group-hover:border-slate-500 flex items-center justify-center text-slate-300 shrink-0 transition-colors">
                   <Phone size={13} />
                 </div>
                 <div className="flex flex-col text-left">
-                  <span>+91 7895321472</span>
-                  <span>+91 9625724903</span>
+                  <a href="tel:7895321472" className="hover:text-white transition-colors duration-200">+91 7895321472</a>
+                  <a href="tel:+917500012911" className="hover:text-white transition-colors duration-200">+91 7500012911</a>
                 </div>
-              </a>
+              </div>
 
               <div className="flex items-center space-x-3 text-slate-400">
                 <div className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 shrink-0">
@@ -246,10 +243,10 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
               
               <div className="pt-3 border-t border-slate-800/40 text-left space-y-1">
                 <span className="text-[9px] text-brand-orange font-black uppercase tracking-wider block">
-                  Our Top Service Areas:
+                  Our Top Service Areas &amp; Societies:
                 </span>
                 <p className="text-[10px] text-slate-400 font-extrabold leading-relaxed">
-                  Gaur City 1, Gaur City 2, Noida Extension, Sector 4, Greater Noida, Ghaziabad
+                  Gaur City 1 &amp; 2, Char Murti, Ek Murti, Eco Village, Panchsheel Greens, Cherry County, Nirala Estate, Greater Noida West, Ghaziabad
                 </p>
               </div>
             </div>

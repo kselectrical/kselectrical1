@@ -2,15 +2,8 @@
 // submit_technician.php - Safe database & image upload handler for technician job applications
 header('Content-Type: application/json');
 
-// Enable CORS for cross-domain React app submissions
-if (isset($_SERVER['HTTP_ORIGIN'])) {
-    header("Access-Control-Allow-Origin: " . $_SERVER['HTTP_ORIGIN']);
-} else {
-    header("Access-Control-Allow-Origin: https://www.kselectrical.in");
-}
-header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
-header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
+require_once 'session_start.php';
+ks_send_cors_headers('POST, GET, OPTIONS');
 
 // Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -118,34 +111,52 @@ $photo_url = '';
 if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
     $fileTmpPath = $_FILES['photo']['tmp_name'];
     $fileName = $_FILES['photo']['name'];
-    $fileSize = $_FILES['photo']['size'];
-    
+    $fileSize = intval($_FILES['photo']['size']);
+
+    // Enforce 8MB max upload size
+    if ($fileSize <= 0 || $fileSize > 8 * 1024 * 1024) {
+        echo json_encode(['status' => 'error', 'message' => 'Photo size must be under 8MB.']);
+        exit;
+    }
+
+    // Verify genuine image content before saving
+    $imgInfo = @getimagesize($fileTmpPath);
+    $allowedMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if ($imgInfo === false || !in_array($imgInfo['mime'], $allowedMimes, true)) {
+        echo json_encode(['status' => 'error', 'message' => 'Upload failed. Invalid image file.']);
+        exit;
+    }
+
     $fileNameCmps = explode(".", $fileName);
     $fileExtension = strtolower(end($fileNameCmps));
     
-    // Sanitize file name
-    $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
+    // Sanitize file name using cryptographically random bytes
+    $randToken = bin2hex(random_bytes(12));
+    $newFileName = $randToken . '.' . $fileExtension;
     
     // Allowed extensions
     $allowedfileExtensions = array('jpg', 'gif', 'png', 'jpeg', 'webp');
-    if (in_array($fileExtension, $allowedfileExtensions)) {
+    if (in_array($fileExtension, $allowedfileExtensions, true)) {
         // Directory where uploaded files will be saved
         $uploadFileDir = __DIR__ . '/uploads/';
         if (!file_exists($uploadFileDir)) {
             mkdir($uploadFileDir, 0755, true);
         }
+        // Prevent script execution in uploads directory
+        $uploadsHtaccess = $uploadFileDir . '.htaccess';
+        if (!file_exists($uploadsHtaccess)) {
+            @file_put_contents($uploadsHtaccess, "<FilesMatch \"\\.(php|phtml|php3|php4|php5|phar|pl|py|jsp|asp|sh|cgi)$\">\n    Require all denied\n</FilesMatch>\nOptions -ExecCGI\n");
+        }
         $dest_path = $uploadFileDir . $newFileName;
         
         if (move_uploaded_file($fileTmpPath, $dest_path)) {
-            // Compress image to save server space
-            $compressed_dest = $uploadFileDir . 'comp_' . $newFileName;
             // Always convert to compressed jpg format to save maximum space
-            $jpegFileName = md5(time() . $fileName) . '.jpg';
+            $jpegFileName = $randToken . '.jpg';
             $jpegDestPath = $uploadFileDir . $jpegFileName;
             
             if (compressImage($dest_path, $jpegDestPath, 75)) {
                 // Remove original file, keep compressed jpg
-                unlink($dest_path);
+                @unlink($dest_path);
                 $photo_url = 'uploads/' . $jpegFileName;
             } else {
                 // If compression fails (e.g. GD not configured), fallback to original file

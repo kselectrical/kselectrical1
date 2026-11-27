@@ -3,47 +3,71 @@
 require_once 'auth_check.php';
 require_once 'db_connect.php';
 
-// Handle Delete Action
-if (isset($_GET['delete'])) {
-    $delete_id = intval($_GET['delete']);
-    if ($delete_id > 0) {
-        $sql_delete = "DELETE FROM `invoices` WHERE `id` = $delete_id";
-        $connect->query($sql_delete);
+// Handle Delete Action securely via POST + CSRF
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
+    if (verify_csrf_token($_POST['csrf_token'] ?? '')) {
+        $delete_id = intval($_POST['delete_id']);
+        if ($delete_id > 0) {
+            $stmt_del = $connect->prepare("DELETE FROM `invoices` WHERE `id` = ?");
+            if ($stmt_del) {
+                $stmt_del->bind_param("i", $delete_id);
+                $stmt_del->execute();
+                $stmt_del->close();
+            }
+        }
     }
     header("Location: history.php");
     exit;
 }
 
 // Get filter inputs
-$search = isset($_GET['search']) ? mysqli_real_escape_string($connect, $_GET['search']) : '';
-$filter_date = isset($_GET['filter_date']) ? mysqli_real_escape_string($connect, $_GET['filter_date']) : '';
-$filter_month = isset($_GET['filter_month']) ? mysqli_real_escape_string($connect, $_GET['filter_month']) : '';
-$filter_year = isset($_GET['filter_year']) ? mysqli_real_escape_string($connect, $_GET['filter_year']) : '';
+$search = isset($_GET['search']) ? trim($_GET['search']) : '';
+$filter_date = isset($_GET['filter_date']) ? trim($_GET['filter_date']) : '';
+$filter_month = isset($_GET['filter_month']) ? trim($_GET['filter_month']) : '';
+$filter_year = isset($_GET['filter_year']) ? trim($_GET['filter_year']) : '';
 
-// Build SQL where clause dynamically
+// Build parameterized SQL where clause dynamically
 $where_clauses = [];
+$param_types = '';
+$param_values = [];
 
-if (!empty($search)) {
-    $where_clauses[] = "(`customer_name` LIKE '%$search%' OR `customer_phone` LIKE '%$search%')";
+if ($search !== '') {
+    $where_clauses[] = "(`customer_name` LIKE ? OR `customer_phone` LIKE ?)";
+    $like = '%' . $search . '%';
+    $param_types .= 'ss';
+    $param_values[] = $like;
+    $param_values[] = $like;
 }
-if (!empty($filter_date)) {
-    $where_clauses[] = "DATE(`invoice_date`) = '$filter_date'";
+if ($filter_date !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filter_date)) {
+    $where_clauses[] = "DATE(`invoice_date`) = ?";
+    $param_types .= 's';
+    $param_values[] = $filter_date;
 }
-if (!empty($filter_month)) {
-    $where_clauses[] = "MONTH(`invoice_date`) = '" . intval($filter_month) . "'";
+if ($filter_month !== '' && intval($filter_month) >= 1 && intval($filter_month) <= 12) {
+    $where_clauses[] = "MONTH(`invoice_date`) = ?";
+    $param_types .= 'i';
+    $param_values[] = intval($filter_month);
 }
-if (!empty($filter_year)) {
-    $where_clauses[] = "YEAR(`invoice_date`) = '" . intval($filter_year) . "'";
+if ($filter_year !== '' && intval($filter_year) >= 2000 && intval($filter_year) <= 2100) {
+    $where_clauses[] = "YEAR(`invoice_date`) = ?";
+    $param_types .= 'i';
+    $param_values[] = intval($filter_year);
 }
 
-$where_clause = "";
-if (count($where_clauses) > 0) {
-    $where_clause = "WHERE " . implode(" AND ", $where_clauses);
-}
+$where_clause = count($where_clauses) > 0 ? ("WHERE " . implode(" AND ", $where_clauses)) : "";
 
-// Fetch filtered invoices
+// Fetch filtered invoices via prepared statement
 $sql_invoices = "SELECT * FROM `invoices` $where_clause ORDER BY `id` DESC";
-$res_invoices = $connect->query($sql_invoices);
+$stmt_list = $connect->prepare($sql_invoices);
+$res_invoices = false;
+if ($stmt_list) {
+    if ($param_types !== '') {
+        $stmt_list->bind_param($param_types, ...$param_values);
+    }
+    $stmt_list->execute();
+    $res_invoices = $stmt_list->get_result();
+}
+$num_invoices = $res_invoices ? $res_invoices->num_rows : 0;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -141,7 +165,7 @@ $res_invoices = $connect->query($sql_invoices);
     <!-- Bills List Card -->
     <div class="card">
         <div class="card-header">
-            <span>Invoices Found (<?php echo $res_invoices->num_rows; ?>)</span>
+            <span>Invoices Found (<?php echo $num_invoices; ?>)</span>
             <a href="index.php" style="font-size: 12px; color: var(--primary); text-decoration: none;">← Back to Dashboard</a>
         </div>
         <div class="card-body" style="padding: 0;">
@@ -160,7 +184,7 @@ $res_invoices = $connect->query($sql_invoices);
                     </thead>
                     <tbody>
                         <?php 
-                        if ($res_invoices->num_rows > 0) {
+                        if ($res_invoices && $res_invoices->num_rows > 0) {
                             while($inv = $res_invoices->fetch_assoc()) { 
                         ?>
                         <tr>
@@ -181,7 +205,11 @@ $res_invoices = $connect->query($sql_invoices);
                             <td style="text-align: center; white-space: nowrap;">
                                 <a href="view_invoice.php?id=<?php echo $inv['id']; ?>" class="btn btn-primary" style="padding: 5px 10px; font-size: 11px;">View/Print</a>
                                 <a href="edit_invoice.php?id=<?php echo $inv['id']; ?>" class="btn btn-success" style="padding: 5px 10px; font-size: 11px; background-color: var(--secondary);">Edit</a>
-                                <a href="history.php?delete=<?php echo $inv['id']; ?>" class="btn btn-danger" style="padding: 5px 10px; font-size: 11px;" onclick="return confirm('Are you sure you want to delete this bill?');">Delete</a>
+                                <form method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this bill?');">
+                                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(csrf_token()); ?>">
+                                    <input type="hidden" name="delete_id" value="<?php echo intval($inv['id']); ?>">
+                                    <button type="submit" class="btn btn-danger" style="padding: 5px 10px; font-size: 11px;">Delete</button>
+                                </form>
                             </td>
                         </tr>
                         <?php 

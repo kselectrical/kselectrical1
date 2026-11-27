@@ -755,7 +755,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
             </div>
             <p className="mt-4 text-sm text-gray-500 font-medium">
               Don't see your area listed?{' '}
-              <Link to="/local-landing" className="text-blue-600 hover:text-blue-700 underline font-bold">
+              <Link to="/service-areas" className="text-blue-600 hover:text-blue-700 underline font-bold">
                 View all service areas →
               </Link>
             </p>

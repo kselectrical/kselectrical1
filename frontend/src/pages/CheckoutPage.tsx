@@ -8,7 +8,7 @@ import type { CartItem } from '../types';
 import type { BusinessConfig } from '../data';
 import type { BookingData } from '../firebase';
 import { saveCustomerToCloud, getCustomerByPhoneFromDb, auth, isFirebaseConfigured } from '../firebase';
-import { trackLeadEvent } from '../components/ScrollToTop';
+import { trackLeadEvent } from '../utils/analytics';
 
 
 interface CheckoutPageProps {
@@ -37,9 +37,30 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const [showFullForm, setShowFullForm] = useState(false);
 
   // Quick booking state
-  const [qName, setQName] = useState('');
-  const [qPhone, setQPhone] = useState('');
-  const [qAddress, setQAddress] = useState('');
+  const [qName, setQName] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ks_customer_session');
+      return saved ? JSON.parse(saved).name || '' : '';
+    } catch {
+      return '';
+    }
+  });
+  const [qPhone, setQPhone] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ks_customer_session');
+      return saved ? JSON.parse(saved).phone || '' : '';
+    } catch {
+      return '';
+    }
+  });
+  const [qAddress, setQAddress] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ks_customer_session');
+      return saved ? JSON.parse(saved).address || '' : '';
+    } catch {
+      return '';
+    }
+  });
   const [qSlot, setQSlot] = useState('');
 
   // Fix #2: Store fetched customer so handleWhatsAppBook can use it (was a closure race condition)
@@ -48,6 +69,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   // Validation error state
   const [nameError, setNameError] = useState(false);
   const [phoneError, setPhoneError] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   // Loading state — prevents double-submit and shows spinner until Firestore is done
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,25 +83,17 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     ? cartItems.map(i => i.serviceName).join(', ')
     : 'Home Service';
 
-  // Auto-fill customer details from session or auth if available
+  // Auto-fill customer details from active auth session
   useEffect(() => {
-    if (isFirebaseConfigured && auth && auth.currentUser) {
-      const u = auth.currentUser;
-      const phone = u.email && u.email.endsWith('@kselectrical.in') ? u.email.split('@')[0] : '';
-      if (u.displayName) setQName(u.displayName);
-      if (phone) setQPhone(phone);
-    } else {
-      const saved = localStorage.getItem('ks_customer_session');
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed.name) setQName(parsed.name);
-          if (parsed.phone) setQPhone(parsed.phone);
-          if (parsed.address) setQAddress(parsed.address);
-        } catch {
-          // ignore
+    if (isFirebaseConfigured && auth) {
+      const unsubscribe = auth.onAuthStateChanged((u) => {
+        if (u) {
+          if (u.displayName) setQName(u.displayName);
+          const phone = u.email && u.email.endsWith('@kselectrical.in') ? u.email.split('@')[0] : '';
+          if (phone) setQPhone(phone);
         }
-      }
+      });
+      return () => unsubscribe();
     }
   }, []);
 
@@ -142,6 +156,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
     // Show loading spinner — disable the button
     setIsSubmitting(true);
+    setSubmitError('');
 
     // 1. Calculate price and compile items
     const cartSubtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -169,7 +184,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 ──────────────────────────
 Please dispatch a technician. Thank you!`;
 
-    const whatsappUrl = `https://api.whatsapp.com/send?phone=919625724903&text=${encodeURIComponent(msg)}`;
+    const primaryPhone = businessConfig?.contacts?.[0] || '7895321472';
+    const whatsappUrl = `https://api.whatsapp.com/send?phone=91${primaryPhone}&text=${encodeURIComponent(msg)}`;
 
     try {
       // 3. WAIT for Firestore writes to complete BEFORE opening WhatsApp
@@ -201,12 +217,13 @@ Please dispatch a technician. Thank you!`;
         page: window.location.pathname,
       });
 
-      // 6. All data saved — NOW open WhatsApp safely
+      // 6. All data saved — clear cart & open WhatsApp safely
+      onClearCart();
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
 
     } catch (err) {
       console.error('❌ Booking save failed. WhatsApp NOT opened to prevent data loss:', err);
-      // Optionally show user-friendly error here
+      setSubmitError('Booking save failed. Please check your internet connection and try again.');
     } finally {
       // Always reset loading state
       setIsSubmitting(false);
@@ -344,6 +361,11 @@ Please dispatch a technician. Thank you!`;
             )}
 
             {/* CTA Buttons */}
+            {submitError && (
+              <p className="flex items-center gap-1.5 text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2 font-bold">
+                <AlertCircle size={14} className="shrink-0" /> {submitError}
+              </p>
+            )}
             {/* WhatsApp button — disabled while saving to Firestore to prevent race condition */}
             <button
               type="button"

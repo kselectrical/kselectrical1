@@ -10,7 +10,7 @@ interface PriceConfirmationModalProps {
 export const PriceConfirmationModal: React.FC<PriceConfirmationModalProps> = ({
   isOpen,
   onClose,
-  helplinePhone = '+919625724903'
+  helplinePhone = '+917500012911'
 }) => {
   if (!isOpen) return null;
 
@@ -81,7 +81,7 @@ export const PriceConfirmationModal: React.FC<PriceConfirmationModalProps> = ({
               className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white font-black text-sm rounded-2xl shadow-lg shadow-emerald-600/25 transition-all duration-150 hover:scale-[1.01] active:scale-[0.98] cursor-pointer text-center"
             >
               <PhoneCall size={18} className="animate-pulse" />
-              <span>कॉल करके रेट कन्फर्म करें (+91 96257 24903)</span>
+              <span>कॉल करके रेट कन्फर्म करें (+91 75000 12911)</span>
             </a>
 
             <button

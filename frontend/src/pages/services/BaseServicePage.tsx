@@ -7,7 +7,6 @@ import { HelpCircle, ChevronDown, ChevronUp, CheckCircle, ArrowRight, Shield, Me
 import type { TechnicalService, CartItem } from '../../types';
 import type { BusinessConfig } from '../../data';
 import { generateLocalContent, generateLocalSchemas } from './localSeoEngine';
-import { generateServicePageSeo } from './servicePageSeo';
 
 interface SEOOverride {
   title: string;
@@ -283,12 +282,6 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
       }
     : genericSeo;
 
-  const seoContent = generateServicePageSeo(
-    { id: serviceSlug, name: serviceName, code: '', category: catalogCategory, subcategory: catalogSubcategory || '', description: overviewText, iconName: '', duration: '', rating: '4.9 ★', price: activeCategoryServices[0]?.price || 199, warranty: '30 Days Warranty', specifications: [], imageUrl: '' },
-    { slug: serviceSlug, title: serviceName, category: catalogCategory, keywords: [serviceName.toLowerCase(), serviceSlug] },
-    businessConfig
-  );
-
   const activeBenefits = localSEO 
     ? localSEO.whyChooseUs.map(w => `${w.title}: ${w.desc}`) 
     : benefits;
@@ -428,18 +421,6 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
         </script>
         <script type="application/ld+json">
           {JSON.stringify(finalBreadcrumbSchema)}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify(seoContent.serviceSchema)}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify(seoContent.faqSchema)}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify(seoContent.localBusinessSchema)}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify(seoContent.breadcrumbSchema)}
         </script>
       </Helmet>
 

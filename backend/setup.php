@@ -5,7 +5,7 @@ require_once 'auth_check.php';
 // Disable mysqli exceptions for PHP 8.1+ compatibility
 @mysqli_report(MYSQLI_REPORT_OFF);
 
-$db_connect_path = __DIR__ . '/db_connect.php';
+$db_config_path = __DIR__ . '/db_config.php';
 $message = "";
 $show_form = false;
 
@@ -15,44 +15,71 @@ $user = "root";
 $pass = "";
 $dbname = "ks_billing";
 
+function ks_seed_sample_data(mysqli $conn): void {
+    $rev_cnt = intval($conn->query("SELECT COUNT(*) AS cnt FROM `reviews`")->fetch_assoc()['cnt'] ?? 0);
+    if ($rev_cnt === 0) {
+        $conn->query("INSERT INTO `reviews` (`customer_name`, `rating`, `review_text`, `service_used`, `status`) VALUES 
+            ('Ramesh Kumar', 5, 'Best AC service in Gaur City 1. Very fast jet wash and prompt technician.', 'ac-service', 'Approved'),
+            ('Sonia Sharma', 5, 'Highly professional electrician in Noida Extension. Fixed short circuit in minutes.', 'electrician', 'Approved'),
+            ('Vikram Singh', 4, 'Good RO purifier filter replacement service. Filter is working fine.', 'ro-service', 'Approved')
+        ");
+    }
+
+    $inv_cnt = intval($conn->query("SELECT COUNT(*) AS cnt FROM `invoices`")->fetch_assoc()['cnt'] ?? 0);
+    if ($inv_cnt === 0) {
+        $insert_invoice = "INSERT INTO `invoices` 
+            (`customer_name`, `customer_phone`, `customer_address`, `invoice_date`, `sub_total`, `gst_rate`, `gst_amount`, `discount`, `grand_total`, `received`, `balance`, `payment_status`, `payment_method`) 
+            VALUES 
+            ('Customer Name', '918860989289', 'c-1419 6th Avenue', '2026-06-12', 2450.00, 0.00, 0.00, 0.00, 2450.00, 2400.00, 50.00, 'Partial', 'Cash');";
+
+        if ($conn->query($insert_invoice)) {
+            $invoice_id = $conn->insert_id;
+            $conn->query("INSERT INTO `invoice_items` (`invoice_id`, `description`, `hsn_sac`, `quantity`, `rate`, `total`) VALUES ($invoice_id, 'Cooler motor (1 year warranty)', '', 1, 1800.00, 1800.00);");
+            $conn->query("INSERT INTO `invoice_items` (`invoice_id`, `description`, `hsn_sac`, `quantity`, `rate`, `total`) VALUES ($invoice_id, 'Labour charge', '', 1, 350.00, 350.00);");
+            $conn->query("INSERT INTO `invoice_items` (`invoice_id`, `description`, `hsn_sac`, `quantity`, `rate`, `total`) VALUES ($invoice_id, 'Cooler Fan Blade', '', 1, 300.00, 300.00);");
+        }
+    }
+}
+
 // If form is submitted, use the submitted values
 if ($_POST) {
-    $host = trim($_POST['db_host']);
-    $user = trim($_POST['db_user']);
-    $pass = trim($_POST['db_pass']);
-    $dbname = trim($_POST['db_name']);
-    
-    // Try connecting with new details
-    try {
-        $conn = @new mysqli($host, $user, $pass);
-    } catch (Exception $e) {
-        $conn = null;
-    }
-    
-    if (!$conn || $conn->connect_error) {
-        $error_msg = $conn ? $conn->connect_error : "Connection failed (Invalid hostname or username)";
-        $message = "<div style='color: red; padding: 15px; margin-bottom: 20px; border: 1px solid red; background: #fee2e2; border-radius: 6px;'>
-            <strong>Connection Failed:</strong> " . htmlspecialchars($error_msg) . "<br>Please check your database credentials and try again.
-        </div>";
+    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+        $message = "<div style='color: red; padding: 15px; margin-bottom: 20px; border: 1px solid red; background: #fee2e2; border-radius: 6px;'>Invalid security token. Please refresh and try again.</div>";
         $show_form = true;
     } else {
-        // Create database if not exists (only on localhost, online servers usually require creating database first in cPanel)
-        $conn->query("CREATE DATABASE IF NOT EXISTS `$dbname` CHARACTER SET utf8 COLLATE utf8_general_ci");
-        
-        if (!$conn->select_db($dbname)) {
-            $message = "<div style='color: red; padding: 15px; margin-bottom: 20px; border: 1px solid red; background: #fee2e2; border-radius: 6px;'>
-                <strong>Selected Database Not Found:</strong> " . $conn->error . "<br>Please ensure you have created the database inside your hosting control panel (MySQL Databases).
-            </div>";
+        $host = trim($_POST['db_host'] ?? '');
+        $user = trim($_POST['db_user'] ?? '');
+        $pass = trim($_POST['db_pass'] ?? '');
+        $dbname = trim($_POST['db_name'] ?? '');
+
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $dbname)) {
+            $message = "<div style='color: red; padding: 15px; margin-bottom: 20px; border: 1px solid red; background: #fee2e2; border-radius: 6px;'>Invalid database name. Only letters, numbers, and underscores are allowed.</div>";
             $show_form = true;
         } else {
-            // Re-create tables
-            $conn->query("DROP TABLE IF EXISTS `invoice_items` ");
-            $conn->query("DROP TABLE IF EXISTS `invoices` ");
-            $conn->query("DROP TABLE IF EXISTS `bookings` ");
-            $conn->query("DROP TABLE IF EXISTS `reviews` ");
-            $conn->query("DROP TABLE IF EXISTS `customers` ");
-            $conn->query("DROP TABLE IF EXISTS `technicians` ");
-
+            // Try connecting with new details
+            try {
+                $conn = @new mysqli($host, $user, $pass);
+            } catch (Exception $e) {
+                $conn = null;
+            }
+            
+            if (!$conn || $conn->connect_error) {
+                $error_msg = $conn ? $conn->connect_error : "Connection failed (Invalid hostname or username)";
+                $message = "<div style='color: red; padding: 15px; margin-bottom: 20px; border: 1px solid red; background: #fee2e2; border-radius: 6px;'>
+                    <strong>Connection Failed:</strong> " . htmlspecialchars($error_msg) . "<br>Please check your database credentials and try again.
+                </div>";
+                $show_form = true;
+            } else {
+                // Create database if not exists (identifier validated above)
+                $conn->query("CREATE DATABASE IF NOT EXISTS `$dbname` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                
+                if (!$conn->select_db($dbname)) {
+                    $message = "<div style='color: red; padding: 15px; margin-bottom: 20px; border: 1px solid red; background: #fee2e2; border-radius: 6px;'>
+                        <strong>Selected Database Not Found:</strong> " . htmlspecialchars($conn->error) . "<br>Please ensure you have created the database inside your hosting control panel (MySQL Databases).
+                    </div>";
+                    $show_form = true;
+                } else {
+            // Ensure tables exist safely without deleting existing data
             // Create invoices table
             $create_invoices = "CREATE TABLE IF NOT EXISTS `invoices` (
                 `id` INT AUTO_INCREMENT PRIMARY KEY,
@@ -142,41 +169,17 @@ if ($_POST) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8;";
             $conn->query($create_technicians);
 
-            // Insert sample reviews
-            $conn->query("INSERT INTO `reviews` (`customer_name`, `rating`, `review_text`, `service_used`, `status`) VALUES 
-                ('Ramesh Kumar', 5, 'Best AC service in Gaur City 1. Very fast jet wash and prompt technician.', 'ac-service', 'Approved'),
-                ('Sonia Sharma', 5, 'Highly professional electrician in Noida Extension. Fixed short circuit in minutes.', 'electrician', 'Approved'),
-                ('Vikram Singh', 4, 'Good RO purifier filter replacement service. Filter is working fine.', 'ro-service', 'Approved')
-            ");
+            // Seed sample data only if tables are empty
+            ks_seed_sample_data($conn);
 
-            // Insert sample invoice data
-            $insert_invoice = "INSERT INTO `invoices` 
-                (`customer_name`, `customer_phone`, `customer_address`, `invoice_date`, `sub_total`, `gst_rate`, `gst_amount`, `discount`, `grand_total`, `received`, `balance`, `payment_status`, `payment_method`) 
-                VALUES 
-                ('Customer Name', '918860989289', 'c-1419 6th Avenue', '2026-06-12', 2450.00, 0.00, 0.00, 0.00, 2450.00, 2400.00, 50.00, 'Partial', 'Cash');";
-
-            if ($conn->query($insert_invoice)) {
-                $invoice_id = $conn->insert_id;
-                $conn->query("INSERT INTO `invoice_items` (`invoice_id`, `description`, `hsn_sac`, `quantity`, `rate`, `total`) VALUES ($invoice_id, 'Cooler motor (1 year warranty)', '', 1, 1800.00, 1800.00);");
-                $conn->query("INSERT INTO `invoice_items` (`invoice_id`, `description`, `hsn_sac`, `quantity`, `rate`, `total`) VALUES ($invoice_id, 'Labour charge', '', 1, 350.00, 350.00);");
-                $conn->query("INSERT INTO `invoice_items` (`invoice_id`, `description`, `hsn_sac`, `quantity`, `rate`, `total`) VALUES ($invoice_id, 'Cooler Fan Blade', '', 1, 300.00, 300.00);");
-            }
-
-            // Write connection file
-            $connect_code = "<?php
-// db_connect.php - Smart Database Connection for KS Electrical and AC Services
-@mysqli_report(MYSQLI_REPORT_OFF);
-\$localhost = \"$host\";
-\$username = \"$user\";
-\$password = \"$pass\";
-\$dbname = \"$dbname\";
-
-\$connect = @new mysqli(\$localhost, \$username, \$password, \$dbname);
-if (\$connect->connect_error) {
-    die(\"Connection Failed: \" . \$connect->connect_error);
-}
-?>";
-            file_put_contents($db_connect_path, $connect_code);
+            // Write safe db_config.php using var_export (no PHP code injection, preserves db_connect.php)
+            $config_code = "<?php\nreturn " . var_export([
+                'host' => $host,
+                'user' => $user,
+                'pass' => $pass,
+                'name' => $dbname,
+            ], true) . ";\n";
+            file_put_contents($db_config_path, $config_code);
 
             // Success Screen
             echo "<div style='font-family: \"Segoe UI\", Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 80px auto; padding: 40px; border-radius: 12px; background-color: #d4edda; color: #155724; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1);'>";
@@ -190,6 +193,8 @@ if (\$connect->connect_error) {
             exit;
         }
     }
+    }
+}
 } else {
     // Try connecting to default localhost
     try {
@@ -201,14 +206,7 @@ if (\$connect->connect_error) {
     if (!$conn || $conn->connect_error) {
         $show_form = true;
     } else {
-        // Localhost connects fine, run silent setup
-        $conn->query("DROP TABLE IF EXISTS `invoice_items` ");
-        $conn->query("DROP TABLE IF EXISTS `invoices` ");
-        $conn->query("DROP TABLE IF EXISTS `bookings` ");
-        $conn->query("DROP TABLE IF EXISTS `reviews` ");
-        $conn->query("DROP TABLE IF EXISTS `customers` ");
-        $conn->query("DROP TABLE IF EXISTS `technicians` ");
-        
+        // Localhost connects fine, ensure tables exist safely
         $create_invoices = "CREATE TABLE IF NOT EXISTS `invoices` (
             `id` INT AUTO_INCREMENT PRIMARY KEY,
             `customer_name` VARCHAR(255) NOT NULL,
@@ -296,24 +294,8 @@ if (\$connect->connect_error) {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8;";
         $conn->query($create_technicians);
 
-        // Insert sample reviews
-        $conn->query("INSERT INTO `reviews` (`customer_name`, `rating`, `review_text`, `service_used`, `status`) VALUES 
-            ('Ramesh Kumar', 5, 'Best AC service in Gaur City 1. Very fast jet wash and prompt technician.', 'ac-service', 'Approved'),
-            ('Sonia Sharma', 5, 'Highly professional electrician in Noida Extension. Fixed short circuit in minutes.', 'electrician', 'Approved'),
-            ('Vikram Singh', 4, 'Good RO purifier filter replacement service. Filter is working fine.', 'ro-service', 'Approved')
-        ");
-
-        $insert_invoice = "INSERT INTO `invoices` 
-            (`customer_name`, `customer_phone`, `customer_address`, `invoice_date`, `sub_total`, `gst_rate`, `gst_amount`, `discount`, `grand_total`, `received`, `balance`, `payment_status`, `payment_method`) 
-            VALUES 
-            ('Customer Name', '918860989289', 'c-1419 6th Avenue', '2026-06-12', 2450.00, 0.00, 0.00, 0.00, 2450.00, 2400.00, 50.00, 'Partial', 'Cash');";
-
-        if ($conn->query($insert_invoice)) {
-            $invoice_id = $conn->insert_id;
-            $conn->query("INSERT INTO `invoice_items` (`invoice_id`, `description`, `hsn_sac`, `quantity`, `rate`, `total`) VALUES ($invoice_id, 'Cooler motor (1 year warranty)', '', 1, 1800.00, 1800.00);");
-            $conn->query("INSERT INTO `invoice_items` (`invoice_id`, `description`, `hsn_sac`, `quantity`, `rate`, `total`) VALUES ($invoice_id, 'Labour charge', '', 1, 350.00, 350.00);");
-            $conn->query("INSERT INTO `invoice_items` (`invoice_id`, `description`, `hsn_sac`, `quantity`, `rate`, `total`) VALUES ($invoice_id, 'Cooler Fan Blade', '', 1, 300.00, 300.00);");
-        }
+        // Seed sample data only if tables are empty
+        ks_seed_sample_data($conn);
 
         header("Location: index.php");
         exit;
@@ -352,6 +334,7 @@ if (\$connect->connect_error) {
     </div>
 
     <form method="POST">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(csrf_token()); ?>">
         <div class="form-group">
             <label for="db_host">MySQL Hostname (e.g. sql300.infinityfree.com)</label>
             <input type="text" class="form-control" id="db_host" name="db_host" required placeholder="sqlXXX.infinityfree.com" value="<?php echo htmlspecialchars($host); ?>">

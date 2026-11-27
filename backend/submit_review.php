@@ -2,15 +2,8 @@
 // submit_review.php - Safe Database Handler for Customer Reviews
 header('Content-Type: application/json');
 
-// Enable CORS for cross-domain React app submissions
-if (isset($_SERVER['HTTP_ORIGIN'])) {
-    header("Access-Control-Allow-Origin: " . $_SERVER['HTTP_ORIGIN']);
-} else {
-    header("Access-Control-Allow-Origin: https://www.kselectrical.in");
-}
-header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
-header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
+require_once 'session_start.php';
+ks_send_cors_headers('POST, GET, OPTIONS');
 
 // Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {

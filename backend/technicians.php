@@ -3,30 +3,33 @@
 require_once 'auth_check.php';
 require_once 'db_connect.php';
 
-// Handle technician delete action
-if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])) {
-    $tech_id = intval($_GET['id']);
-    
-    // Fetch photo path to delete it from server
-    $stmt = $connect->prepare("SELECT `photo_url` FROM `technicians` WHERE `id` = ?");
-    if ($stmt) {
-        $stmt->bind_param("i", $tech_id);
-        $stmt->execute();
-        $res = $stmt->get_result()->fetch_assoc();
-        if ($res && !empty($res['photo_url'])) {
-            $full_path = __DIR__ . '/' . $res['photo_url'];
-            if (file_exists($full_path)) {
-                @unlink($full_path);
+// Handle technician delete action securely via POST + CSRF
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete' && isset($_POST['id'])) {
+    if (verify_csrf_token($_POST['csrf_token'] ?? '')) {
+        $tech_id = intval($_POST['id']);
+        
+        // Fetch photo path to delete it safely from uploads directory only
+        $stmt = $connect->prepare("SELECT `photo_url` FROM `technicians` WHERE `id` = ?");
+        if ($stmt) {
+            $stmt->bind_param("i", $tech_id);
+            $stmt->execute();
+            $res = $stmt->get_result()->fetch_assoc();
+            if ($res && !empty($res['photo_url'])) {
+                $uploads_base = realpath(__DIR__ . '/uploads');
+                $target_real = realpath(__DIR__ . '/' . $res['photo_url']);
+                if ($uploads_base && $target_real && str_starts_with($target_real, $uploads_base . DIRECTORY_SEPARATOR) && is_file($target_real)) {
+                    @unlink($target_real);
+                }
             }
+            $stmt->close();
         }
-        $stmt->close();
-    }
-    
-    $stmt_del = $connect->prepare("DELETE FROM `technicians` WHERE `id` = ?");
-    if ($stmt_del) {
-        $stmt_del->bind_param("i", $tech_id);
-        $stmt_del->execute();
-        $stmt_del->close();
+        
+        $stmt_del = $connect->prepare("DELETE FROM `technicians` WHERE `id` = ?");
+        if ($stmt_del) {
+            $stmt_del->bind_param("i", $tech_id);
+            $stmt_del->execute();
+            $stmt_del->close();
+        }
     }
     header("Location: technicians.php");
     exit;
@@ -267,8 +270,13 @@ if ($res_techs && $res_techs->num_rows > 0) {
                             <td style="font-size: 12px; max-width: 200px;"><?php echo htmlspecialchars($tech['current_location']); ?></td>
                             <td style="font-size: 11px; color: var(--text-muted);"><?php echo date('d M Y', strtotime($tech['created_at'])); ?></td>
                             <td style="text-align: center;">
-                                <button class="btn btn-primary" style="padding: 6px 12px; font-size: 11px; width: auto; display: inline-block; margin-right: 5px;" onclick='viewDetails(<?php echo json_encode($tech); ?>)'>View Details</button>
-                                <a href="technicians.php?action=delete&id=<?php echo $tech['id']; ?>" class="btn btn-danger" style="padding: 6px 12px; font-size: 11px; width: auto; display: inline-block; text-decoration: none;" onclick="return confirm('Are you sure you want to delete this applicant?')">Delete</a>
+                                <button class="btn btn-primary" style="padding: 6px 12px; font-size: 11px; width: auto; display: inline-block; margin-right: 5px;" onclick='viewDetails(<?php echo htmlspecialchars(json_encode($tech), ENT_QUOTES, "UTF-8"); ?>)'>View Details</button>
+                                <form method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this applicant?')">
+                                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(csrf_token()); ?>">
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="id" value="<?php echo intval($tech['id']); ?>">
+                                    <button type="submit" class="btn btn-danger" style="padding: 6px 12px; font-size: 11px; width: auto; display: inline-block;">Delete</button>
+                                </form>
                             </td>
                         </tr>
                     <?php } ?>

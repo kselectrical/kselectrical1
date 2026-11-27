@@ -43,6 +43,8 @@ const SERVICE_PREFIXES = [
 const normalizeLocationName = (slug: string): string => {
   if (slug === 'gaur-city-1') return 'Gaur City 1';
   if (slug === 'gaur-city-2') return 'Gaur City 2';
+  if (slug === 'char-murti') return 'Char Murti (Gaur Chowk)';
+  if (slug === 'ek-murti') return 'Ek Murti Chowk';
   if (slug === 'noida-extension') return 'Noida Extension';
   if (slug === 'greater-noida-west') return 'Greater Noida West';
   if (slug === 'crossing-republik' || slug === 'crossings-republik') return 'Crossing Republik';
@@ -57,6 +59,8 @@ const normalizeLocationName = (slug: string): string => {
 const VALID_HUBS = [
   'gaur-city-1',
   'gaur-city-2',
+  'char-murti',
+  'ek-murti',
   'noida-extension',
   'greater-noida-west',
   'crossing-republik',

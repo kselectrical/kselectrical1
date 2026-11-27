@@ -316,7 +316,10 @@ export const ReviewsPage: React.FC = () => {
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: body.toString()
         }).catch(() => {});
-      } catch {}
+      } catch (err) {
+        // Fallback or offline ignore
+        void err;
+      }
 
       setReviewsList(prev => [newRev, ...prev]);
       setSubmitSuccess(true);
@@ -680,7 +683,7 @@ export const ReviewsPage: React.FC = () => {
 
       {/* Floating Google Review Booster CTA */}
       {showFloatingCTA && (
-        <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 max-w-sm bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xl p-4 sm:p-5 rounded-2xl flex items-start gap-3.5 animate-in fade-in slide-in-from-bottom-5 duration-500">
+        <div className="fixed bottom-32 right-4 md:bottom-24 md:right-6 z-40 max-w-sm bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xl p-4 sm:p-5 rounded-2xl flex items-start gap-3.5 animate-in fade-in slide-in-from-bottom-5 duration-500">
           <button
             onClick={() => setShowFloatingCTA(false)}
             className="absolute top-3 right-3 text-slate-400 hover:text-slate-600 cursor-pointer transition-colors"

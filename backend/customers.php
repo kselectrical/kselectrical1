@@ -3,16 +3,18 @@
 require_once 'auth_check.php';
 require_once 'db_connect.php';
 
-// Handle booking status updates
-if (isset($_GET['action']) && $_GET['action'] === 'update_status' && isset($_GET['booking_id']) && isset($_GET['status'])) {
-    $booking_id = intval($_GET['booking_id']);
-    $new_status = $_GET['status'];
-    if (in_array($new_status, ['Pending', 'Completed', 'Cancelled'])) {
-        $stmt = $connect->prepare("UPDATE `bookings` SET `status` = ? WHERE `id` = ?");
-        if ($stmt) {
-            $stmt->bind_param("si", $new_status, $booking_id);
-            $stmt->execute();
-            $stmt->close();
+// Handle booking status updates securely via POST + CSRF
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_status' && isset($_POST['booking_id']) && isset($_POST['status'])) {
+    if (verify_csrf_token($_POST['csrf_token'] ?? '')) {
+        $booking_id = intval($_POST['booking_id']);
+        $new_status = $_POST['status'];
+        if (in_array($new_status, ['Pending', 'Completed', 'Cancelled'], true)) {
+            $stmt = $connect->prepare("UPDATE `bookings` SET `status` = ? WHERE `id` = ?");
+            if ($stmt) {
+                $stmt->bind_param("si", $new_status, $booking_id);
+                $stmt->execute();
+                $stmt->close();
+            }
         }
     }
     header("Location: customers.php");
@@ -344,7 +346,12 @@ if ($res_bks && $res_bks->num_rows > 0) {
                                         <td style="font-size: 12px;"><?php echo htmlspecialchars($c['email'] ?: 'N/A'); ?></td>
                                         <td style="font-size: 11px; font-weight: bold; color: var(--text-muted);"><?php echo date('d M Y • h:i A', strtotime($c['created_at'])); ?></td>
                                         <td style="text-align: center;">
-                                            <button class="btn btn-secondary btn-sm" style="padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;" onclick="viewCustomerHistory('<?php echo htmlspecialchars($c['phone']); ?>', '<?php echo htmlspecialchars(addslashes($c['name'])); ?>', '<?php echo htmlspecialchars($c['email'] ?: 'N/A'); ?>', '<?php echo date('d M Y', strtotime($c['created_at'])); ?>')">📜 History</button>
+                                            <button class="btn btn-secondary btn-sm" style="padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;"
+                                                data-phone="<?php echo htmlspecialchars($c['phone'], ENT_QUOTES); ?>"
+                                                data-name="<?php echo htmlspecialchars($c['name'], ENT_QUOTES); ?>"
+                                                data-email="<?php echo htmlspecialchars($c['email'] ?: 'N/A', ENT_QUOTES); ?>"
+                                                data-joined="<?php echo date('d M Y', strtotime($c['created_at'])); ?>"
+                                                onclick="viewCustomerHistoryFromBtn(this)">📜 History</button>
                                         </td>
                                     </tr>
                                 <?php } ?>
@@ -421,8 +428,34 @@ if (file_exists('firebase-config.json')) {
 
     function updateBookingStatus(bookingId, status) {
         if (confirm("Are you sure you want to update the booking status to " + status + "?")) {
-            window.location.href = "customers.php?action=update_status&booking_id=" + bookingId + "&status=" + status;
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = 'customers.php';
+            const fields = {
+                csrf_token: <?php echo json_encode(csrf_token()); ?>,
+                action: 'update_status',
+                booking_id: String(bookingId),
+                status: status
+            };
+            Object.entries(fields).forEach(([k, v]) => {
+                const inp = document.createElement('input');
+                inp.type = 'hidden';
+                inp.name = k;
+                inp.value = v;
+                form.appendChild(inp);
+            });
+            document.body.appendChild(form);
+            form.submit();
         }
+    }
+
+    function viewCustomerHistoryFromBtn(btn) {
+        viewCustomerHistory(
+            btn.dataset.phone || '',
+            btn.dataset.name || 'Customer',
+            btn.dataset.email || 'N/A',
+            btn.dataset.joined || ''
+        );
     }
 
     function closeHistoryModal() {
@@ -489,8 +522,7 @@ if (file_exists('firebase-config.json')) {
                 
                 if (infoCard && data.profile) {
                     document.getElementById('infoCustPhone').innerText = data.profile.phone;
-                    // Email is completely eliminated
-                    document.getElementById('infoCustEmail').innerText = 'N/A';
+                    document.getElementById('infoCustEmail').innerText = data.profile.email || 'N/A';
                     document.getElementById('infoCustAddress').innerText = data.profile.address || 'Address not specified';
                     infoCard.style.display = 'block';
                 }

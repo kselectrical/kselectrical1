@@ -12,6 +12,8 @@ interface DirectoryItem {
 const LOCATIONS: DirectoryItem[] = [
   { name: 'Gaur City 1', slug: 'gaur-city-1' },
   { name: 'Gaur City 2', slug: 'gaur-city-2' },
+  { name: 'Char Murti (Gaur Chowk)', slug: 'char-murti' },
+  { name: 'Ek Murti Chowk', slug: 'ek-murti' },
   { name: 'Noida Extension', slug: 'noida-extension' },
   { name: 'Greater Noida West', slug: 'greater-noida-west' },
   { name: 'Ghaziabad', slug: 'ghaziabad' },

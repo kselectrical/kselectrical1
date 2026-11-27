@@ -188,7 +188,7 @@ export const Hero: React.FC<HeroProps> = ({
             {[
               { id: 'AC Services', name: 'AC Services', desc: 'Gas leaks, jet cleaning & install', img: '/ac_service_pro.webp', label: 'AC Services' },
               { id: 'Electrician Services', name: 'Electrician Services', desc: 'Wiring, MCBs, lighting fitting', img: '/electrician_pro.webp', label: 'Electrician Services' },
-              { id: 'Appliance Repair', name: 'RO & Appliance Repair', desc: 'RO servicing, fridges & geysers', img: '/ro_service_pro.webp', label: 'RO & Appliance Repair' },
+              { id: 'Appliance Repair', name: 'Geyser & Appliances', desc: 'Geyser heating, RO & fridges', img: '/geyser_service.webp', label: 'Geyser & Appliances' },
               { id: 'Home Installations', name: 'Home Installations', desc: 'Chimney wash, balcony nets, locks', img: '/washing_machine_pro.webp', label: 'Home Installations' }
             ].map((cat) => (
               <div

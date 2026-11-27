@@ -4,13 +4,25 @@
 // Disable mysqli throwing exceptions (essential for PHP 8.1+ compatibility)
 @mysqli_report(MYSQLI_REPORT_OFF);
 
-$localhost = "127.0.0.1";
-$username = "root";
-$password = ""; // Local XAMPP default
-$dbname = "ks_billing";
+$host_name = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$is_local = ($host_name === 'localhost' || $host_name === '127.0.0.1');
 
-// Automatically use online InfinityFree credentials if running on the live server
-if ($_SERVER['HTTP_HOST'] !== 'localhost' && $_SERVER['HTTP_HOST'] !== '127.0.0.1') {
+$localhost = getenv('DB_HOST') ?: "127.0.0.1";
+$username = getenv('DB_USER') ?: "root";
+$password = getenv('DB_PASS') !== false ? getenv('DB_PASS') : ""; // Local XAMPP default
+$dbname = getenv('DB_NAME') ?: "ks_billing";
+
+// Load untracked local/production override file if present (recommended over hardcoding)
+if (file_exists(__DIR__ . '/db_config.php')) {
+    $cfg = include __DIR__ . '/db_config.php';
+    if (is_array($cfg)) {
+        $localhost = $cfg['host'] ?? $localhost;
+        $username = $cfg['user'] ?? $username;
+        $password = $cfg['pass'] ?? $password;
+        $dbname = $cfg['name'] ?? $dbname;
+    }
+} elseif (!$is_local) {
+    // Fallback InfinityFree credentials when running on live server without db_config.php
     $localhost = "sql301.infinityfree.com";
     $username = "if0_42168126";
     $password = "FpQLnmHHGj";
@@ -26,7 +38,7 @@ try {
 
 if (!$connect || $connect->connect_error) {
     // Fallback for local MAMP/WAMP with 'root' password
-    if ($_SERVER['HTTP_HOST'] === 'localhost' || $_SERVER['HTTP_HOST'] === '127.0.0.1') {
+    if ($is_local) {
         try {
             $password = "root";
             $connect = @new mysqli($localhost, $username, $password, $dbname);
@@ -36,7 +48,7 @@ if (!$connect || $connect->connect_error) {
     }
     
     if (!$connect || $connect->connect_error) {
-        $error_msg = $connect ? $connect->connect_error : "MySQL connection failed (DNS cache propagating or database server offline)";
+        $error_msg = ($is_local && $connect) ? $connect->connect_error : "Database service temporarily unavailable.";
         
         die("<div style='font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 25px; border: 1px solid #dc3545; border-radius: 5px; background-color: #f8d7da; color: #721c24; text-align: center;'>" .
             "<h2>Database Connection Failed (डेटाबेस कनेक्शन विफल)</h2>" .
@@ -46,4 +58,5 @@ if (!$connect || $connect->connect_error) {
             "</div>");
     }
 }
+@$connect->set_charset("utf8mb4");
 ?>

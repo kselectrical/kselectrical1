@@ -4,12 +4,13 @@ import { Link } from 'react-router-dom';
 import {
   Flame, Wrench, Droplets, Zap, ShieldCheck,
   Settings, Star, Clock,
-  CheckCircle2, Wind, MapPin, User,
+  CheckCircle2, Wind, MapPin, User, Sparkles,
   Phone, MessageSquare, Calendar, ArrowRight
 } from 'lucide-react';
 import { ServiceGrid } from '../components/ServiceGrid';
 import { servicesData } from '../data';
 import { getAssetPath } from '../firebase';
+import { GREATER_NOIDA_WEST_SOCIETIES } from '../societiesData';
 import type { TechnicalService, CartItem } from '../types';
 import type { BusinessConfig } from '../data';
 
@@ -63,11 +64,11 @@ const HERO_REVIEWS = [
 
 
 const HERO_QUICK_SERVICES = [
-  { label: 'AC Repair', icon: <Wind size={18} className="text-cyan-400" />, path: '/services/ac-repair' },
-  { label: 'Electrician', icon: <Zap size={18} className="text-yellow-400" />, path: '/services/mcb-upgrade' },
+  { label: 'Geyser & Water Heater', icon: <Flame size={18} className="text-orange-400" />, path: '/services/geyser-service' },
+  { label: 'Electrician (MCB/Wiring)', icon: <Zap size={18} className="text-yellow-400" />, path: '/services/mcb-upgrade' },
   { label: 'RO Service', icon: <Droplets size={18} className="text-blue-400" />, path: '/services/ro-service' },
   { label: 'Washing Machine', icon: <Wrench size={18} className="text-indigo-400" />, path: '/services/washing-machine-repair' },
-  { label: 'Geyser Repair', icon: <Flame size={18} className="text-orange-400" />, path: '/services/geyser-service' },
+  { label: 'AC Repair', icon: <Wind size={18} className="text-cyan-400" />, path: '/services/ac-repair' },
   { label: 'Kitchen Chimney', icon: <Settings size={18} className="text-amber-400" />, path: '/services/chimney-service' },
   { label: 'Refrigerator', icon: <ShieldCheck size={18} className="text-teal-400" />, path: '/services/refrigerator-repair' },
   { label: 'Fan Repair', icon: <Settings size={18} className="text-emerald-400" />, path: '/services/fan-repair' }
@@ -86,9 +87,10 @@ export const HomePage: React.FC<HomePageProps> = ({
   businessConfig
 }) => {
   const primaryPhone = businessConfig?.contacts?.[0] || '7895321472';
-  const secondaryPhone = businessConfig?.contacts?.[1] || '9625724903';
+  const secondaryPhone = businessConfig?.contacts?.[1] || '7500012911';
 
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [activeSocietyZone, setActiveSocietyZone] = useState<string>('ALL');
   const [activeReviewIdx, setActiveReviewIdx] = useState(0);
   const [sliderPosition, setSliderPosition] = useState(50);
   const sliderRef = useRef<HTMLDivElement>(null);
@@ -129,6 +131,16 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   const categoryCards = [
     {
+      title: 'Geyser & Water Heater',
+      badge: '🔥 Winter Special (सर्दी स्पेशल)',
+      titleHindi: 'Instant Heating & Descaling',
+      image: '/images/services/geyser.webp',
+      path: '/services/geyser-service',
+      startingPrice: '₹249',
+      responseTime: '30 Min',
+      desc: 'Expert geyser thermostat replacement, 100% copper heating element repair, Gaur City hard-water descaling & instant water heater installation.'
+    },
+    {
       title: 'RO Water Purifier',
       titleHindi: 'Pure & Safe Drinking Water',
       image: '/images/services/ro_service.webp',
@@ -145,15 +157,6 @@ export const HomePage: React.FC<HomePageProps> = ({
       startingPrice: '₹349',
       responseTime: '45 Min',
       desc: 'Expert diagnostics for drum spinning failure, extreme vibrations, drain blockages, and tub deep jet cleaning.'
-    },
-    {
-      title: 'Geyser Service',
-      titleHindi: 'Instant Heating & Descaling',
-      image: '/images/services/geyser.webp',
-      path: '/services/geyser-service',
-      startingPrice: '₹249',
-      responseTime: '30 Min',
-      desc: 'Professional geyser thermostat repair, tank leakage sealing, electrical shock checks, and chemical descaling.'
     },
     {
       title: 'AC Services',
@@ -315,7 +318,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       </a>
                       {secondaryPhone && (
                         <a
-                          href={`tel:${secondaryPhone}`}
+                          href={`tel:+91${secondaryPhone}`}
                           className="text-xs sm:text-sm font-bold text-blue-200 hover:text-white transition-colors"
                         >
                           / {secondaryPhone}
@@ -520,7 +523,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </a>
                   {secondaryPhone && (
                     <a
-                      href={`tel:${secondaryPhone}`}
+                      href={`tel:+91${secondaryPhone}`}
                       className="text-slate-400 hover:text-slate-200 text-xs font-semibold"
                     >
                       | +91 {secondaryPhone}
@@ -737,6 +740,45 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           ) : (
             <>
+              {/* ❄️ URBAN COMPANY STYLE WINTER HEATING & GEYSER CARE BANNER ❄️ */}
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-orange-600 via-amber-600 to-red-600 text-white p-6 sm:p-8 shadow-xl border border-orange-400/30 mb-10">
+                <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                  <div className="space-y-3 text-left">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-black uppercase tracking-wider">
+                      <span>🔥 सर्दी स्पेशल / Winter Special 2026-27</span>
+                      <span className="bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full text-[10px] font-black">30-MIN ARRIVAL</span>
+                    </div>
+                    <h2 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+                      Geyser &amp; Water Heater Repair in Gaur City &amp; Greater Noida West
+                    </h2>
+                    <p className="text-orange-100 text-xs sm:text-sm max-w-2xl font-medium leading-relaxed">
+                      गीज़र पानी गर्म नहीं कर रहा, लीकेज है या MCB ट्रिप हो रही है? तुरंत कॉल करें! 100% Genuine Copper Coil, Thermostat replacement, high-rise scaling wash &amp; 30-Day Doorstep Guarantee!
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs font-bold text-white/95">
+                      <span className="flex items-center gap-1.5">✓ 100% Genuine Spare Parts</span>
+                      <span className="flex items-center gap-1.5">✓ 30-Day Service Warranty</span>
+                      <span className="flex items-center gap-1.5">✓ Starting at just ₹249</span>
+                      <span className="flex items-center gap-1.5">✓ Gaur City 1, 2 &amp; Noida Ext.</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-3 shrink-0 w-full lg:w-auto">
+                    <a 
+                      href={`tel:+91${primaryPhone}`}
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white text-orange-700 hover:bg-orange-50 font-black rounded-2xl text-xs sm:text-sm shadow-lg transition-all transform hover:scale-105"
+                    >
+                      <Phone size={17} className="fill-orange-600 text-orange-600" />
+                      <span>कॉल करें: {primaryPhone}</span>
+                    </a>
+                    <Link 
+                      to="/services/geyser-service"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-slate-950/40 hover:bg-slate-950/60 border border-white/30 text-white font-black rounded-2xl text-xs sm:text-sm backdrop-blur-md transition-all"
+                    >
+                      <span>Book Geyser Service →</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
               {/* Category Header */}
               <div className="text-center space-y-2">
                 <span className="text-[10px] text-blue-600 bg-blue-600/10 border border-blue-600/20 px-3.5 py-1.5 rounded-full font-black uppercase tracking-widest">
@@ -782,6 +824,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                       </div>
 
                       <div className="space-y-0.5">
+                        {card.badge && (
+                          <span className="inline-block text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-xs mb-1 select-none">
+                            {card.badge}
+                          </span>
+                        )}
                         <h3 className="text-slate-900 font-black text-lg sm:text-xl group-hover:text-blue-600 transition-colors">{card.title}</h3>
                         <p className="text-xs text-slate-400 font-bold uppercase tracking-wide leading-relaxed pb-0.5">{card.titleHindi}</p>
                       </div>
@@ -1098,6 +1145,180 @@ export const HomePage: React.FC<HomePageProps> = ({
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      
+      {/* =========================================================================
+          LOCAL SEO HUBS & HIGH-RISE SOCIETIES SECTION (Gaur City, Char Murti, Ek Murti)
+          ========================================================================= */}
+      <section className="bg-slate-900 text-white py-16 px-4 sm:px-6 lg:px-8 border-b border-slate-800 relative overflow-hidden">
+        {/* Ambient subtle glow */}
+        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-brand-orange/10 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto space-y-12 relative z-10 text-left">
+          
+          {/* Header */}
+          <div className="text-center space-y-3 max-w-3xl mx-auto">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-blue-500/10 border border-blue-500/20 text-blue-400 rounded-full text-[11px] font-black uppercase tracking-widest">
+              <Sparkles size={13} className="text-blue-400" />
+              15–30 Min Doorstep Dispatch • Greater Noida West
+            </span>
+            <h2 className="text-white font-black text-2xl sm:text-4xl tracking-tight leading-tight">
+              Serving Gaur City 1 &amp; 2, Char Murti, Ek Murti &amp; 30+ Societies
+            </h2>
+            <p className="text-slate-300 text-xs sm:text-sm font-medium leading-relaxed">
+              <strong className="text-white">गौर सिटी 1 &amp; 2, चार मूर्ति चौक, एक मूर्ति</strong> एवं ग्रेटर नोएडा वेस्ट की सभी सोसायटियों में हमारे मोबाइल तकनीशियन 24x7 उपलब्ध हैं। तुरंत बुकिंग या कॉल करें।
+            </p>
+          </div>
+
+          {/* 4 Regional Hub Anchor Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                title: 'Gaur City 1',
+                hindi: 'गौर सिटी 1 (Avenues 1-7)',
+                slug: 'gaur-city-1',
+                desc: '1st to 7th Avenues, Gaur Saundaryam, City Plaza & Galaxy Diamond Plaza',
+                pincode: '201301',
+                time: '15 Min Dispatch'
+              },
+              {
+                title: 'Gaur City 2',
+                hindi: 'गौर सिटी 2 (Avenues 10-16)',
+                slug: 'gaur-city-2',
+                desc: '10th, 11th, 12th, 14th, 16th Avenues, Gaur City Center & Galleria',
+                pincode: '201301',
+                time: '15 Min Dispatch'
+              },
+              {
+                title: 'Char Murti (Gaur Chowk)',
+                hindi: 'चार मूर्ति चौक / किसान चौक',
+                slug: 'char-murti',
+                desc: 'Mahagun Mywoods, Fusion Homes, Town Park, Apex Golf & Kisan Chowk',
+                pincode: '201301',
+                time: '15 Min Dispatch'
+              },
+              {
+                title: 'Ek Murti Chowk',
+                hindi: 'एक मूर्ति चौक / बुद्ध चौक',
+                slug: 'ek-murti',
+                desc: 'Eco Village 1-2-3, Panchsheel Greens, Cherry County, Ace City & Nirala Estate',
+                pincode: '201306',
+                time: '20 Min Dispatch'
+              }
+            ].map((hub, idx) => (
+              <Link
+                key={idx}
+                to={'/we-serve/' + hub.slug}
+                className="bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-brand-blue rounded-2xl p-5 flex flex-col justify-between space-y-4 group transition-all duration-200 hover:shadow-xl hover:-translate-y-1"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black uppercase text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
+                      ⚡ {hub.time}
+                    </span>
+                    <ArrowRight size={14} className="text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                  </div>
+                  <h3 className="text-white font-extrabold text-base mt-2.5 group-hover:text-brand-blue-light transition-colors">
+                    {hub.title}
+                  </h3>
+                  <p className="text-[11px] font-bold text-slate-400 mt-0.5">
+                    {hub.hindi}
+                  </p>
+                  <p className="text-xs text-slate-300 font-medium leading-relaxed mt-2 line-clamp-2">
+                    {hub.desc}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-slate-700/60 flex items-center justify-between text-[11px] font-bold">
+                  <span className="text-slate-400">Pin: {hub.pincode}</span>
+                  <span className="text-brand-blue-light group-hover:underline">View Hub &amp; Rates →</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {/* Interactive High-Rise Societies Directory Grid */}
+          <div className="bg-slate-950/60 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+              <div>
+                <h3 className="text-white font-black text-lg sm:text-xl">
+                  Popular Residential Societies Network
+                </h3>
+                <p className="text-xs text-slate-400 font-medium mt-0.5">
+                  Select your society below to book same-day technician visit at doorstep
+                </p>
+              </div>
+
+              {/* Zone Filter Tabs */}
+              <div className="flex flex-wrap gap-2">
+                {['ALL', 'Gaur City 1', 'Gaur City 2', 'Char Murti', 'Ek Murti'].map((zone) => (
+                  <button
+                    key={zone}
+                    type="button"
+                    onClick={() => setActiveSocietyZone(zone)}
+                    className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      activeSocietyZone === zone
+                        ? 'bg-brand-blue text-white shadow-sm'
+                        : 'bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700'
+                    }`}
+                  >
+                    {zone}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Societies Badges Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+              {GREATER_NOIDA_WEST_SOCIETIES
+                .filter(s => activeSocietyZone === 'ALL' || s.zone === activeSocietyZone)
+                .slice(0, 24)
+                .map((soc, sIdx) => (
+                  <Link
+                    key={sIdx}
+                    to={'/we-serve/' + soc.hubSlug}
+                    className="p-3 bg-slate-900/80 hover:bg-slate-850 border border-slate-800 hover:border-blue-500/60 rounded-xl flex flex-col justify-between space-y-1.5 transition-all group"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-[9px] font-black text-emerald-400">⚡ {soc.avgArrivalTimeMinutes}m</span>
+                    </div>
+                    <span className="text-xs font-bold text-slate-200 group-hover:text-white truncate block">
+                      {soc.name}
+                    </span>
+                    <span className="text-[10px] text-slate-400 truncate block">
+                      {soc.hindiName}
+                    </span>
+                  </Link>
+                ))}
+            </div>
+
+            {/* Bottom Callout Banner */}
+            <div className="pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold">
+              <span className="text-slate-400 text-center sm:text-left">
+                Don't see your society listed? We cover <strong>100% of Greater Noida West</strong> residential apartments.
+              </span>
+              <div className="flex items-center gap-3 shrink-0">
+                <Link
+                  to="/we-serve"
+                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-colors"
+                >
+                  View All Locations →
+                </Link>
+                <a
+                  href={'tel:' + primaryPhone}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-colors inline-flex items-center gap-1.5"
+                >
+                  <Phone size={13} />
+                  <span>Call {primaryPhone}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
         </div>
       </section>
 

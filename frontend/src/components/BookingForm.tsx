@@ -52,6 +52,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   onSubmitBooking,
   businessConfig
 }) => {
+  const primaryPhone = businessConfig?.contacts?.[0] || '7895321472';
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState<FormState>({
     urgency: 'ROUTINE',
@@ -127,37 +128,12 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       }
 
       // Upload/Sync customer immediately to Firestore so number is logged on server!
+      // Lead contact capture — ensure customer details are saved safely without early premature booking submission
       saveCustomerToCloud({
         name: formData.name || existing?.name || 'Customer',
         phone: clean,
         address: formData.address || existing?.address || ''
       }).catch(console.warn);
-
-      // Early lead capture — save partial booking data the moment a valid phone is entered
-      // This preserves the lead even if the user abandons before completing address
-      const currentData = { ...formData, phone: clean };
-      if (cartItems.length > 0 && currentData.date && currentData.timeSlot) {
-        try {
-          onSubmitBooking({
-            customerName: currentData.name || '(Name pending)',
-            phone: clean,
-            address: currentData.address || '(Address pending)',
-            selectedLocation: selectedLocation,
-            dateTime: `${currentData.date} at ${currentData.timeSlot.split('(')[0].trim()}`,
-            urgency: formData.urgency,
-            items: cartItems.map(item => ({
-              serviceId: item.serviceId,
-              serviceName: item.serviceName,
-              price: item.price,
-              quantity: item.quantity,
-              brand: item.brand
-            })),
-            subtotal: finalCalculatedPrice
-          });
-        } catch {
-          // Silent — early capture is best-effort, never block the user flow
-        }
-      }
     }
   };
 
@@ -253,7 +229,7 @@ ${cartItemsListText}
 Please dispatch a technician. Thank you!`;
 
     const encodedText = encodeURIComponent(textMessage);
-    const whatsappUrl = `https://api.whatsapp.com/send?phone=919625724903&text=${encodedText}`;
+    const whatsappUrl = `https://api.whatsapp.com/send?phone=91${primaryPhone}&text=${encodedText}`;
 
     try {
       // ── 1. Save to Firestore (primary database) ────────────────────────────
@@ -360,7 +336,7 @@ Please dispatch a technician. Thank you!`;
       console.log('✅ Quick WhatsApp booking saved to Firestore.');
 
       const quickMsg = `*Quick Booking Request - KS Electrical*\n*Name:* ${formData.name || 'Customer'}\n*Phone:* ${formData.phone}\n*Services:* ${cartItems.map(i => i.serviceName).join(', ')}\n*Date:* ${formData.date}\n*Slot:* ${formData.timeSlot}\n*Estimated Total:* ₹${finalCalculatedPrice}\n\nPlease confirm address & dispatch technician. Thank you!`;
-      const whatsappUrl = `https://api.whatsapp.com/send?phone=919625724903&text=${encodeURIComponent(quickMsg)}`;
+      const whatsappUrl = `https://api.whatsapp.com/send?phone=91${primaryPhone}&text=${encodeURIComponent(quickMsg)}`;
       window.open(whatsappUrl, '_blank');
       onClearCart();
     } catch (e) {
@@ -878,16 +854,16 @@ Please dispatch a technician. Thank you!`;
                     <span>ज़रूरी सूचना / Important Price Notice</span>
                   </div>
                   <p className="text-xs font-bold text-slate-800 leading-snug">
-                    🇮🇳 <strong>कन्फर्म प्राइस फोन करके पता कर लें:</strong> कृपया काम शुरू होने से पहले हमारे हेल्पलाइन नंबर (+91 96257 24903) पर कॉल करके फाइनल प्राइस जरूर कन्फर्म कर लें।
+                    🇮🇳 <strong>कन्फर्म प्राइस फोन करके पता कर लें:</strong> कृपया काम शुरू होने से पहले हमारे हेल्पलाइन नंबर (+91 {primaryPhone}) पर कॉल करके फाइनल प्राइस जरूर कन्फर्म कर लें।
                   </p>
                   <p className="text-[11px] font-medium text-slate-600 leading-snug">
                     🌐 <strong>Please confirm final price over phone:</strong> Kindly call our helpline or technician to verify the exact final price based on inspection before work begins.
                   </p>
                   <a
-                    href="tel:+919625724903"
+                    href={`tel:+91${primaryPhone}`}
                     className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-sm transition-colors text-center cursor-pointer"
                   >
-                    <span>📞 कॉल करके रेट कन्फर्म करें (+91 96257 24903)</span>
+                    <span>📞 कॉल करके रेट कन्फर्म करें (+91 {primaryPhone})</span>
                   </a>
                 </div>
 

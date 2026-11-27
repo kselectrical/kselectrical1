@@ -11,19 +11,39 @@ if (isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true) {
 $error = "";
 
 if ($_POST) {
-    $username = trim($_POST['username']);
-    $password = trim($_POST['password']);
-    
-    // Set your secure username and hashed password
-    $correct_username = "admin";
-    $correct_password_hash = '$2y$10$T68zsQzLgKuF6Jpyk4m7He39bU3vN1WGq06SQtNwaFHf.WSwwVzaS';
-    
-    if ($username === $correct_username && password_verify($password, $correct_password_hash)) {
-        $_SESSION['logged_in'] = true;
-        header("Location: index.php");
-        exit;
+    $now = time();
+    $attempts = $_SESSION['login_attempts'] ?? 0;
+    $lock_until = $_SESSION['login_lock_until'] ?? 0;
+
+    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+        $error = "Invalid security token. Please refresh and try again.";
+    } elseif ($lock_until > $now) {
+        $wait_mins = ceil(($lock_until - $now) / 60);
+        $error = "Too many failed attempts. Please wait {$wait_mins} minute(s) before trying again.";
     } else {
-        $error = "गलत यूज़रनेम या पासवर्ड! (Invalid Username or Password)";
+        $username = trim($_POST['username'] ?? '');
+        $password = trim($_POST['password'] ?? '');
+
+        // Set your secure username and hashed password
+        $correct_username = "admin";
+        $correct_password_hash = '$2y$10$T68zsQzLgKuF6Jpyk4m7He39bU3vN1WGq06SQtNwaFHf.WSwwVzaS';
+
+        if ($username === $correct_username && password_verify($password, $correct_password_hash)) {
+            session_regenerate_id(true);
+            unset($_SESSION['login_attempts'], $_SESSION['login_lock_until']);
+            $_SESSION['logged_in'] = true;
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+            header("Location: index.php");
+            exit;
+        } else {
+            $attempts++;
+            $_SESSION['login_attempts'] = $attempts;
+            if ($attempts >= 5) {
+                $_SESSION['login_lock_until'] = $now + 300; // 5-minute lockout after 5 failures
+                $_SESSION['login_attempts'] = 0;
+            }
+            $error = "गलत यूज़रनेम या पासवर्ड! (Invalid Username or Password)";
+        }
     }
 }
 ?>
@@ -143,6 +163,7 @@ if ($_POST) {
     <?php } ?>
 
     <form method="POST">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(csrf_token()); ?>">
         <div class="form-group">
             <label for="username">Username (यूज़रनेम)</label>
             <input type="text" class="form-control-dark" id="username" name="username" required placeholder="Enter username" autocomplete="username">

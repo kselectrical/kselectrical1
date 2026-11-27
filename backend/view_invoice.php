@@ -10,19 +10,25 @@ if ($invoice_id === 0) {
     exit;
 }
 
-// Fetch invoice details
-$sql_invoice = "SELECT * FROM `invoices` WHERE `id` = $invoice_id LIMIT 1";
-$res_invoice = $connect->query($sql_invoice);
+// Fetch invoice details via prepared statement
+$stmt_inv = $connect->prepare("SELECT * FROM `invoices` WHERE `id` = ? LIMIT 1");
+$stmt_inv->bind_param("i", $invoice_id);
+$stmt_inv->execute();
+$res_invoice = $stmt_inv->get_result();
 
-if ($res_invoice->num_rows == 0) {
+if (!$res_invoice || $res_invoice->num_rows == 0) {
+    $stmt_inv->close();
     die("Invoice not found.");
 }
 
 $invoice = $res_invoice->fetch_assoc();
+$stmt_inv->close();
 
-// Fetch invoice items
-$sql_items = "SELECT * FROM `invoice_items` WHERE `invoice_id` = $invoice_id";
-$res_items = $connect->query($sql_items);
+// Fetch invoice items via prepared statement
+$stmt_items = $connect->prepare("SELECT * FROM `invoice_items` WHERE `invoice_id` = ?");
+$stmt_items->bind_param("i", $invoice_id);
+$stmt_items->execute();
+$res_items = $stmt_items->get_result();
 
 // Convert logo.png to Base64 to ensure it displays everywhere (including inside generated PDFs)
 $logo_base64 = '';
@@ -65,8 +71,16 @@ function getIndianCurrencyInWords($number) {
         } else $str[] = null;
     }
     $Rupees = implode('', array_reverse($str));
-    $paise = ($decimal > 0) ? "and " . ($words[$decimal / 10] . " " . $words[$decimal % 10]) . ' Paise' : '';
-    return ($Rupees ? $Rupees . 'Rupees ' : '') . $paise . ' only';
+    $paise = '';
+    if ($decimal > 0) {
+        $tens = intval(floor($decimal / 10) * 10);
+        $ones = intval($decimal % 10);
+        $paise = "and " . trim(($words[$tens] ?? '') . " " . ($words[$ones] ?? '')) . ' Paise';
+    }
+    if (!$Rupees && !$paise) {
+        return 'Zero Rupees only';
+    }
+    return trim(($Rupees ? $Rupees . 'Rupees ' : '') . $paise) . ' only';
 }
 
 $amount_in_words = getIndianCurrencyInWords($invoice['grand_total']);
@@ -139,7 +153,7 @@ $amount_in_words = getIndianCurrencyInWords($invoice['grand_total']);
                     <div class="vyapar-company-name">KS Electrical And AC Services</div>
                     <div class="vyapar-company-info">
                         Gaur City 1 sector 4 greater Noida Uttar Pradesh India<br>
-                        <strong>Phone:</strong> +91 7895321472, +91 9625724903 &nbsp;|&nbsp; <strong>Email:</strong> kselectrical004@gmail.com<br>
+                        <strong>Phone:</strong> +91 7895321472, +91 7500012911 &nbsp;|&nbsp; <strong>Email:</strong> kselectrical004@gmail.com<br>
                         <strong>Website:</strong> www.kselectrical.in
                     </div>
                 </div>
@@ -149,6 +163,7 @@ $amount_in_words = getIndianCurrencyInWords($invoice['grand_total']);
             <div class="vyapar-meta-grid">
                 <div class="vyapar-meta-box vyapar-meta-box-left">
                     <div class="vyapar-meta-label">Bill To:</div>
+                    <strong><?php echo htmlspecialchars($invoice['customer_name']); ?></strong><br>
                     <strong>Address:</strong><br>
                     <?php echo nl2br(htmlspecialchars($invoice['customer_address'])); ?><br><br>
                     <strong>Contact No:</strong> <?php echo htmlspecialchars($invoice['customer_phone']); ?>
@@ -260,7 +275,7 @@ function downloadInvoicePDF() {
     var element = document.getElementById('invoice-print-area');
     var opt = {
         margin:       [0.2, 0.2, 0.2, 0.2],
-        filename:     'Invoice_KS_<?php echo $invoice['id']; ?>_' + '<?php echo str_replace(' ', '_', $invoice['customer_name']); ?>.pdf',
+        filename:     <?php echo json_encode('Invoice_KS_' . $invoice['id'] . '_' . preg_replace('/[^A-Za-z0-9_-]+/', '_', $invoice['customer_name']) . '.pdf'); ?>,
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { 
             scale: 2.2, 

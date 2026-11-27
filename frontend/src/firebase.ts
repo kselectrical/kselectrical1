@@ -301,8 +301,10 @@ export const loadBusinessConfigFromDb = async (fallback: BusinessConfig): Promis
         return data;
       }
       
-      // Seed initial configs
-      await setDoc(docRef, fallback);
+      // Seed initial configs only when an authenticated admin session is present
+      if (auth?.currentUser) {
+        await setDoc(docRef, fallback);
+      }
       return fallback;
     } catch (e) {
       console.error("Error loading branding from Firestore:", e);
@@ -380,15 +382,14 @@ export const loadServicesFromDb = async (initialServices: TechnicalService[]): P
   if (isFirebaseConfigured && db) {
     try {
       const snap = await getDocs(collection(db, 'services'));
-      if (!snap.empty && snap.size >= initialServices.length) {
+      if (!snap.empty) {
         const loaded: TechnicalService[] = [];
         snap.forEach(doc => {
           const s = doc.data() as TechnicalService;
-          // ALWAYS use local data.ts imageUrl — Firestore imageUrl may be stale/wrong
           const fallback = initialMap.get(s.id) || nameMap.get(s.name?.toLowerCase());
           if (fallback) {
-            s.imageUrl = fallback.imageUrl;
-            // Also ensure code is set for sorting
+            // Preserve admin-edited imageUrl if present; only fill when missing
+            if (!s.imageUrl) s.imageUrl = fallback.imageUrl;
             if (!s.code) s.code = fallback.code;
           } else if (!s.imageUrl || !s.imageUrl.startsWith('/images/services/')) {
             s.imageUrl = getSmartFallbackImage(s.name, s.category);
@@ -399,19 +400,19 @@ export const loadServicesFromDb = async (initialServices: TechnicalService[]): P
         return loaded.sort((a, b) => (a.code || a.id).localeCompare(b.code || b.id));
       }
       
-      // Auto-seed collection if empty — use writeBatch for a single atomic write
-      // instead of N sequential setDoc calls (dramatically faster for 57 services).
-      console.log("🌱 Seeding default services in Firestore via writeBatch...");
-      const BATCH_LIMIT = 500; // Firestore hard limit per batch
-      // db is guaranteed non-null here — we are inside `if (isFirebaseConfigured && db)`
-      const _db = db!;
-      for (let i = 0; i < initialServices.length; i += BATCH_LIMIT) {
-        const batch = writeBatch(_db);
-        const chunk = initialServices.slice(i, i + BATCH_LIMIT);
-        chunk.forEach(service => {
-          batch.set(doc(_db, 'services', service.id), service);
-        });
-        await batch.commit();
+      // Auto-seed collection if empty (only when authenticated admin is present)
+      if (auth?.currentUser) {
+        console.log("🌱 Seeding default services in Firestore via writeBatch...");
+        const BATCH_LIMIT = 500;
+        const _db = db!;
+        for (let i = 0; i < initialServices.length; i += BATCH_LIMIT) {
+          const batch = writeBatch(_db);
+          const chunk = initialServices.slice(i, i + BATCH_LIMIT);
+          chunk.forEach(service => {
+            batch.set(doc(_db, 'services', service.id), service);
+          });
+          await batch.commit();
+        }
       }
       return initialServices;
     } catch (e) {
@@ -459,15 +460,16 @@ export const loadCategoriesFromDb = async (): Promise<CategoryData[]> => {
         return loaded;
       }
       
-      // Auto-seed categories — single atomic writeBatch commit
-      console.log("🌱 Seeding default categories in Firestore via writeBatch...");
-      // db is guaranteed non-null here — we are inside `if (isFirebaseConfigured && db)`
-      const _catDb = db!;
-      const catBatch = writeBatch(_catDb);
-      defaultCats.forEach(cat => {
-        catBatch.set(doc(_catDb, 'categories', cat.id), cat);
-      });
-      await catBatch.commit();
+      // Auto-seed categories — single atomic writeBatch commit (authenticated admin only)
+      if (auth?.currentUser) {
+        console.log("🌱 Seeding default categories in Firestore via writeBatch...");
+        const _catDb = db!;
+        const catBatch = writeBatch(_catDb);
+        defaultCats.forEach(cat => {
+          catBatch.set(doc(_catDb, 'categories', cat.id), cat);
+        });
+        await catBatch.commit();
+      }
       return defaultCats;
     } catch (e) {
       console.error("Error loading categories from Firestore:", e);
@@ -1097,7 +1099,7 @@ export const getCustomersFromFirestore = async (): Promise<CustomerUser[]> => {
 };
 
 export const getCustomerProfileFromFirestore = async (phone: string): Promise<CustomerUser | null> => {
-  const cleanPhone = phone.trim().replace(/\D/g, '');
+  const cleanPhone = normalizePhone(phone);
   if (!cleanPhone) return null;
 
   if (isFirebaseConfigured && db) {
@@ -1694,14 +1696,23 @@ export interface CustomerRecord {
   photoUrl?: string;
 }
 
-/** Get customer profile by 10-digit phone number from Firestore Customers, orders, bookings, or local session */
+/** Get customer profile by 10-digit phone number from Firestore (only when authenticated) or local session */
 export const getCustomerByPhoneFromDb = async (phone: string): Promise<CustomerRecord | null> => {
   const rawClean = phone.trim().replace(/\D/g, '');
   const tenDigits = rawClean.length >= 10 ? rawClean.slice(-10) : rawClean;
   if (!tenDigits || tenDigits.length !== 10) return null;
 
+  // Only query protected Firestore customer/order/booking records when authenticated
+  const currentEmail = auth?.currentUser?.email?.toLowerCase() || '';
+  const isOwnerOrAdmin = !!(
+    auth?.currentUser &&
+    (currentEmail === `${tenDigits}@kselectrical.in` ||
+     currentEmail === 'kaushindrasingh04@gmail.com' ||
+     currentEmail === 'kselectrical004@gmail.com')
+  );
+
   // 1. Check Cloud Firestore Customers collection
-  if (isFirebaseConfigured && db) {
+  if (isFirebaseConfigured && db && isOwnerOrAdmin) {
     try {
       let docRef = doc(db, 'Customers', tenDigits);
       let docSnap = await getDoc(docRef);
@@ -1726,42 +1737,44 @@ export const getCustomerByPhoneFromDb = async (phone: string): Promise<CustomerR
     }
   }
 
-  // 2. Check past orders for customer name and address
-  try {
-    const orders = await getOrdersByPhoneFromDb(tenDigits);
-    if (orders && orders.length > 0) {
-      const lastOrder = orders[0];
-      if (lastOrder.customerName || lastOrder.address) {
-        return {
-          name: lastOrder.customerName || '',
-          phone: tenDigits,
-          address: lastOrder.address || '',
-          email: `${tenDigits}@kselectrical.in`,
-          photoUrl: '/profile.webp'
-        };
+  // 2. Check past orders for customer name and address (only when authenticated owner/admin)
+  if (isOwnerOrAdmin) {
+    try {
+      const orders = await getOrdersByPhoneFromDb(tenDigits);
+      if (orders && orders.length > 0) {
+        const lastOrder = orders[0];
+        if (lastOrder.customerName || lastOrder.address) {
+          return {
+            name: lastOrder.customerName || '',
+            phone: tenDigits,
+            address: lastOrder.address || '',
+            email: `${tenDigits}@kselectrical.in`,
+            photoUrl: '/profile.webp'
+          };
+        }
       }
+    } catch (err) {
+      console.warn('getCustomerByPhoneFromDb orders lookup error:', err);
     }
-  } catch (err) {
-    console.warn('getCustomerByPhoneFromDb orders lookup error:', err);
-  }
 
-  // 3. Check past bookings for customer name and address
-  try {
-    const bookings = await getBookingsForCustomerFromCloud(tenDigits);
-    if (bookings && bookings.length > 0) {
-      const lastBooking = bookings[0];
-      if (lastBooking.customerName || lastBooking.address) {
-        return {
-          name: lastBooking.customerName || '',
-          phone: tenDigits,
-          address: lastBooking.address || '',
-          email: lastBooking.email || `${tenDigits}@kselectrical.in`,
-          photoUrl: '/profile.webp'
-        };
+    // 3. Check past bookings for customer name and address
+    try {
+      const bookings = await getBookingsForCustomerFromCloud(tenDigits);
+      if (bookings && bookings.length > 0) {
+        const lastBooking = bookings[0];
+        if (lastBooking.customerName || lastBooking.address) {
+          return {
+            name: lastBooking.customerName || '',
+            phone: tenDigits,
+            address: lastBooking.address || '',
+            email: lastBooking.email || `${tenDigits}@kselectrical.in`,
+            photoUrl: '/profile.webp'
+          };
+        }
       }
+    } catch (err) {
+      console.warn('getCustomerByPhoneFromDb bookings lookup error:', err);
     }
-  } catch (err) {
-    console.warn('getCustomerByPhoneFromDb bookings lookup error:', err);
   }
 
   // 4. Check local session
@@ -1778,5 +1791,37 @@ export const getCustomerByPhoneFromDb = async (phone: string): Promise<CustomerR
   }
 
   return null;
+};
+
+/**
+ * Check if a phone or email belongs to an authorized technician in Firestore
+ */
+export const isTechnicianUser = async (phone?: string, email?: string): Promise<boolean> => {
+  if (!isFirebaseConfigured || !db) return false;
+  try {
+    const cleanPhone = phone ? phone.replace(/\D/g, '').slice(-10) : '';
+    if (cleanPhone) {
+      const qPhone = query(collection(db, 'technicians'), where('phone', '==', cleanPhone));
+      const snap = await getDocs(qPhone);
+      if (!snap.empty) return true;
+    }
+    if (email) {
+      if (email.endsWith('@kselectrical.in')) {
+        const emailPhone = email.split('@')[0].replace(/\D/g, '').slice(-10);
+        if (emailPhone) {
+          const qEmailPhone = query(collection(db, 'technicians'), where('phone', '==', emailPhone));
+          const snap2 = await getDocs(qEmailPhone);
+          if (!snap2.empty) return true;
+        }
+      }
+      const qEmail = query(collection(db, 'technicians'), where('email', '==', email.toLowerCase()));
+      const snap3 = await getDocs(qEmail);
+      if (!snap3.empty) return true;
+    }
+    return false;
+  } catch (err) {
+    console.warn('isTechnicianUser check failed:', err);
+    return false;
+  }
 };
 

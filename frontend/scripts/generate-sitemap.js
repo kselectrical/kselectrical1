@@ -129,6 +129,8 @@ const localServices = [
 const localLocations = [
   'gaur-city-1',
   'gaur-city-2',
+  'char-murti',
+  'ek-murti',
   'noida-extension',
   'greater-noida-west',
   'crossings-republik',
@@ -146,10 +148,12 @@ localServices.forEach(srv => {
   });
 });
 
-// 12 High-Intent Regional Area Hub Routes
+// 14 High-Intent Regional Area Hub Routes
 const areaHubRoutes = [
   '/we-serve/gaur-city-1',
   '/we-serve/gaur-city-2',
+  '/we-serve/char-murti',
+  '/we-serve/ek-murti',
   '/we-serve/noida-extension',
   '/we-serve/crossing-republik',
   '/we-serve/sector-4',

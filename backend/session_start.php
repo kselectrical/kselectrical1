@@ -20,10 +20,49 @@ if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
         'lifetime' => 2592000,
         'path' => '/',
-        'secure' => isset($_SERVER['HTTPS']),
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
         'httponly' => true,
         'samesite' => 'Lax'
     ]);
     session_start();
+}
+
+if (!function_exists('csrf_token')) {
+    function csrf_token(): string {
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['csrf_token'];
+    }
+}
+
+if (!function_exists('verify_csrf_token')) {
+    function verify_csrf_token(?string $token): bool {
+        if (empty($_SESSION['csrf_token']) || empty($token)) {
+            return false;
+        }
+        return hash_equals($_SESSION['csrf_token'], $token);
+    }
+}
+
+if (!function_exists('ks_send_cors_headers')) {
+    function ks_send_cors_headers(string $methods = 'POST, GET, OPTIONS'): void {
+        $allowed_origins = [
+            'https://www.kselectrical.in',
+            'https://kselectrical.in',
+            'https://billing.kselectrical.in',
+            'http://localhost:5173',
+            'http://localhost:3000',
+            'http://127.0.0.1:5173',
+        ];
+        $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+        if (in_array($origin, $allowed_origins, true)) {
+            header("Access-Control-Allow-Origin: " . $origin);
+            header("Vary: Origin");
+            header("Access-Control-Allow-Credentials: true");
+        }
+        header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
+        header("Access-Control-Allow-Methods: " . $methods);
+    }
 }
 ?>

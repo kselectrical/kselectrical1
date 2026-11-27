@@ -2,15 +2,8 @@
 // submit_customer.php - Safe database handler for customer registration
 header('Content-Type: application/json');
 
-// Enable CORS for cross-domain React app submissions
-if (isset($_SERVER['HTTP_ORIGIN'])) {
-    header("Access-Control-Allow-Origin: " . $_SERVER['HTTP_ORIGIN']);
-} else {
-    header("Access-Control-Allow-Origin: https://www.kselectrical.in");
-}
-header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
-header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
+require_once 'session_start.php';
+ks_send_cors_headers('POST, GET, OPTIONS');
 
 // Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -54,8 +47,8 @@ $connect->query("CREATE TABLE IF NOT EXISTS `customers` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;");
 
-// 3. Securely Insert or Update Customer (ON DUPLICATE KEY UPDATE)
-$stmt = $connect->prepare("INSERT INTO `customers` (`name`, `phone`, `email`) VALUES (?, ?, '') ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `email` = ''");
+// 3. Securely Insert or Update Customer (preserve existing email)
+$stmt = $connect->prepare("INSERT INTO `customers` (`name`, `phone`, `email`) VALUES (?, ?, '') ON DUPLICATE KEY UPDATE `name` = VALUES(`name`)");
 
 if ($stmt) {
     $stmt->bind_param("ss", $name, $phone);

@@ -68,11 +68,11 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
   const totalAmount = subtotal + deliveryCharge;
 
   // Direct UPI Deep Link for 1-Tap App Launch (Paytm / GPay / PhonePe)
-  const upiPayUrl = `upi://pay?pa=Q169538958@ybl&pn=KS%20Shops&am=${totalAmount}&cu=INR&tn=Order%20Payment`;
-  const paytmUrl = `paytmmp://pay?pa=Q169538958@ybl&pn=KS%20Shops&am=${totalAmount}&cu=INR`;
+  const upiPayUrl = `upi://pay?pa=7895321472@paytm&pn=KS%20Electrical&am=${totalAmount}&cu=INR&tn=Order%20Payment`;
+  const paytmUrl = `paytmmp://pay?pa=7895321472@paytm&pn=KS%20Electrical&am=${totalAmount}&cu=INR`;
 
   const handleCopyUpi = () => {
-    navigator.clipboard.writeText('Q169538958@ybl');
+    navigator.clipboard.writeText('7895321472@paytm');
     setCopiedUpi(true);
     setTimeout(() => setCopiedUpi(false), 2000);
   };
@@ -186,7 +186,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
       imageUrl: item.product.imageUrl || '/log.webp',
     }));
 
-    const orderId = `ORD-${Date.now().toString().slice(-6)}`;
+    const orderId = `ORD-${Date.now().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`;
     const now = new Date().toISOString();
 
     const orderData: ProductOrder = {
@@ -222,12 +222,12 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
       console.warn("Could not sync customer directory from order:", err);
     }
 
-    // 3. Sync customer auth session in localStorage so Customer Dashboard finds this order immediately!
+    // 3. Only update existing authenticated session if already logged in (never fabricate a logged-in session)
     const sessionStr = localStorage.getItem('ks_auth_session');
     if (sessionStr) {
       try {
         const session = JSON.parse(sessionStr);
-        if (session && session.currentUser) {
+        if (session && session.isLoggedIn && session.currentUser) {
           session.currentUser.phone = cleanPhone;
           session.currentUser.name = name.trim();
           session.currentUser.address = address.trim();
@@ -236,17 +236,6 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
       } catch (e) {
         console.warn("Session update error:", e);
       }
-    } else {
-      localStorage.setItem('ks_auth_session', JSON.stringify({
-        isLoggedIn: true,
-        userRole: 'customer',
-        currentUser: {
-          name: name.trim(),
-          phone: cleanPhone,
-          address: address.trim(),
-          photoUrl: '/profile.webp'
-        }
-      }));
     }
 
     setLoading(false);
@@ -293,7 +282,11 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
             <div className="flex justify-between">
               <span className="text-gray-500">Payment Status:</span>
               <span className={`font-bold ${placedOrder.paymentStatus === 'Paid' ? 'text-emerald-700' : 'text-amber-700'}`}>
-                {placedOrder.paymentStatus === 'Paid' ? '✅ Paid (भुगतान प्राप्त हुआ)' : '⏳ Pay on Delivery'}
+                {placedOrder.paymentStatus === 'Paid'
+                  ? '✅ Paid (भुगतान प्राप्त हुआ)'
+                  : placedOrder.paymentMethod === 'UPI'
+                  ? '⏳ Verification Pending (UTR Submitted)'
+                  : '⏳ Pay on Delivery'}
               </span>
             </div>
             <div className="pt-2 border-t border-gray-200">
@@ -638,7 +631,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
 
                 <div className="flex items-center gap-2 pt-1">
                   <span className="text-xs font-bold text-slate-700 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200 font-mono shadow-2xs">
-                    UPI ID: <strong className="text-blue-700 select-all">Q169538958@ybl</strong>
+                    UPI ID: <strong className="text-blue-700 select-all">7895321472@paytm</strong>
                   </span>
                   <button
                     type="button"
@@ -696,7 +689,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
             <div className="space-y-2 pt-2">
               <button
                 type="button"
-                onClick={() => executeSaveOrder('UPI', 'Paid', utrNumber, screenshotPreview)}
+                onClick={() => executeSaveOrder('UPI', 'Pending', utrNumber, screenshotPreview)}
                 disabled={loading || (!screenshotPreview && !utrNumber.trim())}
                 className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
@@ -758,7 +751,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
               />
             </div>
 
-            <p className="text-xs font-mono font-bold text-blue-700">UPI ID: Q169538958@ybl</p>
+            <p className="text-xs font-mono font-bold text-blue-700">UPI ID: 7895321472@paytm</p>
 
             <button
               type="button"

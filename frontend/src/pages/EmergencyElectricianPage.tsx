@@ -83,7 +83,7 @@ const EMERGENCY_FAQS = [
   },
   {
     q: 'Do you provide 24-hour electrician service late at night (after 10 PM)?',
-    a: 'Yes! We run a 24x7 emergency response line. If your main MCB trips or wires spark at midnight, call our direct emergency line +91 96257 24903 for instant night technician dispatch.'
+    a: 'Yes! We run a 24x7 emergency response line. If your main MCB trips or wires spark at midnight, call our direct emergency line +91 75000 12911 for instant night technician dispatch.'
   },
   {
     q: 'What should I do immediately during a short circuit before electrician arrives?',
@@ -152,7 +152,7 @@ export const EmergencyElectricianPage: React.FC = () => {
 ${problemNote.trim() ? `*Details:* ${problemNote.trim()}\n` : ''}---------------------------------------
 PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
 
-      const waUrl = `https://api.whatsapp.com/send?phone=919625724903&text=${encodeURIComponent(textMsg)}`;
+      const waUrl = `https://api.whatsapp.com/send?phone=917500012911&text=${encodeURIComponent(textMsg)}`;
       window.open(waUrl, '_blank');
     } catch (err) {
       console.error("Emergency booking failed", err);
@@ -232,15 +232,15 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
           {/* 1-TAP EMERGENCY ACTION BUTTONS */}
           <div className="pt-4 flex flex-col sm:flex-row gap-4 justify-center items-center max-w-xl mx-auto">
             <a
-              href={`tel:${businessConfig.contacts[1] || '9625724903'}`}
+              href={`tel:+91${businessConfig.contacts[1] || '7500012911'}`}
               className="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white rounded-2xl font-black text-base uppercase tracking-wider shadow-lg shadow-red-900/50 hover:scale-105 active:scale-95 transition-all"
             >
               <PhoneCall size={22} className="animate-bounce" />
-              <span>Call Emergency Hotline (+91 96257 24903)</span>
+              <span>Call Emergency Hotline (+91 75000 12911)</span>
             </a>
 
             <a
-              href={`https://api.whatsapp.com/send?phone=919625724903&text=${encodeURIComponent('*🚨 URGENT: 24x7 Emergency Electrician Required in Greater Noida West*')}`}
+              href={`https://api.whatsapp.com/send?phone=917500012911&text=${encodeURIComponent('*🚨 URGENT: 24x7 Emergency Electrician Required in Greater Noida West*')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-900/30 hover:scale-105 active:scale-95 transition-all"
@@ -317,7 +317,7 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
                 </p>
 
                 <a
-                  href={`tel:${businessConfig.contacts[1] || '9625724903'}`}
+                  href={`tel:+91${businessConfig.contacts[1] || '7500012911'}`}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-red-400 hover:text-red-300 transition-colors pt-2 cursor-pointer"
                 >
                   <span>Request Emergency Technician</span>
@@ -362,7 +362,7 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
                     <span>ज़रूरी सूचना / Price Confirmation Notice</span>
                   </div>
                   <p className="text-xs font-bold text-amber-200 leading-snug">
-                    🇮🇳 <strong>कन्फर्म प्राइस फोन करके पता कर लें:</strong> कृपया काम शुरू होने से पहले कॉल (+91 96257 24903) पर फाइनल इमरजेंसी चार्ज जरूर कन्फर्म कर लें।
+                    🇮🇳 <strong>कन्फर्म प्राइस फोन करके पता कर लें:</strong> कृपया काम शुरू होने से पहले कॉल (+91 75000 12911) पर फाइनल इमरजेंसी चार्ज जरूर कन्फर्म कर लें।
                   </p>
                   <p className="text-[11px] font-medium text-slate-300 leading-snug">
                     🌐 <strong>Please confirm final price over phone:</strong> Verify final charges with the technician based on on-site inspection before work starts.
@@ -549,11 +549,11 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <a
-              href={`tel:${businessConfig.contacts[1] || '9625724903'}`}
+              href={`tel:+91${businessConfig.contacts[1] || '7500012911'}`}
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all"
             >
               <Phone size={14} fill="currentColor" />
-              <span>Call 9625724903</span>
+              <span>Call 7500012911</span>
             </a>
             <a
               href="#emergency-form"

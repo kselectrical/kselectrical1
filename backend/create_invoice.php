@@ -6,61 +6,84 @@ require_once 'db_connect.php';
 $message = "";
 
 if ($_POST) {
-    $customer_name = mysqli_real_escape_string($connect, $_POST['customer_name']);
-    $customer_phone = mysqli_real_escape_string($connect, $_POST['customer_phone']);
-    $customer_address = mysqli_real_escape_string($connect, $_POST['customer_address']);
-    $invoice_date = mysqli_real_escape_string($connect, $_POST['invoice_date']);
-    $sub_total = floatval($_POST['sub_total']);
-    $gst_rate = floatval($_POST['gst_rate']);
-    $gst_amount = floatval($_POST['gst_amount']);
-    $discount = floatval($_POST['discount']);
-    $grand_total = floatval($_POST['grand_total']);
-    $received = floatval($_POST['received']);
-    $balance = floatval($_POST['balance']);
-    $payment_method = mysqli_real_escape_string($connect, $_POST['payment_method']);
+    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+        $message = "<div style='color: red; padding: 10px; margin-bottom: 20px; border: 1px solid red; background: #fee2e2; border-radius: 6px;'>Invalid security token. Please refresh and try again.</div>";
+    } else {
+        $customer_name = trim($_POST['customer_name'] ?? '');
+        $customer_phone = trim($_POST['customer_phone'] ?? '');
+        $customer_address = trim($_POST['customer_address'] ?? '');
+        $invoice_date = trim($_POST['invoice_date'] ?? date('Y-m-d'));
+        $gst_rate = max(0.0, floatval($_POST['gst_rate'] ?? 0));
+        $discount = max(0.0, floatval($_POST['discount'] ?? 0));
+        $received = max(0.0, floatval($_POST['received'] ?? 0));
+        $payment_method = trim($_POST['payment_method'] ?? 'Cash');
 
-    // Set payment status based on received amount
-    $payment_status = "Paid";
-    if ($received == 0) {
-        $payment_status = "Unpaid";
-    } elseif ($received < $grand_total) {
-        $payment_status = "Partial";
-    }
+        // Recompute line items and totals server-side so client tampering cannot alter amounts
+        $descriptions = $_POST['description'] ?? [];
+        $hsn_sacs = $_POST['hsn_sac'] ?? [];
+        $quantities = $_POST['quantity'] ?? [];
+        $rates = $_POST['rate'] ?? [];
 
-    // Insert into invoices
-    $sql_invoice = "INSERT INTO `invoices` 
-        (`customer_name`, `customer_phone`, `customer_address`, `invoice_date`, `sub_total`, `gst_rate`, `gst_amount`, `discount`, `grand_total`, `received`, `balance`, `payment_status`, `payment_method`) 
-        VALUES 
-        ('$customer_name', '$customer_phone', '$customer_address', '$invoice_date', $sub_total, $gst_rate, $gst_amount, $discount, $grand_total, $received, $balance, '$payment_status', '$payment_method')";
-
-    if ($connect->query($sql_invoice)) {
-        $invoice_id = $connect->insert_id;
-
-        // Insert items
-        $descriptions = $_POST['description'];
-        $hsn_sacs = $_POST['hsn_sac'];
-        $quantities = $_POST['quantity'];
-        $rates = $_POST['rate'];
-        $totals = $_POST['total_val'];
-
+        $parsed_items = [];
+        $sub_total = 0.0;
         for ($i = 0; $i < count($descriptions); $i++) {
-            $desc = mysqli_real_escape_string($connect, $descriptions[$i]);
-            $hsn = mysqli_real_escape_string($connect, $hsn_sacs[$i]);
-            $qty = intval($quantities[$i]);
-            $rate = floatval($rates[$i]);
-            $tot = floatval($totals[$i]);
-
-            if (!empty($desc)) {
-                $sql_item = "INSERT INTO `invoice_items` (`invoice_id`, `description`, `hsn_sac`, `quantity`, `rate`, `total`) 
-                             VALUES ($invoice_id, '$desc', '$hsn', $qty, $rate, $tot)";
-                $connect->query($sql_item);
+            $desc = trim($descriptions[$i] ?? '');
+            $hsn = trim($hsn_sacs[$i] ?? '');
+            $qty = max(1, intval($quantities[$i] ?? 1));
+            $rate = max(0.0, floatval($rates[$i] ?? 0));
+            if ($desc !== '') {
+                $tot = round($qty * $rate, 2);
+                $sub_total += $tot;
+                $parsed_items[] = [$desc, $hsn, $qty, $rate, $tot];
             }
         }
+        $sub_total = round($sub_total, 2);
+        $gst_amount = round(($sub_total * $gst_rate) / 100, 2);
+        $grand_total = round(max(0.0, ($sub_total + $gst_amount) - $discount), 2);
+        $balance = round(max(0.0, $grand_total - $received), 2);
 
-        header("Location: view_invoice.php?id=" . $invoice_id);
-        exit;
-    } else {
-        $message = "<div style='color: red; padding: 10px; margin-bottom: 20px; border: 1px solid red; background: #fee2e2; border-radius: 6px;'>Error creating invoice: " . $connect->error . "</div>";
+        // Set payment status based on received amount
+        $payment_status = "Paid";
+        if ($grand_total > 0 && $received <= 0) {
+            $payment_status = "Unpaid";
+        } elseif ($received < $grand_total) {
+            $payment_status = "Partial";
+        }
+
+        $connect->begin_transaction();
+        try {
+            $stmt = $connect->prepare("INSERT INTO `invoices` (`customer_name`, `customer_phone`, `customer_address`, `invoice_date`, `sub_total`, `gst_rate`, `gst_amount`, `discount`, `grand_total`, `received`, `balance`, `payment_status`, `payment_method`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            if (!$stmt) {
+                throw new Exception($connect->error);
+            }
+            $stmt->bind_param("ssssdddddddss", $customer_name, $customer_phone, $customer_address, $invoice_date, $sub_total, $gst_rate, $gst_amount, $discount, $grand_total, $received, $balance, $payment_status, $payment_method);
+            if (!$stmt->execute()) {
+                throw new Exception($stmt->error);
+            }
+            $invoice_id = $connect->insert_id;
+            $stmt->close();
+
+            if (!empty($parsed_items)) {
+                $stmt_item = $connect->prepare("INSERT INTO `invoice_items` (`invoice_id`, `description`, `hsn_sac`, `quantity`, `rate`, `total`) VALUES (?, ?, ?, ?, ?, ?)");
+                if (!$stmt_item) {
+                    throw new Exception($connect->error);
+                }
+                foreach ($parsed_items as $pi) {
+                    $stmt_item->bind_param("issidd", $invoice_id, $pi[0], $pi[1], $pi[2], $pi[3], $pi[4]);
+                    if (!$stmt_item->execute()) {
+                        throw new Exception($stmt_item->error);
+                    }
+                }
+                $stmt_item->close();
+            }
+
+            $connect->commit();
+            header("Location: view_invoice.php?id=" . $invoice_id);
+            exit;
+        } catch (Exception $e) {
+            $connect->rollback();
+            $message = "<div style='color: red; padding: 10px; margin-bottom: 20px; border: 1px solid red; background: #fee2e2; border-radius: 6px;'>Error creating invoice: " . htmlspecialchars($e->getMessage()) . "</div>";
+        }
     }
 }
 ?>
@@ -104,6 +127,7 @@ if ($_POST) {
     <?php echo $message; ?>
 
     <form method="POST" id="invoiceForm">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(csrf_token()); ?>">
         <!-- Customer Info Card -->
         <div class="card">
             <div class="card-header">Customer Details (ग्राहक का विवरण)</div>

@@ -33,27 +33,56 @@ export const CustomerLoginPage: React.FC<CustomerLoginPageProps> = ({ onLoginSuc
     setError('');
 
     try {
-      // Look up customer by phone from Firestore Customers, past orders, past bookings, or session
-      const customerData = await getCustomerByPhoneFromDb(cleanPhone);
+      const email = `${cleanPhone}@kselectrical.in`;
+      const password = cleanPhone;
 
-      if (customerData && customerData.name) {
-        // Existing customer found in database — login directly without asking for name again!
-        const email = customerData.email || `${cleanPhone}@kselectrical.in`;
-        const password = cleanPhone;
+      if (isFirebaseConfigured && auth) {
+        try {
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+          const customerData = await getCustomerByPhoneFromDb(cleanPhone);
+          const custName = customerData?.name || cred.user.displayName || 'Customer';
+          const custAddress = customerData?.address || '';
+          const custPhoto = customerData?.photoUrl || cred.user.photoURL || '/profile.webp';
 
-        if (isFirebaseConfigured && auth) {
-          try {
-            await signInWithEmailAndPassword(auth, email, password);
-          } catch (authErr: unknown) {
-            const err = authErr as { code?: string };
-            if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential' || err.code === 'auth/invalid-email') {
-              const cred = await createUserWithEmailAndPassword(auth, email, password);
-              await updateProfile(cred.user, { displayName: customerData.name });
+          localStorage.setItem('ks_auth_session', JSON.stringify({
+            isLoggedIn: true,
+            userRole: 'customer',
+            currentUser: {
+              name: custName,
+              email,
+              phone: cleanPhone,
+              address: custAddress,
+              photoUrl: custPhoto
             }
+          }));
+
+          onLoginSuccess('customer', {
+            name: custName,
+            email,
+            photoUrl: custPhoto,
+            phone: cleanPhone,
+            address: custAddress,
+          });
+          navigate('/customer/dashboard', { replace: true });
+          return;
+        } catch (signInErr: unknown) {
+          const code = (signInErr as { code?: string }).code;
+          if (
+            code === 'auth/user-not-found' ||
+            code === 'auth/invalid-credential' ||
+            code === 'auth/invalid-email'
+          ) {
+            setStep('name');
+            return;
+          } else {
+            throw signInErr;
           }
         }
+      }
 
-        // Save session locally with complete profile (name, phone, address)
+      // Offline / Local database fallback
+      const customerData = await getCustomerByPhoneFromDb(cleanPhone);
+      if (customerData && customerData.name) {
         localStorage.setItem('ks_auth_session', JSON.stringify({
           isLoggedIn: true,
           userRole: 'customer',
@@ -77,7 +106,6 @@ export const CustomerLoginPage: React.FC<CustomerLoginPageProps> = ({ onLoginSuc
         return;
       }
 
-      // New customer — ask for name
       setStep('name');
     } catch (err) {
       console.error("Login phone submit error:", err);

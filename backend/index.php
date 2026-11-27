@@ -3,19 +3,19 @@
 require_once 'auth_check.php';
 require_once 'db_connect.php';
 
-// Fetch metrics
-$query_total = "SELECT SUM(`grand_total`) AS total_billed, COUNT(`id`) AS total_bills FROM `invoices`";
+// Fetch metrics (accurately include Partial payments via received & balance columns)
+$query_total = "SELECT COALESCE(SUM(`grand_total`), 0) AS total_billed, COUNT(`id`) AS total_bills FROM `invoices` WHERE `payment_status` != 'Cancelled'";
 $res_total = $connect->query($query_total)->fetch_assoc();
-$total_billed = floatval($res_total['total_billed']);
-$total_bills = intval($res_total['total_bills']);
+$total_billed = floatval($res_total['total_billed'] ?? 0);
+$total_bills = intval($res_total['total_bills'] ?? 0);
 
-$query_paid = "SELECT SUM(`grand_total`) AS total_paid FROM `invoices` WHERE `payment_status` = 'Paid'";
+$query_paid = "SELECT COALESCE(SUM(`received`), 0) AS total_paid FROM `invoices` WHERE `payment_status` != 'Cancelled'";
 $res_paid = $connect->query($query_paid)->fetch_assoc();
-$total_paid = floatval($res_paid['total_paid']);
+$total_paid = floatval($res_paid['total_paid'] ?? 0);
 
-$query_pending = "SELECT SUM(`grand_total`) AS total_pending FROM `invoices` WHERE `payment_status` = 'Unpaid'";
+$query_pending = "SELECT COALESCE(SUM(`balance`), 0) AS total_pending FROM `invoices` WHERE `payment_status` IN ('Unpaid', 'Partial')";
 $res_pending = $connect->query($query_pending)->fetch_assoc();
-$total_pending = floatval($res_pending['total_pending']);
+$total_pending = floatval($res_pending['total_pending'] ?? 0);
 ?>
 <!DOCTYPE html>
 <html lang="en">

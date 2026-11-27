@@ -183,9 +183,43 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
 
     const reader = new FileReader();
     reader.onload = () => {
-      setPhotoBase64(reader.result as string);
-      setPhotoFileName(file.name);
-      setErrors(prev => ({ ...prev, photo: '' }));
+      const rawBase64 = reader.result as string;
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_DIM = 800;
+        let width = img.width;
+        let height = img.height;
+        if (width > height) {
+          if (width > MAX_DIM) {
+            height = Math.round((height * MAX_DIM) / width);
+            width = MAX_DIM;
+          }
+        } else {
+          if (height > MAX_DIM) {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
+          }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.6);
+          setPhotoBase64(compressed);
+        } else {
+          setPhotoBase64(rawBase64);
+        }
+        setPhotoFileName(file.name);
+        setErrors(prev => ({ ...prev, photo: '' }));
+      };
+      img.onerror = () => {
+        setPhotoBase64(rawBase64);
+        setPhotoFileName(file.name);
+        setErrors(prev => ({ ...prev, photo: '' }));
+      };
+      img.src = rawBase64;
     };
     reader.readAsDataURL(file);
   };
@@ -300,8 +334,9 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
         params.append('preferred_time', timeSlot);
         params.append('subtotal', String(calculatedSubtotal));
         params.append('problem_description', problemDescription.trim());
+        params.append('items_json', JSON.stringify(itemsForBooking));
         if (photoBase64) {
-          params.append('items_json', JSON.stringify({ photoAttached: true, count: itemsForBooking.length }));
+          params.append('photo_attached', '1');
         }
 
         fetch('/backend/submit_booking.php', {
@@ -426,7 +461,7 @@ Please confirm technician dispatch. Thank you!`;
                   <span>ज़रूरी सूचना / Important Price Confirmation Notice</span>
                 </div>
                 <p className="text-xs sm:text-sm font-bold text-slate-800 leading-snug">
-                  🇮🇳 <strong>कन्फर्म प्राइस फोन करके पता कर लें:</strong> कृपया काम शुरू होने से पहले हमारे हेल्पलाइन नंबर (+91 96257 24903) पर कॉल करके फाइनल प्राइस जरूर कन्फर्म कर लें।
+                  🇮🇳 <strong>कन्फर्म प्राइस फोन करके पता कर लें:</strong> कृपया काम शुरू होने से पहले हमारे हेल्पलाइन नंबर (+91 75000 12911) पर कॉल करके फाइनल प्राइस जरूर कन्फर्म कर लें।
                 </p>
                 <p className="text-xs font-medium text-slate-600 leading-snug">
                   🌐 <strong>Please confirm final price over phone:</strong> Kindly call our technician / helpline to verify the exact final price based on inspection before work begins.
@@ -445,11 +480,11 @@ Please confirm technician dispatch. Thank you!`;
                   Send WhatsApp Confirmation
                 </a>
                 <a
-                  href={`tel:${businessConfig.contacts[0]}`}
+                  href={`tel:+91${businessConfig.contacts[1] || '7500012911'}`}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-extrabold text-sm transition-all shadow-md hover:scale-[1.02] active:scale-95"
                 >
                   <PhoneCall size={18} />
-                  Call Support (+91 96257 24903)
+                  Call Support (+91 75000 12911)
                 </a>
               </div>
 
@@ -700,7 +735,7 @@ Please confirm technician dispatch. Thank you!`;
                         <input
                           type="date"
                           value={date}
-                          min={new Date().toISOString().split('T')[0]}
+                          min={dateChips[0]?.value || ''}
                           onChange={(e) => {
                             setDate(e.target.value);
                             if (errors.date) setErrors(prev => ({ ...prev, date: '' }));

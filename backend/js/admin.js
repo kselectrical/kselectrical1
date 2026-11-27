@@ -42,6 +42,16 @@ export function initializeFirebase() {
     }
 }
 
+function escapeHtml(unsafe) {
+    if (unsafe === null || unsafe === undefined) return '';
+    return String(unsafe)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
 // Initialize
 initializeFirebase();
 
@@ -62,9 +72,10 @@ export async function searchCustomerHistory(phone) {
     if (db) {
         try {
             // Run Firestore queries concurrently for maximum efficiency
-            const [customerSnap, bookingsSnap, invoicesSnap] = await Promise.all([
+            const [customerSnap, bookingsSnap, invoicesTopSnap, invoicesNestedSnap] = await Promise.all([
                 getDoc(doc(db, "Customers", cleanPhone)),
                 getDocs(query(collection(db, "bookings"), where("phone", "==", cleanPhone))),
+                getDocs(query(collection(db, "invoices"), where("phone", "==", cleanPhone))),
                 getDocs(query(collection(db, "invoices"), where("customerDetails.phone", "==", cleanPhone)))
             ]);
 
@@ -81,44 +92,58 @@ export async function searchCustomerHistory(phone) {
                 });
             }
 
-            // 2. Process Booking History
+            // 2. Process Booking History (supporting both React Firestore and PHP schemas)
             bookingsSnap.forEach((doc) => {
                 const booking = doc.data();
+                const itemsList = Array.isArray(booking.items) ? booking.items : (booking.items_json ? (typeof booking.items_json === 'string' ? JSON.parse(booking.items_json) : booking.items_json) : []);
+                const srvTitle = booking.service_type || (itemsList.length > 0 ? itemsList.map(i => i.serviceName || i.name).join(', ') : 'Doorstep Service');
+                const bookingDate = booking.createdAt || booking.created_at || booking.dateTime || booking.preferred_date || new Date().toISOString();
+                const bookingLoc = booking.selectedLocation || booking.area || '';
+                const timeInfo = booking.dateTime || booking.preferred_time || 'Scheduled';
+
                 timelineEvents.push({
                     type: 'booking',
-                    title: `Service Booking: ${booking.service_type || 'General Service'}`,
-                    description: `Service requested for address: ${booking.address || 'N/A'} (${booking.area || 'N/A'}). Preferred Time: ${booking.preferred_time || 'N/A'}`,
-                    date: booking.created_at || booking.preferred_date,
+                    title: `Service Booking: ${srvTitle}`,
+                    description: `Address: ${booking.address || 'N/A'}${bookingLoc ? ' (' + bookingLoc + ')' : ''}. Slot: ${timeInfo}`,
+                    date: bookingDate,
                     status: booking.status || 'Pending',
                     meta: { 
                         id: doc.id,
                         subtotal: booking.subtotal || 0,
-                        items: booking.items_json ? JSON.parse(booking.items_json) : []
+                        items: itemsList
                     }
                 });
             });
 
-            // 3. Process Billing History
-            invoicesSnap.forEach((doc) => {
-                const invoice = doc.data();
-                // Reconstruct items summary
-                const itemsSummary = invoice.items 
-                    ? invoice.items.map(i => `${i.serviceName} (${i.quantity}x)`).join(', ') 
+            // 3. Process Billing History (merge both React top-level 'phone' and legacy 'customerDetails.phone' schemas)
+            const seenInvoices = new Set();
+            const processInvoiceDoc = (docSnap) => {
+                if (seenInvoices.has(docSnap.id)) return;
+                seenInvoices.add(docSnap.id);
+                const invoice = docSnap.data();
+                const itemsSummary = Array.isArray(invoice.items)
+                    ? invoice.items.map(i => `${i.serviceName} (${i.quantity}x)`).join(', ')
                     : 'Digital Invoice';
+                const invNum = invoice.invoiceNumber || invoice.id || docSnap.id;
+                const invDate = invoice.generatedDate || invoice.createdAt || invoice.created_at || new Date().toISOString();
+                const invStatus = invoice.payment_status || (invoice.status === 'Completed' ? 'Paid' : (invoice.status || 'Paid'));
+                const invAmount = invoice.totalAmount || invoice.grand_total || invoice.subtotal || 0;
 
                 timelineEvents.push({
                     type: 'invoice',
-                    title: `Invoice Generated: #${invoice.invoiceNumber}`,
+                    title: `Invoice Generated: #${invNum}`,
                     description: `Items: ${itemsSummary}. Paid via: ${invoice.payment_method || 'Cash'}`,
-                    date: invoice.generatedDate || invoice.created_at,
-                    status: invoice.payment_status || 'Paid',
+                    date: invDate,
+                    status: invStatus,
                     meta: { 
-                        id: doc.id,
-                        amount: invoice.totalAmount || invoice.grand_total || 0,
+                        id: docSnap.id,
+                        amount: invAmount,
                         balance: invoice.balance || 0
                     }
                 });
-            });
+            };
+            invoicesTopSnap.forEach(processInvoiceDoc);
+            invoicesNestedSnap.forEach(processInvoiceDoc);
         } catch (e) {
             console.error("Firestore query failed. Falling back to Simulated Database.", e);
             return searchSimulatedCustomerHistory(cleanPhone);
@@ -368,17 +393,17 @@ export function renderTimeline(events, containerId) {
                 ">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
                         <span style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">
-                            📅 ${dateFormatted} • 🕒 ${timeFormatted}
+                            📅 ${escapeHtml(dateFormatted)} • 🕒 ${escapeHtml(timeFormatted)}
                         </span>
                         ${statusBadge}
                     </div>
                     
                     <h4 style="margin: 0 0 6px 0; font-size: 14px; font-weight: 800; color: #1e293b;">
-                        ${event.title}
+                        ${escapeHtml(event.title)}
                     </h4>
                     
                     <p style="margin: 0; font-size: 12px; color: #64748b; line-height: 1.5; font-weight: 500;">
-                        ${event.description}
+                        ${escapeHtml(event.description)}
                     </p>
                     
                     ${extraMarkup}

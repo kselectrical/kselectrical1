@@ -4,6 +4,8 @@ import {
   QrCode, CreditCard, ChevronRight, Phone, Clock 
 } from 'lucide-react';
 import type { BookingData } from '../../firebase';
+import { db, auth } from '../../firebase';
+import { doc, updateDoc } from 'firebase/firestore';
 
 interface TechnicianDashboardProps {
   bookings: BookingData[];
@@ -25,15 +27,62 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
 }) => {
   
   // Local active jobs assigned to the technician
-  const assignedJobs = bookings.filter(b => b.status === 'Pending').slice(0, 3);
+  const assignedJobs = bookings.filter(b => b.status === 'Pending');
 
   const [activeWorkflow, setActiveWorkflow] = useState<ActiveJobWorkflow | null>(null);
   const [enteredOtp, setEnteredOtp] = useState("");
   const [otpError, setOtpError] = useState(false);
+  const [isSavingPayment, setIsSavingPayment] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
-  // Simulated OTP for verification is the last 4 characters of the booking ID (uppercase)
+  const technicianDisplayName = auth?.currentUser?.displayName || auth?.currentUser?.email?.split('@')[0] || 'Field Technician';
+
+  const compressJobPhoto = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rawBase64 = reader.result as string;
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX_DIM = 800;
+          let width = img.width;
+          let height = img.height;
+          if (width > height) {
+            if (width > MAX_DIM) {
+              height = Math.round((height * MAX_DIM) / width);
+              width = MAX_DIM;
+            }
+          } else if (height > MAX_DIM) {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', 0.6));
+          } else {
+            resolve(rawBase64);
+          }
+        };
+        img.onerror = () => resolve(rawBase64);
+        img.src = rawBase64;
+      };
+      reader.onerror = (err) => reject(err);
+      reader.readAsDataURL(file);
+    });
+  };
+
+  // Expected OTP for verification: custom serviceOtp or last 4 characters of booking ID
   const getExpectedOtp = (bookingId: string) => {
-    return bookingId.substring(bookingId.length - 4).toUpperCase();
+    const bk = bookings.find(b => b.id === bookingId);
+    if (bk && (bk as unknown as { serviceOtp?: string }).serviceOtp) {
+      return String((bk as unknown as { serviceOtp?: string }).serviceOtp).trim().toUpperCase();
+    }
+    const cleanId = bookingId.replace(/[^A-Za-z0-9]/g, '');
+    return cleanId.substring(cleanId.length - 4).toUpperCase();
   };
 
   const handleStartJob = (bookingId: string) => {
@@ -65,36 +114,49 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
     }
   };
 
-  const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'before' | 'after') => {
+  const handlePhotoFileChange = async (e: React.ChangeEvent<HTMLInputElement>, type: 'before' | 'after') => {
     const file = e.target.files?.[0];
     if (!file || !activeWorkflow) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const base64 = reader.result as string;
-      if (type === 'before') {
-        setActiveWorkflow({
-          ...activeWorkflow,
-          beforePhoto: base64
-        });
-      } else {
-        setActiveWorkflow({
-          ...activeWorkflow,
-          afterPhoto: base64,
-          step: 'payment'
-        });
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressJobPhoto(file);
+      setActiveWorkflow(prev => {
+        if (!prev) return prev;
+        if (type === 'before') {
+          return { ...prev, beforePhoto: compressed };
+        }
+        return { ...prev, afterPhoto: compressed, step: 'payment' };
+      });
+    } catch (err) {
+      console.error("Photo compression failed:", err);
+    }
   };
 
+  const handleConfirmPayment = async (mode: 'Cash' | 'UPI') => {
+    if (!activeWorkflow || isSavingPayment) return;
+    setIsSavingPayment(true);
+    setSaveError('');
 
+    // Save photos & payment mode to Firestore
+    if (db) {
+      try {
+        const bRef = doc(db, 'bookings', activeWorkflow.bookingId);
+        await updateDoc(bRef, {
+          beforePhoto: activeWorkflow.beforePhoto || null,
+          afterPhoto: activeWorkflow.afterPhoto || null,
+          paymentMode: mode,
+          status: 'Completed',
+          completedAt: new Date().toISOString()
+        });
+      } catch (err) {
+        console.error("Could not sync job completion to Firestore:", err);
+        setSaveError('Failed to save job audit to database. Please check connection and retry.');
+        setIsSavingPayment(false);
+        return;
+      }
+    }
 
-  const handleConfirmPayment = (mode: 'Cash' | 'UPI') => {
-    if (!activeWorkflow) return;
-    
-    // Complete the booking in parent state / database
     onUpdateBookingStatus(activeWorkflow.bookingId, 'Completed');
-    
+    setIsSavingPayment(false);
     setActiveWorkflow({
       ...activeWorkflow,
       step: 'done',
@@ -113,7 +175,7 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
       <header className="bg-slate-900 text-white p-5 select-none shadow-md shrink-0 flex items-center justify-between">
         <div>
           <h1 className="text-base font-black tracking-tight">STAFF FIELD PORTAL</h1>
-          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">Technician: Kaushindra Singh</p>
+          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">Technician: {technicianDisplayName}</p>
         </div>
         <div className="w-2.5 h-2.5 bg-green-500 rounded-full animate-ping shrink-0" />
       </header>
@@ -322,20 +384,28 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
                   );
                 })()}
 
+                {saveError && (
+                  <p className="text-red-600 bg-red-50 border border-red-200 rounded-xl p-2.5 text-[11px] font-bold text-center">
+                    {saveError}
+                  </p>
+                )}
+
                 <div className="flex gap-3">
                   <button
+                    disabled={isSavingPayment}
                     onClick={() => handleConfirmPayment('Cash')}
-                    className="flex-1 border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-black uppercase tracking-wider py-3 rounded-xl transition-all cursor-pointer flex items-center justify-center space-x-1"
+                    className="flex-1 border border-slate-200 hover:bg-slate-50 disabled:opacity-50 text-slate-700 text-xs font-black uppercase tracking-wider py-3 rounded-xl transition-all cursor-pointer flex items-center justify-center space-x-1"
                   >
                     <CreditCard size={12} />
                     <span>Cash Collected</span>
                   </button>
                   <button
+                    disabled={isSavingPayment}
                     onClick={() => handleConfirmPayment('UPI')}
-                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider py-3 rounded-xl transition-all cursor-pointer flex items-center justify-center space-x-1"
+                    className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-black uppercase tracking-wider py-3 rounded-xl transition-all cursor-pointer flex items-center justify-center space-x-1"
                   >
                     <CheckCircle size={12} />
-                    <span>Confirm UPI</span>
+                    <span>{isSavingPayment ? 'Saving...' : 'Confirm UPI'}</span>
                   </button>
                 </div>
               </div>

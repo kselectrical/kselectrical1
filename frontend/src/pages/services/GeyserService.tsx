@@ -14,30 +14,40 @@ interface GeyserServiceProps {
 
 export const GeyserService: React.FC<GeyserServiceProps> = (props) => {
   const benefits = [
+    "Winter Rapid Response: 30-minute guaranteed doorstep arrival across Gaur City 1, Gaur City 2, Noida Extension, and Greater Noida West.",
     "Safety Standards: Multi-point thermostat and auto-cutout calibration to prevent dry heating and electrical leakage shocks.",
-    "Scale-Free Element: Professional food-grade chemical descaling to restore water heating speed and reduce power bills.",
-    "Leak-Proof Seals: High-temperature CPVC thread sealing and pressure release valve checks to prevent water dripping."
+    "Hard Water Scale Removal: Specialized food-grade chemical descaling for high-TDS water common in Gaur City high-rise societies.",
+    "Leak-Proof CPVC Fittings: High-temperature CPVC thread sealing and pressure release valve checks to prevent water dripping.",
+    "Transparent Urban Company-Style Pricing: Fixed diagnostic fee, upfront quote before work begins, and 30-day post-service warranty."
   ];
 
   const processSteps = [
-    "Thermostat Scan: Testing temperature sensor continuity and auto-cutoff tripping threshold.",
-    "Tank Flushing: Draining water completely to flush out calcium flakes, rust, and heavy sediment.",
-    "Element Cleaning: Scraping hard-water scale from the copper heating element and checking the sacrificial anode rod.",
-    "Leakage Current Test: Verifying insulation resistance with a digital multimeter to ensure zero shock risk."
+    "Doorstep Diagnostic: Testing 16A power socket, thermostat sensor continuity, and auto-cutoff tripping threshold.",
+    "Tank Draining & Flushing: Safely draining the tank to flush out calcium flakes, rust, and heavy mineral sediment.",
+    "Heating Element Descaling: Scraping hard-water scale from the copper heating element and testing the magnesium anode rod.",
+    "Electrical Leakage Test: Verifying insulation resistance with a digital multimeter to ensure complete shock-free operation."
   ];
 
   const faqs = [
     {
-      q: "Why is my geyser water not heating at all?",
-      a: "This is usually due to a burnt heating element, a tripped thermostat safety cutout, or faulty power wiring. Our technicians can diagnose and replace the faulty part."
+      q: "Why is my geyser water not heating at all during winter?",
+      a: "This is commonly caused by a scaled or burnt copper heating element, a tripped thermostat safety cutout, or a burnt 16A power socket. Our technician tests all components on-site and replaces failed parts with 100% genuine spares."
+    },
+    {
+      q: "Does hard water in Gaur City & Greater Noida West damage geysers?",
+      a: "Yes. Borewell and high-TDS water across Greater Noida West causes heavy limescale crusting on the heating rod within 6-12 months. This increases your electricity bill by up to 40% and burns out the element. Our annual chemical descaling service restores 100% heating efficiency."
     },
     {
       q: "Why is water leaking from the bottom of my geyser?",
-      a: "Water leakage is typically caused by rusted connector pipes, high tank pressure activating the release valve, or a cracked internal glass-lined tank."
+      a: "Water leakage is typically caused by rusted braided connector pipes, high high-rise water pressure triggering the pressure release valve (PRV), or worn-out gasket seals. We replace pipes and seals on spot."
     },
     {
-      q: "How often should I get my geyser serviced?",
-      a: "If you live in an area with hard water, we recommend descaling and anode rod inspection once every 12 months to prevent element failure and tank corrosion."
+      q: "Can your electrician check room heaters, blowers, and 16A winter power points?",
+      a: "Yes! Running 2000W geysers, blowers, or oil heaters on standard sockets can melt wiring. Our certified electrician tests circuit loads, installs heavy-duty 16A/25A MCBs, and ensures your home wiring is safe."
+    },
+    {
+      q: "How quickly can a technician arrive in Gaur City?",
+      a: "Because our team is locally based in Gaur City and Noida Extension, we reach your society within 30 to 45 minutes of booking."
     }
   ];
 
@@ -77,8 +87,8 @@ export const GeyserService: React.FC<GeyserServiceProps> = (props) => {
     <BaseServicePage
       {...props}
       serviceSlug="geyser-service"
-      serviceName="Geyser Service & Repair"
-      overviewText="Solve geyser heating issues, thermostat tripping, tank water leakage, indicator light failures, and power short circuits with our certified repair experts."
+      serviceName="Geyser & Water Heater Service"
+      overviewText="Fast 30-min doorstep geyser repair, heating element replacement, chemical tank descaling, thermostat tripping fixes, and water heater installation across Gaur City 1, Gaur City 2, Noida Extension, and Greater Noida West."
       benefits={benefits}
       processSteps={processSteps}
       faqs={faqs}

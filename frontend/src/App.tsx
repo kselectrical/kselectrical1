@@ -7,7 +7,7 @@ import {
   loadServicesFromDb, getBookingsFromCloud, saveBookingToCloud,
   loadBusinessConfigFromDb, saveCustomerToCloud, getCustomersFromFirestore,
   getCustomerProfileFromFirestore, getInvoicesFromCloud, signOutUser, auth,
-  isFirebaseConfigured, isAdminEmail, runMigrationToFirestore, loadCategoriesFromDb,
+  isFirebaseConfigured, isAdminEmail, isTechnicianUser, runMigrationToFirestore, loadCategoriesFromDb,
   saveAdminLogToCloud, getAssetPath, db, getBookingsForCustomerFromCloud
 } from './firebase';
 import { servicesData, businessConfig } from './data';
@@ -558,11 +558,10 @@ const App: React.FC = () => {
               console.warn("Stale session parse failed:", e);
             }
             
-            // Check if they are admin: either they have a registered admin email, or they are an anonymous backup admin
-            const isBackupAdminSession = firebaseUser.isAnonymous && parsed && parsed.userRole === 'admin';
-            const isAdmin = isBackupAdminSession || (await isAdminEmail(email));
+            // Verify admin role strictly from Firebase Auth email (never trust localStorage/anonymous session)
+            const isAdmin = !firebaseUser.isAnonymous && (await isAdminEmail(email));
             
-            let role: 'customer' | 'admin' = 'customer';
+            let role: 'customer' | 'admin' | 'technician' = 'customer';
             let activeUser;
             if (isAdmin) {
               role = 'admin';
@@ -574,42 +573,54 @@ const App: React.FC = () => {
                 await saveAdminLogToCloud(email, 'admin_refresh');
               }
             } else {
-              // It is a customer — fetch fresh profile directly from Cloud Firestore
-              role = 'customer';
               let phone = email.endsWith('@kselectrical.in') ? email.split('@')[0] : (firebaseUser.phoneNumber || parsed?.currentUser?.phone || '');
               if (!phone && email) {
                 const savedPhone = localStorage.getItem(`ks_customer_phone_${email}`) || localStorage.getItem('ks_last_customer_phone');
                 if (savedPhone) phone = savedPhone;
               }
 
-              let custName = parsed?.currentUser?.name || name;
-              let custAddress = parsed?.currentUser?.address || '';
-              let custPhoto = photoUrl;
+              // Verify technician role directly from Firestore technicians collection (never trust localStorage)
+              const isTech = !firebaseUser.isAnonymous && (await isTechnicianUser(phone, email));
 
-              if (phone) {
-                const profile = await getCustomerProfileFromFirestore(phone);
-                if (profile) {
-                  custName = profile.name || custName;
-                  custAddress = profile.address || custAddress;
-                  custPhoto = profile.photoUrl || custPhoto;
+              if (isTech) {
+                role = 'technician';
+                activeUser = parsed?.currentUser || { name, email, photoUrl, phone };
+                setIsLoggedIn(true);
+                setUserRole('technician');
+                setCurrentUser(activeUser);
+              } else {
+                // It is a customer — fetch fresh profile directly from Cloud Firestore
+                role = 'customer';
+
+                let custName = parsed?.currentUser?.name || name;
+                let custAddress = parsed?.currentUser?.address || '';
+                let custPhoto = photoUrl;
+
+                if (phone) {
+                  const profile = await getCustomerProfileFromFirestore(phone);
+                  if (profile) {
+                    custName = profile.name || custName;
+                    custAddress = profile.address || custAddress;
+                    custPhoto = profile.photoUrl || custPhoto;
+                  }
                 }
-              }
 
-              activeUser = { name: custName, email, photoUrl: custPhoto, phone, address: custAddress };
-              setIsLoggedIn(true);
-              setUserRole('customer');
-              setCurrentUser(activeUser);
+                activeUser = { name: custName, email, photoUrl: custPhoto, phone, address: custAddress };
+                setIsLoggedIn(true);
+                setUserRole('customer');
+                setCurrentUser(activeUser);
 
-              if (phone) {
-                localStorage.setItem('ks_last_customer_phone', phone);
-                if (email) localStorage.setItem(`ks_customer_phone_${email}`, phone);
+                if (phone) {
+                  localStorage.setItem('ks_last_customer_phone', phone);
+                  if (email) localStorage.setItem(`ks_customer_phone_${email}`, phone);
+                }
               }
             }
             localStorage.setItem('ks_auth_session', JSON.stringify({
               isLoggedIn: true,
               userRole: role,
               currentUser: activeUser,
-              isBackupAdmin: isBackupAdminSession || (parsed?.isBackupAdmin ?? false)
+              isBackupAdmin: false
             }));
           } else {
             const saved = localStorage.getItem('ks_auth_session');
@@ -892,8 +903,8 @@ const App: React.FC = () => {
 
     const totalAmount = booking.subtotal;
     const baseAmount = Math.round(totalBase);
-    const cgst = Math.round(totalGst / 2);
-    const sgst = Math.round(totalGst - cgst);
+    const cgst = Math.round((totalGst / 2) * 100) / 100;
+    const sgst = Math.round((totalGst / 2) * 100) / 100;
 
     const itemsRows = validItems.map((item, idx) => {
       const rate = item.gstRate ?? 18;
@@ -1168,6 +1179,10 @@ const App: React.FC = () => {
             <Route path="/refrigerator-repair" element={<Navigate to="/services/refrigerator-repair" replace />} />
             <Route path="/chimney-service" element={<Navigate to="/services/chimney-service" replace />} />
             <Route path="/geyser-service" element={<Navigate to="/services/geyser-service" replace />} />
+            <Route path="/geyser-repair" element={<Navigate to="/services/geyser-service" replace />} />
+            <Route path="/winter-special" element={<Navigate to="/services/geyser-service" replace />} />
+            <Route path="/geyser-repair-greater-noida" element={<Navigate to="/services/geyser-service" replace />} />
+            <Route path="/water-heater-repair-gaur-city" element={<Navigate to="/services/geyser-service" replace />} />
             <Route path="/fan-service" element={<Navigate to="/services/fan-service" replace />} />
             <Route path="/light-service" element={<Navigate to="/services/light-service" replace />} />
             <Route path="/home-installations" element={<Navigate to="/services/home-installations" replace />} />

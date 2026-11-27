@@ -5,8 +5,8 @@ import {
 } from 'lucide-react';
 import type { BookingData, CustomerUser } from '../../firebase';
 import type { BusinessConfig } from '../../data';
-import { db } from '../../firebase';
-import { collection, getDocs, addDoc, deleteDoc, doc } from 'firebase/firestore';
+import { db, saveBusinessConfigToDb } from '../../firebase';
+import { collection, getDocs, addDoc, setDoc, deleteDoc, doc } from 'firebase/firestore';
 
 interface DashboardProps {
   bookings: BookingData[];
@@ -71,7 +71,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
           if (techList.length > 0) setTechnicians(techList);
 
           const reviewSnap = await getDocs(collection(db, 'offline_reviews'));
-          const reviewList = reviewSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as OfflineReview));
+          const reviewList = reviewSnap.docs.map(doc => {
+            const data = doc.data();
+            return {
+              id: doc.id,
+              name: data.name || '',
+              rating: data.rating || 5,
+              service: data.service || '',
+              text: data.text || data.comment || '',
+              date: data.date || (data.createdAt ? data.createdAt.split('T')[0] : '')
+            } as OfflineReview;
+          });
           if (reviewList.length > 0) setReviews(reviewList);
         } catch (e) {
           console.warn("Could not load from Firestore, using local default states:", e);
@@ -112,8 +122,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
     if (!newTech.name || !newTech.phone) return;
     if (db) {
       try {
-        const docRef = await addDoc(collection(db, 'technicians'), newTech);
-        setTechnicians([...technicians, { id: docRef.id, ...newTech }]);
+        const cleanPhone = newTech.phone.replace(/\D/g, '').slice(-10);
+        if (cleanPhone.length === 10) {
+          const techDocRef = doc(db, 'technicians', cleanPhone);
+          await setDoc(techDocRef, { ...newTech, phone: cleanPhone });
+          setTechnicians([...technicians, { id: cleanPhone, ...newTech, phone: cleanPhone }]);
+        } else {
+          const docRef = await addDoc(collection(db, 'technicians'), newTech);
+          setTechnicians([...technicians, { id: docRef.id, ...newTech }]);
+        }
       } catch (err) {
         console.error(err);
       }
@@ -139,9 +156,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const handleAddReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newReview.name || !newReview.text) return;
+    const reviewData = {
+      name: newReview.name,
+      rating: newReview.rating,
+      service: newReview.service,
+      text: newReview.text,
+      comment: newReview.text,
+      date: newReview.date || new Date().toISOString().split('T')[0],
+      createdAt: new Date().toISOString()
+    };
     if (db) {
       try {
-        const docRef = await addDoc(collection(db, 'offline_reviews'), newReview);
+        const docRef = await addDoc(collection(db, 'offline_reviews'), reviewData);
         setReviews([...reviews, { id: docRef.id, ...newReview }]);
       } catch (err) {
         console.error(err);
@@ -153,16 +179,27 @@ export const Dashboard: React.FC<DashboardProps> = ({
     setShowAddReviewModal(false);
   };
 
-  // Handling Service Areas Add
-  const handleAddArea = () => {
+  // Handling Service Areas Add & Delete with cloud persistence
+  const handleAddArea = async () => {
     if (!newArea || serviceAreas.includes(newArea)) return;
     const updated = [...serviceAreas, newArea];
     setServiceAreas(updated);
     setNewArea("");
+    try {
+      await saveBusinessConfigToDb({ ...businessConfig, serviceAreas: updated });
+    } catch (e) {
+      console.warn("Could not save updated service areas to Firestore:", e);
+    }
   };
 
-  const handleDeleteArea = (areaToDelete: string) => {
-    setServiceAreas(serviceAreas.filter(a => a !== areaToDelete));
+  const handleDeleteArea = async (areaToDelete: string) => {
+    const updated = serviceAreas.filter(a => a !== areaToDelete);
+    setServiceAreas(updated);
+    try {
+      await saveBusinessConfigToDb({ ...businessConfig, serviceAreas: updated });
+    } catch (e) {
+      console.warn("Could not save updated service areas to Firestore:", e);
+    }
   };
 
   return (

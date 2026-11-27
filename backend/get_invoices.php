@@ -2,14 +2,8 @@
 // get_invoices.php - Fetch invoices and items for React admin billbook
 header('Content-Type: application/json');
 
-if (isset($_SERVER['HTTP_ORIGIN'])) {
-    header("Access-Control-Allow-Origin: " . $_SERVER['HTTP_ORIGIN']);
-} else {
-    header("Access-Control-Allow-Origin: *");
-}
-header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
-header("Access-Control-Allow-Methods: GET, OPTIONS");
+require_once 'session_start.php';
+ks_send_cors_headers('GET, OPTIONS');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
@@ -31,9 +25,14 @@ if ($res_invoices) {
     while ($invoice = $res_invoices->fetch_assoc()) {
         $invoice_id = $invoice['id'];
         
-        // Fetch items
-        $sql_items = "SELECT * FROM `invoice_items` WHERE `invoice_id` = $invoice_id";
-        $res_items = $connect->query($sql_items);
+        // Fetch items safely via prepared statement
+        $stmt_items = $connect->prepare("SELECT * FROM `invoice_items` WHERE `invoice_id` = ?");
+        $res_items = false;
+        if ($stmt_items) {
+            $stmt_items->bind_param("i", $invoice_id);
+            $stmt_items->execute();
+            $res_items = $stmt_items->get_result();
+        }
         $items = [];
         
         if ($res_items) {
@@ -46,9 +45,9 @@ if ($res_invoices) {
                     $brand = trim($matches[2]);
                 }
                 
-                // Price must be inclusive of 18% GST (as React expects)
-                // Since rate is stored exclusive of GST, we multiply it back by 1.18
-                $price_inclusive = round(floatval($item['rate']) * 1.18, 2);
+                // Price must be inclusive of invoice GST rate
+                $inv_gst_rate = floatval($invoice['gst_rate'] ?? 18);
+                $price_inclusive = round(floatval($item['rate']) * (1 + ($inv_gst_rate / 100)), 2);
                 
                 $items[] = [
                     'serviceId' => 'itm-' . $item['id'],
@@ -58,6 +57,9 @@ if ($res_invoices) {
                     'brand' => $brand
                 ];
             }
+        }
+        if ($stmt_items) {
+            $stmt_items->close();
         }
         
         // Reconstruct selectedLocation from full address

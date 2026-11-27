@@ -2,22 +2,8 @@
 // submit_booking.php - Safe Database Handler for Customer Bookings
 header('Content-Type: application/json');
 
-// Enable CORS for cross-domain React app submissions safely
-$allowed_origins = [
-    'https://www.kselectrical.in',
-    'https://kselectrical.in',
-    'http://localhost:5173',
-    'http://localhost:3000'
-];
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if (in_array($origin, $allowed_origins)) {
-    header("Access-Control-Allow-Origin: " . $origin);
-} else {
-    header("Access-Control-Allow-Origin: https://www.kselectrical.in");
-}
-header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
-header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
+require_once 'session_start.php';
+ks_send_cors_headers('POST, GET, OPTIONS');
 
 // Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {

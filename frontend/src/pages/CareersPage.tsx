@@ -95,7 +95,7 @@ export const CareersPage: React.FC = () => {
     // Submit to backend
     fetch('/backend/submit_technician.php', { method: 'POST', body: bodyData }).catch(() => {});
     if (db) {
-      addDoc(collection(db, 'technicians'), {
+      addDoc(collection(db, 'job_applications'), {
         name: formData.name, phone: formData.phone, role: formData.role,
         experience: formData.experience, location: formData.location,
         current_employment: formData.current_employment,

@@ -4,7 +4,7 @@ import { Phone, Mail, MapPin, Send, CheckCircle, AlertCircle } from 'lucide-reac
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { db } from '../firebase';
 import { collection, addDoc } from 'firebase/firestore';
-import { trackLeadEvent } from '../components/ScrollToTop';
+import { trackLeadEvent } from '../utils/analytics';
 import type { BusinessConfig } from '../data';
 
 interface ContactPageProps {

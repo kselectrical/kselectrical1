@@ -18,11 +18,11 @@ export const businessConfig: BusinessConfig = {
   name: 'KS Electrical And AC Services',
   tagline: 'Powering Your Home, Safely',
   owner: 'Kaushindra Singh',
-  contacts: ['7895321472', '9625724903'],
+  contacts: ['7895321472', '7500012911'],
   email: 'kselectrical004@gmail.com',
   website: 'www.kselectrical.in',
   reviewLink: 'https://maps.google.com/?cid=12154388435165985055',
-  serviceAreas: ['Gaur City 1', 'Gaur City 2', 'Noida Extension', 'Ghaziabad'],
+  serviceAreas: ['Gaur City 1', 'Gaur City 2', 'Char Murti', 'Ek Murti', 'Noida Extension', 'Greater Noida West', 'Ghaziabad'],
   logoUrl: '/log.png',
   profileUrl: '/profile.webp'
 };
