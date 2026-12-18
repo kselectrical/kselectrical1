@@ -414,7 +414,7 @@ if (empty($reviews)) {
         </a>
         <div class="d-none d-md-block text-end">
             <span class="d-block text-muted" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Helpline Dispatch</span>
-            <a href="tel:+917500012911" class="text-decoration-none fw-bold fs-5 text-dark">📞 +91 7500012911 <span class="badge bg-primary ms-1" style="font-size: 9px; vertical-align: middle;">PRIMARY</span></a><br><a href="tel:+917895321472" class="text-decoration-none text-muted small fw-semibold">Secondary: +91 7895321472</a>
+            <a href="tel:+917500012911" class="text-decoration-none fw-bold fs-5 text-dark">📞 +91 7500012911</a><br><a href="tel:+917895321472" class="text-decoration-none text-muted small fw-semibold">+91 7895321472</a>
         </div>
     </div>
 </nav>
@@ -1110,7 +1110,7 @@ if (empty($reviews)) {
                 <h5 class="text-white fw-bold mb-3"><?php echo htmlspecialchars($business_name); ?></h5>
                 <p>Kaushindra Singh • Certified HVAC and Residential Electrical Contractor.</p>
                 <p>📍 Gaur City 1, Greater Noida West, Noida Extension, Uttar Pradesh 201301</p>
-                <p>📞 Primary: +91 7500012911 | Secondary: +91 7895321472 | 📧 email: kselectrical004@gmail.com</p>
+                <p>📞 +91 7500012911 / +91 7895321472 | 📧 email: kselectrical004@gmail.com</p>
             </div>
             <div class="col-md-4">
                 <h5>Our Dynamic Areas</h5>

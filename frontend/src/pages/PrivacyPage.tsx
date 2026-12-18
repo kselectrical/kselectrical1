@@ -90,7 +90,7 @@ export const PrivacyPage: React.FC = () => {
               If you wish to update or delete your contact records from our active billing database, please contact our helpline:
             </p>
             <p>
-              Helpline Support: <strong>+91 7500012911</strong> (Primary) / <strong>+91 7895321472</strong> (Secondary) | Office Address: {address}
+              Helpline Support: <strong>+91 7500012911</strong> / <strong>+91 7895321472</strong> | Office Address: {address}
             </p>
           </div>
 

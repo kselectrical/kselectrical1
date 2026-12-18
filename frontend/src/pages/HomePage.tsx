@@ -316,13 +316,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <Phone size={22} className="text-amber-400 animate-bounce shrink-0" />
                         <span className="whitespace-nowrap">+91 {primaryPhone}</span>
                       </a>
-                      <span className="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">Primary</span>
                       {secondaryPhone && (
                         <a
                           href={`tel:+91${secondaryPhone}`}
                           className="w-full text-xs sm:text-sm font-bold text-blue-200 hover:text-white transition-colors whitespace-nowrap"
                         >
-                          Secondary: +91 {secondaryPhone}
+                          +91 {secondaryPhone}
                         </a>
                       )}
                     </div>
@@ -520,14 +519,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className="inline-flex items-center gap-1.5 text-amber-400 hover:text-amber-300 font-black text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Phone size={14} className="text-amber-400 shrink-0" />
-                    <span>Primary: +91 {primaryPhone}</span>
+                    <span>+91 {primaryPhone}</span>
                   </a>
                   {secondaryPhone && (
                     <a
                       href={`tel:+91${secondaryPhone}`}
                       className="text-slate-300 hover:text-white text-xs font-semibold whitespace-nowrap"
                     >
-                      | Secondary: +91 {secondaryPhone}
+                      | +91 {secondaryPhone}
                     </a>
                   )}
                   <a

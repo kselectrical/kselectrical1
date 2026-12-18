@@ -9,7 +9,7 @@ export const faqs: FAQItem[] = [
   {
     cat: 'general',
     q: "How do I book a doorstep technician with KS Electrical & AC Services?",
-    a: "You can book directly through our website by adding services to your cart and completing the checkout process, or you can call us directly on our hotlines +91 7500012911 (Primary) / +91 7895321472 (Secondary). Our booking operator will schedule a technician visit immediately."
+    a: "You can book directly through our website by adding services to your cart and completing the checkout process, or you can call us directly on our hotlines +91 7500012911 / +91 7895321472. Our booking operator will schedule a technician visit immediately."
   },
   {
     cat: 'general',

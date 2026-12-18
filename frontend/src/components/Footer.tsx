@@ -204,14 +204,12 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
                   <Phone size={13} />
                 </div>
                 <div className="flex flex-col text-left space-y-0.5">
-                  <a href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`} className="hover:text-white transition-colors duration-200 flex items-center gap-1.5">
-                    <span className="font-bold text-slate-200">+91 {businessConfig.contacts[0] || '7500012911'}</span>
-                    <span className="text-[9px] font-black uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.2 rounded">Primary</span>
+                  <a href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`} className="hover:text-white transition-colors duration-200 whitespace-nowrap font-bold text-slate-200">
+                    +91 {businessConfig.contacts[0] || '7500012911'}
                   </a>
                   {businessConfig.contacts[1] && (
-                    <a href={`tel:+91${businessConfig.contacts[1]}`} className="hover:text-white transition-colors duration-200 flex items-center gap-1.5">
-                      <span>+91 {businessConfig.contacts[1]}</span>
-                      <span className="text-[9px] font-bold uppercase text-slate-500">(Secondary)</span>
+                    <a href={`tel:+91${businessConfig.contacts[1]}`} className="hover:text-white transition-colors duration-200 whitespace-nowrap">
+                      +91 {businessConfig.contacts[1]}
                     </a>
                   )}
                 </div>

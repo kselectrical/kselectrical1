@@ -630,6 +630,6 @@ export const generateDynamicBlogContent = (post: BlogPost): string => {
 
 <h3>Why Choose KS Electrical & AC Services in ${location}?</h3>
 <p>We are the highest-rated service company for <strong>${category}</strong> across Noida Extension and ${location}. All repairs carried out by us are backed by our signature **30-Day Doorstep Service Warranty** and we charge transparent upfront flat rates. Our diagnostic visitation is 100% free if you proceed with any recommended repair work.</p>
-<p>Need same-day technician dispatch? Contact our hotline operators at +91 7500012911 (Primary) / +91 7895321472 (Secondary) to lock your priority slot today. We dispatch verified professionals equipped with advanced diagnostics to resolve issues in under 60 minutes.</p>
+<p>Need same-day technician dispatch? Contact our hotline operators at +91 7500012911 / +91 7895321472 to lock your priority slot today. We dispatch verified professionals equipped with advanced diagnostics to resolve issues in under 60 minutes.</p>
   `;
 };

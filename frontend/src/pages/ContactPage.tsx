@@ -119,19 +119,17 @@ export const ContactPage: React.FC<ContactPageProps> = ({ businessConfig }) => {
                   <a
                     href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
                     onClick={() => trackLeadEvent({ method: 'call', page: '/contact' })}
-                    className="text-gray-900 font-extrabold text-sm sm:text-base hover:text-brand-blue flex items-center gap-2 mt-0.5 cursor-pointer"
+                    className="text-gray-900 font-extrabold text-sm sm:text-base hover:text-brand-blue block mt-0.5 cursor-pointer whitespace-nowrap"
                   >
-                    <span>+91 {businessConfig.contacts[0] || '7500012911'}</span>
-                    <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">Primary</span>
+                    +91 {businessConfig.contacts[0] || '7500012911'}
                   </a>
                   {businessConfig.contacts[1] && (
                     <a
                       href={`tel:+91${businessConfig.contacts[1]}`}
                       onClick={() => trackLeadEvent({ method: 'call', page: '/contact' })}
-                      className="text-gray-700 font-bold text-sm hover:text-brand-blue flex items-center gap-2 mt-1 cursor-pointer"
+                      className="text-gray-700 font-bold text-sm hover:text-brand-blue block mt-1 cursor-pointer whitespace-nowrap"
                     >
-                      <span>+91 {businessConfig.contacts[1]}</span>
-                      <span className="text-[9px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded-full">Secondary</span>
+                      +91 {businessConfig.contacts[1]}
                     </a>
                   )}
                 </div>

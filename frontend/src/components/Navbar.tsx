@@ -192,19 +192,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="h-8 flex items-center gap-1.5 px-2.5 sm:px-3 rounded-md bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0"
               >
                 <Phone size={13} className="fill-white shrink-0" />
-                <span className="hidden xl:inline text-[9px] bg-white/20 px-1.5 py-0.5 rounded font-black uppercase tracking-wider">Primary</span>
                 <span className="hidden sm:inline whitespace-nowrap">+91 {businessConfig.contacts[0] || '7500012911'}</span>
                 <span className="sm:hidden">Call</span>
               </a>
               {businessConfig.contacts[1] && (
                 <a
                   href={`tel:+91${businessConfig.contacts[1]}`}
-                  aria-label={`Call Secondary Helpline ${businessConfig.contacts[1]}`}
-                  title={`Secondary Helpline: +91 ${businessConfig.contacts[1]}`}
-                  className="hidden xl:flex flex-col items-start justify-center h-8 px-2 rounded-md border border-neutral-200/80 bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer shrink-0 leading-none"
+                  aria-label={`Call ${businessConfig.contacts[1]}`}
+                  title={`Call +91 ${businessConfig.contacts[1]}`}
+                  className="hidden xl:flex items-center gap-1 h-8 px-2.5 rounded-md border border-neutral-200/80 bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer shrink-0"
                 >
-                  <span className="text-[8px] font-black uppercase tracking-wider text-slate-400">Secondary</span>
-                  <span className="text-[11px] font-bold whitespace-nowrap">+91 {businessConfig.contacts[1]}</span>
+                  <Phone size={12} className="text-slate-500 shrink-0" />
+                  <span className="text-xs font-bold whitespace-nowrap">+91 {businessConfig.contacts[1]}</span>
                 </a>
               )}
 
@@ -371,7 +370,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold"
                 >
                   <Phone size={16} />
-                  <span>Primary: +91 {businessConfig.contacts[0] || '7500012911'}</span>
+                  <span className="whitespace-nowrap">+91 {businessConfig.contacts[0] || '7500012911'}</span>
                 </a>
                 <button
                   onClick={onLoginClick}
@@ -386,7 +385,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="flex items-center justify-center gap-1.5 w-full px-3 py-1.5 rounded-md border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 text-xs font-semibold"
                 >
                   <Phone size={13} />
-                  <span>Secondary: +91 {businessConfig.contacts[1]}</span>
+                  <span className="whitespace-nowrap">+91 {businessConfig.contacts[1]}</span>
                 </a>
               )}
             </div>
