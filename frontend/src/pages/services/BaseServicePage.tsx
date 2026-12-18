@@ -448,7 +448,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
                 : 199}
             </span>
             <a
-              href={`tel:${businessConfig.contacts[0]}`}
+              href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
               className="bg-white text-emerald-700 hover:bg-emerald-50 rounded-lg px-3 py-1 transition-colors whitespace-nowrap active:scale-95"
             >
               📞 Call Now
@@ -502,7 +502,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
               <span>Book via WhatsApp</span>
             </a>
             <a 
-              href={`tel:${businessConfig.contacts[0]}`}
+              href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
               className="bg-white/10 hover:bg-white/15 text-white border border-white/10 rounded-xl px-5 py-3.5 text-xs font-black uppercase tracking-wider transition-all cursor-pointer inline-flex items-center space-x-1.5"
             >
               <PhoneCall size={14} />
@@ -651,7 +651,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
                         </p>
                         <div className="flex flex-wrap gap-2.5">
                           <a
-                            href={`tel:${businessConfig.contacts[0]}`}
+                            href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
                             className="inline-flex items-center gap-1.5 bg-brand-orange hover:bg-brand-orange-dark text-white rounded-lg px-4 py-2.5 text-xs font-black uppercase tracking-wide transition-all active:scale-95 shadow-sm"
                           >
                             <PhoneCall size={13} />
@@ -1034,7 +1034,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
             </button>
 
             <a
-              href={`tel:${businessConfig.contacts[0]}`}
+              href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
               className="w-full sm:w-auto bg-slate-900 hover:bg-slate-850 text-white border border-slate-800 rounded-xl px-6 py-3.5 text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95 cursor-pointer inline-flex items-center justify-center space-x-1.5"
             >
               <PhoneCall size={13} className="text-blue-500" />

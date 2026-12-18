@@ -368,7 +368,7 @@ ${problemDescription.trim() ? `*Problem Description:* ${problemDescription.trim(
 Please confirm technician dispatch. Thank you!`;
 
       const encodedText = encodeURIComponent(textMessage);
-      const cleanWaPhone = (businessConfig.contacts[0] || '7895321472').replace(/\D/g, '');
+      const cleanWaPhone = (businessConfig.contacts[0] || '7500012911').replace(/\D/g, '');
       const waUrl = `https://api.whatsapp.com/send?phone=91${cleanWaPhone}&text=${encodedText}`;
       setWhatsappLink(waUrl);
 
@@ -480,7 +480,7 @@ Please confirm technician dispatch. Thank you!`;
                   Send WhatsApp Confirmation
                 </a>
                 <a
-                  href={`tel:+91${businessConfig.contacts[1] || '7500012911'}`}
+                  href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-extrabold text-sm transition-all shadow-md hover:scale-[1.02] active:scale-95"
                 >
                   <PhoneCall size={18} />

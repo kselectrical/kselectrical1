@@ -86,8 +86,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   onProceedToCheckout,
   businessConfig
 }) => {
-  const primaryPhone = businessConfig?.contacts?.[0] || '7895321472';
-  const secondaryPhone = businessConfig?.contacts?.[1] || '7500012911';
+  const primaryPhone = businessConfig?.contacts?.[0] || '7500012911';
+  const secondaryPhone = businessConfig?.contacts?.[1] || '7895321472';
 
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [activeSocietyZone, setActiveSocietyZone] = useState<string>('ALL');
@@ -267,9 +267,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <span className="text-primary font-medium">Trusted Home Services</span>
               </div>
               <a
-                href={`tel:${primaryPhone}`}
+                href={`tel:+91${primaryPhone}`}
                 className="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300/80 px-3.5 py-1.5 rounded-full text-xs font-black shadow-xs transition-colors cursor-pointer"
-                title="24x7 Helpline"
+                title="24x7 Primary Helpline"
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 <Phone size={13} className="text-emerald-600" />
@@ -310,18 +310,19 @@ export const HomePage: React.FC<HomePageProps> = ({
                     </p>
                     <div className="flex flex-wrap items-baseline gap-2 pt-0.5">
                       <a
-                        href={`tel:${primaryPhone}`}
+                        href={`tel:+91${primaryPhone}`}
                         className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white hover:text-amber-300 transition-colors flex items-center gap-2 drop-shadow-sm cursor-pointer"
                       >
                         <Phone size={26} className="text-amber-400 animate-bounce shrink-0" />
                         <span>+91 {primaryPhone}</span>
+                        <span className="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">Primary</span>
                       </a>
                       {secondaryPhone && (
                         <a
                           href={`tel:+91${secondaryPhone}`}
                           className="text-xs sm:text-sm font-bold text-blue-200 hover:text-white transition-colors"
                         >
-                          / {secondaryPhone}
+                          / Secondary: +91 {secondaryPhone}
                         </a>
                       )}
                     </div>
@@ -329,7 +330,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                   <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
                     <a
-                      href={`tel:${primaryPhone}`}
+                      href={`tel:+91${primaryPhone}`}
                       className="flex-1 sm:flex-initial bg-white hover:bg-gray-100 text-blue-700 text-xs sm:text-sm font-black px-4 py-3 rounded-xl shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
                     >
                       <Phone size={16} className="fill-blue-700 text-blue-700" />
@@ -515,18 +516,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="pt-2 border-t border-slate-700/70 flex flex-wrap items-center justify-center md:justify-start gap-3">
                   <span className="text-[11px] text-slate-300 font-bold">डायरेक्ट संपर्क / हेल्पलाइन:</span>
                   <a
-                    href={`tel:${primaryPhone}`}
+                    href={`tel:+91${primaryPhone}`}
                     className="inline-flex items-center gap-1.5 text-amber-400 hover:text-amber-300 font-black text-xs sm:text-sm transition-colors cursor-pointer"
                   >
                     <Phone size={14} className="text-amber-400" />
-                    <span>+91 {primaryPhone}</span>
+                    <span>Primary: +91 {primaryPhone}</span>
                   </a>
                   {secondaryPhone && (
                     <a
                       href={`tel:+91${secondaryPhone}`}
-                      className="text-slate-400 hover:text-slate-200 text-xs font-semibold"
+                      className="text-slate-300 hover:text-white text-xs font-semibold"
                     >
-                      | +91 {secondaryPhone}
+                      | Secondary: +91 {secondaryPhone}
                     </a>
                   )}
                   <a
@@ -666,7 +667,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
             <a
-              href={`tel:${primaryPhone}`}
+              href={`tel:+91${primaryPhone}`}
               className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2 rounded-xl text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer"
             >
               <Phone size={15} className="fill-slate-950" />
@@ -1309,7 +1310,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   View All Locations →
                 </Link>
                 <a
-                  href={'tel:' + primaryPhone}
+                  href={'tel:+91' + primaryPhone}
                   className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-colors inline-flex items-center gap-1.5"
                 >
                   <Phone size={13} />

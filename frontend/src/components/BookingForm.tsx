@@ -52,7 +52,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   onSubmitBooking,
   businessConfig
 }) => {
-  const primaryPhone = businessConfig?.contacts?.[0] || '7895321472';
+  const primaryPhone = businessConfig?.contacts?.[0] || '7500012911';
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState<FormState>({
     urgency: 'ROUTINE',

@@ -253,7 +253,7 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
                 <span>Book Service Now</span>
               </Link>
               <a
-                href={`tel:${businessConfig.contacts[0]}`}
+                href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold text-sm transition-all"
               >
                 <PhoneCall size={16} />

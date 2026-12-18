@@ -95,12 +95,12 @@ const FAQS = [
   },
   {
     q: 'How can I get an instant preliminary quote on WhatsApp?',
-    a: 'Simply take clear photos of your AC (indoor unit and outdoor compressor unit) and send them to our WhatsApp at +91 7895321472. Our team will review the photos and send a preliminary quote within 5 minutes!'
+    a: 'Simply take clear photos of your AC (indoor unit and outdoor compressor unit) and send them to our WhatsApp at +91 7500012911. Our team will review the photos and send a preliminary quote within 5 minutes!'
   }
 ];
 
 export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) => {
-  const primaryPhone = businessConfig?.contacts?.[0] || '7895321472';
+  const primaryPhone = businessConfig?.contacts?.[0] || '7500012911';
   const whatsappPreFilled = encodeURIComponent('Hello KS Electrical, I have an old/scrap AC to sell. Please share estimated valuation and schedule an inspection visit.');
   const whatsappUrl = `https://wa.me/91${primaryPhone}?text=${whatsappPreFilled}`;
 
@@ -259,7 +259,7 @@ export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) 
 
                 <div className="flex flex-wrap sm:flex-nowrap gap-3">
                   <a
-                    href={`tel:${primaryPhone}`}
+                    href={`tel:+91${primaryPhone}`}
                     className="flex-1 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black py-3.5 px-4 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer"
                   >
                     <Phone size={18} className="fill-slate-950" />
@@ -389,7 +389,7 @@ export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) 
               </p>
               <div className="pt-2 pl-6 flex flex-wrap items-center gap-4">
                 <a
-                  href={`tel:${primaryPhone}`}
+                  href={`tel:+91${primaryPhone}`}
                   className="font-bold text-blue-700 hover:text-blue-800 underline inline-flex items-center gap-1.5"
                 >
                   <Phone size={13} />
@@ -474,7 +474,7 @@ export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) 
           {/* Quick CTA Button Row */}
           <div className="text-center pt-4">
             <a
-              href={`tel:${primaryPhone}`}
+              href={`tel:+91${primaryPhone}`}
               className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-black px-6 py-3.5 rounded-xl text-sm shadow-md transition-all active:scale-95 cursor-pointer"
             >
               <Phone size={16} />
@@ -595,7 +595,7 @@ export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) 
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <a
-              href={`tel:${primaryPhone}`}
+              href={`tel:+91${primaryPhone}`}
               className="bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black px-6 py-3.5 rounded-xl text-sm shadow-lg flex items-center gap-2 transition-all cursor-pointer"
             >
               <Phone size={18} className="fill-slate-950" />
@@ -617,7 +617,7 @@ export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) 
       {/* STICKY BOTTOM ACTION BAR ON MOBILE */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-2xl p-2.5 px-3 flex items-center gap-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <a 
-          href={`tel:${primaryPhone}`}
+          href={`tel:+91${primaryPhone}`}
           className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold py-3 px-2 rounded-xl shadow-sm text-xs sm:text-sm transition-all"
         >
           <Phone size={16} className="shrink-0" />

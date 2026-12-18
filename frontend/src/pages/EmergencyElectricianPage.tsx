@@ -173,7 +173,7 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
             "@type": "EmergencyService",
             "name": "24x7 Emergency Electrician Greater Noida West - KS Electrical",
             "image": "https://kselectrical.in/log.webp",
-            "telephone": "+91-7895321472",
+            "telephone": "+91-7500012911",
             "priceRange": "₹399 - ₹999",
             "address": {
               "@type": "PostalAddress",
@@ -232,7 +232,7 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
           {/* 1-TAP EMERGENCY ACTION BUTTONS */}
           <div className="pt-4 flex flex-col sm:flex-row gap-4 justify-center items-center max-w-xl mx-auto">
             <a
-              href={`tel:+91${businessConfig.contacts[1] || '7500012911'}`}
+              href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
               className="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white rounded-2xl font-black text-base uppercase tracking-wider shadow-lg shadow-red-900/50 hover:scale-105 active:scale-95 transition-all"
             >
               <PhoneCall size={22} className="animate-bounce" />
@@ -317,7 +317,7 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
                 </p>
 
                 <a
-                  href={`tel:+91${businessConfig.contacts[1] || '7500012911'}`}
+                  href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-red-400 hover:text-red-300 transition-colors pt-2 cursor-pointer"
                 >
                   <span>Request Emergency Technician</span>
@@ -549,7 +549,7 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <a
-              href={`tel:+91${businessConfig.contacts[1] || '7500012911'}`}
+              href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all"
             >
               <Phone size={14} fill="currentColor" />

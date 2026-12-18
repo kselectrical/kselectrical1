@@ -153,7 +153,7 @@ $amount_in_words = getIndianCurrencyInWords($invoice['grand_total']);
                     <div class="vyapar-company-name">KS Electrical And AC Services</div>
                     <div class="vyapar-company-info">
                         Gaur City 1 sector 4 greater Noida Uttar Pradesh India<br>
-                        <strong>Phone:</strong> +91 7895321472, +91 7500012911 &nbsp;|&nbsp; <strong>Email:</strong> kselectrical004@gmail.com<br>
+                        <strong>Phone:</strong> +91 7500012911 (Primary), +91 7895321472 (Secondary) &nbsp;|&nbsp; <strong>Email:</strong> kselectrical004@gmail.com<br>
                         <strong>Website:</strong> www.kselectrical.in
                     </div>
                 </div>

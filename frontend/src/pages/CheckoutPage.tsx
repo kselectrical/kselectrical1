@@ -184,7 +184,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 ──────────────────────────
 Please dispatch a technician. Thank you!`;
 
-    const primaryPhone = businessConfig?.contacts?.[0] || '7895321472';
+    const primaryPhone = businessConfig?.contacts?.[0] || '7500012911';
     const whatsappUrl = `https://api.whatsapp.com/send?phone=91${primaryPhone}&text=${encodeURIComponent(msg)}`;
 
     try {
@@ -395,12 +395,12 @@ Please dispatch a technician. Thank you!`;
             </button>
 
             <a
-              href={`tel:${businessConfig.contacts[0]}`}
+              href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
               onClick={handleCallClick}
               className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-sm transition-all cursor-pointer"
             >
               <Phone size={15} />
-              Call Now: {businessConfig.contacts[0]}
+              Call Now: +91 {businessConfig.contacts[0] || '7500012911'}
             </a>
 
             {/* Trust badge */}

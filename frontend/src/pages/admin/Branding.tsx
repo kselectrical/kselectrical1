@@ -9,16 +9,22 @@ interface BrandingProps {
 }
 
 export const Branding: React.FC<BrandingProps> = ({ businessConfig, onUpdateBusinessConfig }) => {
-  const [brandName, setBrandName] = useState(businessConfig.name);
-  const [brandTagline, setBrandTagline] = useState(businessConfig.tagline);
-  const [brandOwner, setBrandOwner] = useState(businessConfig.owner);
-  const [brandContact1, setBrandContact1] = useState(businessConfig.contacts[0] || '');
-  const [brandContact2, setBrandContact2] = useState(businessConfig.contacts[1] || '');
-  const [brandEmail, setBrandEmail] = useState(businessConfig.email);
-  const [brandWebsite, setBrandWebsite] = useState(businessConfig.website);
-  const [brandReviewLink, setBrandReviewLink] = useState(businessConfig.reviewLink);
-  const [brandLogo, setBrandLogo] = useState(businessConfig.logoUrl);
-  const [brandProfile, setBrandProfile] = useState(businessConfig.profileUrl);
+  const [draft, setDraft] = useState<Partial<BusinessConfig> & { contact1?: string; contact2?: string }>({});
+
+  const brandName = draft.name ?? businessConfig.name;
+  const brandTagline = draft.tagline ?? businessConfig.tagline;
+  const brandOwner = draft.owner ?? businessConfig.owner;
+  const brandContact1 = draft.contact1 ?? businessConfig.contacts[0] ?? '7500012911';
+  const brandContact2 = draft.contact2 ?? businessConfig.contacts[1] ?? '7895321472';
+  const brandEmail = draft.email ?? businessConfig.email;
+  const brandWebsite = draft.website ?? businessConfig.website;
+  const brandReviewLink = draft.reviewLink ?? businessConfig.reviewLink;
+  const brandLogo = draft.logoUrl ?? businessConfig.logoUrl;
+  const brandProfile = draft.profileUrl ?? businessConfig.profileUrl;
+
+  const setField = (key: keyof typeof draft, value: string) => {
+    setDraft(prev => ({ ...prev, [key]: value }));
+  };
 
   const handleBrandingSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,6 +42,7 @@ export const Branding: React.FC<BrandingProps> = ({ businessConfig, onUpdateBusi
     };
     onUpdateBusinessConfig(updatedConfig);
     saveBusinessConfigToDb(updatedConfig);
+    setDraft({});
     alert("Branding settings saved successfully and synced to website in real time!");
   };
 
@@ -56,7 +63,7 @@ export const Branding: React.FC<BrandingProps> = ({ businessConfig, onUpdateBusi
               type="text"
               required
               value={brandName}
-              onChange={(e) => setBrandName(e.target.value)}
+              onChange={(e) => setField('name', e.target.value)}
               className="w-full bg-white text-gray-800 text-xs font-semibold px-3 py-2 border border-gray-250 rounded-lg focus:outline-none focus:border-brand-blue"
             />
           </div>
@@ -68,7 +75,7 @@ export const Branding: React.FC<BrandingProps> = ({ businessConfig, onUpdateBusi
               type="text"
               required
               value={brandTagline}
-              onChange={(e) => setBrandTagline(e.target.value)}
+              onChange={(e) => setField('tagline', e.target.value)}
               className="w-full bg-white text-gray-800 text-xs font-semibold px-3 py-2 border border-gray-250 rounded-lg focus:outline-none focus:border-brand-blue"
             />
           </div>
@@ -80,7 +87,7 @@ export const Branding: React.FC<BrandingProps> = ({ businessConfig, onUpdateBusi
               type="text"
               required
               value={brandOwner}
-              onChange={(e) => setBrandOwner(e.target.value)}
+              onChange={(e) => setField('owner', e.target.value)}
               className="w-full bg-white text-gray-800 text-xs font-semibold px-3 py-2 border border-gray-250 rounded-lg focus:outline-none focus:border-brand-blue"
             />
           </div>
@@ -92,7 +99,7 @@ export const Branding: React.FC<BrandingProps> = ({ businessConfig, onUpdateBusi
               type="email"
               required
               value={brandEmail}
-              onChange={(e) => setBrandEmail(e.target.value)}
+              onChange={(e) => setField('email', e.target.value)}
               className="w-full bg-white text-gray-800 text-xs font-semibold px-3 py-2 border border-gray-250 rounded-lg focus:outline-none focus:border-brand-blue"
             />
           </div>
@@ -104,7 +111,7 @@ export const Branding: React.FC<BrandingProps> = ({ businessConfig, onUpdateBusi
               type="text"
               required
               value={brandContact1}
-              onChange={(e) => setBrandContact1(e.target.value)}
+              onChange={(e) => setField('contact1', e.target.value)}
               className="w-full bg-white text-gray-800 text-xs font-semibold px-3 py-2 border border-gray-250 rounded-lg focus:outline-none focus:border-brand-blue"
             />
           </div>
@@ -115,7 +122,7 @@ export const Branding: React.FC<BrandingProps> = ({ businessConfig, onUpdateBusi
             <input
               type="text"
               value={brandContact2}
-              onChange={(e) => setBrandContact2(e.target.value)}
+              onChange={(e) => setField('contact2', e.target.value)}
               className="w-full bg-white text-gray-800 text-xs font-semibold px-3 py-2 border border-gray-250 rounded-lg focus:outline-none focus:border-brand-blue"
             />
           </div>
@@ -127,7 +134,7 @@ export const Branding: React.FC<BrandingProps> = ({ businessConfig, onUpdateBusi
               type="text"
               required
               value={brandLogo}
-              onChange={(e) => setBrandLogo(e.target.value)}
+              onChange={(e) => setField('logoUrl', e.target.value)}
               className="w-full bg-white text-gray-800 text-xs font-semibold px-3 py-2 border border-gray-250 rounded-lg focus:outline-none focus:border-brand-blue"
             />
           </div>
@@ -139,7 +146,7 @@ export const Branding: React.FC<BrandingProps> = ({ businessConfig, onUpdateBusi
               type="text"
               required
               value={brandProfile}
-              onChange={(e) => setBrandProfile(e.target.value)}
+              onChange={(e) => setField('profileUrl', e.target.value)}
               className="w-full bg-white text-gray-800 text-xs font-semibold px-3 py-2 border border-gray-250 rounded-lg focus:outline-none focus:border-brand-blue"
             />
           </div>
@@ -151,7 +158,7 @@ export const Branding: React.FC<BrandingProps> = ({ businessConfig, onUpdateBusi
               type="text"
               required
               value={brandWebsite}
-              onChange={(e) => setBrandWebsite(e.target.value)}
+              onChange={(e) => setField('website', e.target.value)}
               className="w-full bg-white text-gray-800 text-xs font-semibold px-3 py-2 border border-gray-250 rounded-lg focus:outline-none focus:border-brand-blue"
             />
           </div>
@@ -163,7 +170,7 @@ export const Branding: React.FC<BrandingProps> = ({ businessConfig, onUpdateBusi
               type="text"
               required
               value={brandReviewLink}
-              onChange={(e) => setBrandReviewLink(e.target.value)}
+              onChange={(e) => setField('reviewLink', e.target.value)}
               className="w-full bg-white text-gray-800 text-xs font-semibold px-3 py-2 border border-gray-250 rounded-lg focus:outline-none focus:border-brand-blue"
             />
           </div>

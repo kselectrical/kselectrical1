@@ -184,17 +184,29 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </div>
 
-              {/* Single Unified Call CTA Button (Desktop & Tablet) */}
+              {/* Single Unified Call CTA Button (Desktop & Tablet) + Secondary Pill */}
               <a
-                href={`tel:${businessConfig.contacts[0]}`}
-                aria-label={`Call ${businessConfig.contacts[0]}`}
-                title={`Call ${businessConfig.contacts[0]}`}
+                href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
+                aria-label={`Call Primary Helpline ${businessConfig.contacts[0] || '7500012911'}`}
+                title={`Primary Helpline: +91 ${businessConfig.contacts[0] || '7500012911'}`}
                 className="h-8 flex items-center gap-1.5 px-2.5 sm:px-3 rounded-md bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0"
               >
                 <Phone size={13} className="fill-white shrink-0" />
-                <span className="hidden sm:inline">+91 {businessConfig.contacts[0]}</span>
+                <span className="hidden xl:inline text-[9px] bg-white/20 px-1.5 py-0.5 rounded font-black uppercase tracking-wider">Primary</span>
+                <span className="hidden sm:inline">+91 {businessConfig.contacts[0] || '7500012911'}</span>
                 <span className="sm:hidden">Call</span>
               </a>
+              {businessConfig.contacts[1] && (
+                <a
+                  href={`tel:+91${businessConfig.contacts[1]}`}
+                  aria-label={`Call Secondary Helpline ${businessConfig.contacts[1]}`}
+                  title={`Secondary Helpline: +91 ${businessConfig.contacts[1]}`}
+                  className="hidden xl:flex flex-col items-start justify-center h-8 px-2 rounded-md border border-neutral-200/80 bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer shrink-0 leading-none"
+                >
+                  <span className="text-[8px] font-black uppercase tracking-wider text-slate-400">Secondary</span>
+                  <span className="text-[11px] font-bold">+91 {businessConfig.contacts[1]}</span>
+                </a>
+              )}
 
               {/* Cart Icon Badge */}
               <button
@@ -352,14 +364,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </nav>
 
-            <div className="border-t pt-4">
+            <div className="border-t pt-4 space-y-2.5">
               <div className="flex items-center gap-3">
                 <a
-                  href={`tel:${businessConfig.contacts[0]}`}
-                  className="flex-1 flex items-center justify-center px-3 py-2 rounded-md border border-slate-200/50 bg-background hover:bg-accent/50 text-sm font-medium"
+                  href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
+                  className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold"
                 >
-                  <Phone size={20} />
-                  <span>Call Now</span>
+                  <Phone size={16} />
+                  <span>Primary: +91 {businessConfig.contacts[0] || '7500012911'}</span>
                 </a>
                 <button
                   onClick={onLoginClick}
@@ -368,6 +380,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {isLoggedIn ? (userRole === 'admin' ? 'Admin Panel' : 'Profile') : 'Login'}
                 </button>
               </div>
+              {businessConfig.contacts[1] && (
+                <a
+                  href={`tel:+91${businessConfig.contacts[1]}`}
+                  className="flex items-center justify-center gap-1.5 w-full px-3 py-1.5 rounded-md border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 text-xs font-semibold"
+                >
+                  <Phone size={13} />
+                  <span>Secondary: +91 {businessConfig.contacts[1]}</span>
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -416,7 +437,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </Link>
 
             <a
-              href={`tel:${businessConfig.contacts[0]}`}
+              href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
               className="flex flex-col items-center justify-center gap-1 px-2 py-1 rounded-md hover:text-primary transition-colors text-xs"
             >
               <Phone size={20} />

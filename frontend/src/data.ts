@@ -18,7 +18,7 @@ export const businessConfig: BusinessConfig = {
   name: 'KS Electrical And AC Services',
   tagline: 'Powering Your Home, Safely',
   owner: 'Kaushindra Singh',
-  contacts: ['7895321472', '7500012911'],
+  contacts: ['7500012911', '7895321472'],
   email: 'kselectrical004@gmail.com',
   website: 'www.kselectrical.in',
   reviewLink: 'https://maps.google.com/?cid=12154388435165985055',

@@ -4,7 +4,7 @@ import { businessConfig } from '../data';
 
 export const FloatingWhatsApp: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const rawPhone = (businessConfig.contacts[0] || '7895321472').replace(/\D/g, '');
+  const rawPhone = (businessConfig.contacts[0] || '7500012911').replace(/\D/g, '');
   const waPhone = `91${rawPhone}`;
 
   const openWhatsApp = (msg: string) => {

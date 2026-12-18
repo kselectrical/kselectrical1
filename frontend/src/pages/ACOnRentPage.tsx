@@ -546,7 +546,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
                 </p>
                 <div className="flex flex-wrap gap-4 pt-2">
                   <a
-                    href={`tel:${businessConfig.contacts[0]}`}
+                    href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
                     className="flex-1 md:flex-none bg-[#F97316] hover:bg-[#F97316]/90 text-white font-bold px-6 py-3.5 rounded-lg transition-all shadow-lg hover:scale-102 flex items-center justify-center space-x-2 cursor-pointer"
                   >
                     <Phone size={14} />
@@ -690,7 +690,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
                   </div>
 
                   <a
-                    href={`tel:${businessConfig.contacts[0]}`}
+                    href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
                     className="w-full inline-flex items-center justify-center space-x-2 font-bold px-4 py-3 rounded-xl transition-all bg-blue-600 hover:bg-blue-700 text-white shadow-md"
                   >
                     <Phone size={13} />
@@ -993,7 +993,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
               </p>
               <div className="flex flex-wrap justify-center gap-4">
                 <a
-                  href={`tel:${businessConfig.contacts[0]}`}
+                  href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
                   className="flex-1 md:flex-none bg-[#F97316] hover:bg-[#F97316]/90 text-white font-bold px-6 py-3.5 rounded-lg transition-all shadow-lg hover:scale-102 flex items-center justify-center space-x-2 cursor-pointer"
                 >
                   <Phone size={14} />
@@ -1024,7 +1024,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-[0_-2px_12px_rgba(0,0,0,0.10)] px-3 pt-2.5 pb-3 font-sans">
         <div className="flex gap-2.5 mb-1.5">
           <a
-            href={`tel:${businessConfig.contacts[0]}`}
+            href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
             className="flex-1 flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-3 text-xs font-black tracking-wide transition-all active:scale-95 shadow-md"
           >
             <Phone size={14} />

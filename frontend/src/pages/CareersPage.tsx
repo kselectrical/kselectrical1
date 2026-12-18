@@ -103,7 +103,7 @@ export const CareersPage: React.FC = () => {
         note: formData.note, submittedAt: new Date().toISOString()
       }).catch(() => {});
     }
-    const phoneNum = "917895321472"; // Kaushindra Singh's WhatsApp
+    const phoneNum = "917500012911"; // Primary KS Electrical WhatsApp
     const message = `Hello KS Electrical, I would like to apply for a job role.\n\n*Application Details:*\n- *Name:* ${formData.name}\n- *Phone:* ${formData.phone}\n- *Role Applied:* ${formData.role}\n- *Experience:* ${formData.experience} Years\n- *Current Location:* ${formData.location}\n- *Current Employment:* ${formData.current_employment}\n- *Preferred Locations:* ${formData.preferred_locations}\n- *Additional Notes:* ${formData.note || 'None'}`;
     
     const encodedMessage = encodeURIComponent(message);

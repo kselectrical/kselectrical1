@@ -149,10 +149,10 @@ export const AboutPage: React.FC = () => {
               </p>
               <div className="flex flex-wrap gap-4 justify-center lg:justify-start pt-2">
                 <a 
-                  href="tel:+917895321472" 
+                  href="tel:+917500012911" 
                   className="px-6 py-3 bg-brand-orange hover:bg-brand-orange-dark text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 shadow-lg shadow-orange-500/20 hover:scale-[1.02] flex items-center gap-2"
                 >
-                  <Phone size={14} fill="currentColor" /> Call Booking Desk
+                  <Phone size={14} fill="currentColor" /> Call Booking Desk (+91 7500012911)
                 </a>
                 <a 
                   href="/services" 

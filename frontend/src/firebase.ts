@@ -288,17 +288,69 @@ export const isAdminEmail = async (email: string): Promise<boolean> => {
    2. BRANDING SETTINGS COLLECTION
    ========================================== */
 
+const sanitizeBrandingContacts = (
+  rawContacts: string[],
+  fallbackContacts: string[] = ['7500012911', '7895321472']
+): string[] => {
+  const primaryDefault = fallbackContacts[0] || '7500012911';
+  const secondaryDefault = fallbackContacts[1] || '7895321472';
+
+  const mapped = rawContacts.map((c) => {
+    const digits = String(c || '').replace(/\D/g, '').slice(-10);
+    // Replace retired secondary number cached in Firestore/localStorage/IndexedDB
+    if (digits.length === 10 && digits.startsWith('9625') && digits.endsWith('4903')) {
+      return primaryDefault;
+    }
+    return c;
+  });
+
+  // Upgrade legacy contact ordering where 7895321472 preceded 7500012911
+  const cleanFirst = String(mapped[0] || '').replace(/\D/g, '').slice(-10);
+  const cleanSecond = String(mapped[1] || '').replace(/\D/g, '').slice(-10);
+  if (cleanFirst === secondaryDefault && (cleanSecond === primaryDefault || mapped.length === 1)) {
+    return [primaryDefault, secondaryDefault];
+  }
+  return mapped;
+};
+
+/**
+ * Normalize BusinessConfig fetched from Firestore/localStorage so retired
+ * contact numbers or broken legacy assets never overwrite current defaults.
+ */
+const normalizeBusinessConfig = (raw: Partial<BusinessConfig>, fallback: BusinessConfig): BusinessConfig => {
+  const rawContacts = Array.isArray(raw.contacts) && raw.contacts.length > 0 ? raw.contacts : fallback.contacts;
+  const contacts = sanitizeBrandingContacts(rawContacts, fallback.contacts);
+
+  const reviewLink = !raw.reviewLink || raw.reviewLink.includes('reviewthis.biz')
+    ? fallback.reviewLink
+    : raw.reviewLink;
+
+  const profileUrl = !raw.profileUrl || raw.profileUrl === '/profile.png'
+    ? fallback.profileUrl
+    : raw.profileUrl;
+
+  return {
+    ...fallback,
+    ...raw,
+    contacts,
+    reviewLink,
+    profileUrl,
+    logoUrl: raw.logoUrl || fallback.logoUrl || '/log.png',
+    serviceAreas: Array.isArray(raw.serviceAreas) && raw.serviceAreas.length > 0
+      ? raw.serviceAreas
+      : fallback.serviceAreas,
+  };
+};
+
 export const loadBusinessConfigFromDb = async (fallback: BusinessConfig): Promise<BusinessConfig> => {
   if (isFirebaseConfigured && db) {
     try {
       const docRef = doc(db, 'branding', 'current_branding');
       const snap = await getDoc(docRef);
       if (snap.exists()) {
-        const data = snap.data() as BusinessConfig;
-        if (!data.logoUrl) {
-          data.logoUrl = fallback.logoUrl || '/log.png';
-        }
-        return data;
+        const normalized = normalizeBusinessConfig(snap.data() as Partial<BusinessConfig>, fallback);
+        localStorage.setItem('ks_business_config', JSON.stringify(normalized));
+        return normalized;
       }
       
       // Seed initial configs only when an authenticated admin session is present
@@ -315,11 +367,9 @@ export const loadBusinessConfigFromDb = async (fallback: BusinessConfig): Promis
   const local = localStorage.getItem('ks_business_config');
   if (local) {
     try {
-      const data = JSON.parse(local) as BusinessConfig;
-      if (!data.logoUrl) {
-        data.logoUrl = fallback.logoUrl || '/log.png';
-      }
-      return data;
+      const normalized = normalizeBusinessConfig(JSON.parse(local) as Partial<BusinessConfig>, fallback);
+      localStorage.setItem('ks_business_config', JSON.stringify(normalized));
+      return normalized;
     } catch (err) {
       console.error(err);
     }
@@ -328,6 +378,8 @@ export const loadBusinessConfigFromDb = async (fallback: BusinessConfig): Promis
 };
 
 export const saveBusinessConfigToDb = async (config: BusinessConfig): Promise<void> => {
+  localStorage.setItem('ks_business_config', JSON.stringify(config));
+
   if (isFirebaseConfigured && db) {
     try {
       await setDoc(doc(db, 'branding', 'current_branding'), config);
@@ -348,9 +400,6 @@ export const saveBusinessConfigToDb = async (config: BusinessConfig): Promise<vo
       console.error("Error updating branding in Firestore:", e);
     }
   }
-
-  // Local fallback
-  localStorage.setItem('ks_business_config', JSON.stringify(config));
 };
 
 /* ==========================================
@@ -1239,13 +1288,20 @@ export const runMigrationToFirestore = async (): Promise<{ success: boolean; mig
   let count = 0;
 
   try {
-    // 1. Migrate Branding Configuration
+    // 1. Migrate Branding Configuration (only if not yet seeded in Firestore)
     const localConfig = localStorage.getItem('ks_business_config');
     if (localConfig) {
-      const parsed = JSON.parse(localConfig);
-      await setDoc(doc(db, 'branding', 'current_branding'), parsed);
-      count++;
-      console.log("✅ Config migrated.");
+      const brandingRef = doc(db, 'branding', 'current_branding');
+      const existingBranding = await getDoc(brandingRef);
+      if (!existingBranding.exists()) {
+        const parsed = JSON.parse(localConfig) as Partial<BusinessConfig>;
+        if (Array.isArray(parsed.contacts)) {
+          parsed.contacts = sanitizeBrandingContacts(parsed.contacts);
+        }
+        await setDoc(brandingRef, parsed);
+        count++;
+        console.log("✅ Config migrated.");
+      }
     }
 
     // 2. Migrate Services Catalog

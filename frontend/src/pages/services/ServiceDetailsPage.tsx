@@ -296,7 +296,7 @@ export const ServiceDetailsPage: React.FC<ServiceDetailsPageProps> = ({
                 )}
 
                 <a
-                  href={`tel:${businessConfig.contacts[0]}`}
+                  href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
                   className="px-5 py-3.5 bg-brand-orange hover:bg-brand-orange-dark text-white rounded-xl font-black text-xs uppercase tracking-wider shadow-md transition-all h-12 flex items-center justify-center gap-1.5"
                 >
                   <PhoneCall size={14} />
@@ -304,7 +304,7 @@ export const ServiceDetailsPage: React.FC<ServiceDetailsPageProps> = ({
                 </a>
 
                 <a
-                  href={`https://api.whatsapp.com/send?phone=917500012911&text=${encodeURIComponent(`*Service Booking Inquiry for ${service.name}*`)}`}
+                  href={`https://api.whatsapp.com/send?phone=91${businessConfig.contacts[0] || '7500012911'}&text=${encodeURIComponent(`*Service Booking Inquiry for ${service.name}*`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-5 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-xs uppercase tracking-wider shadow-md transition-all h-12 flex items-center justify-center gap-1.5"

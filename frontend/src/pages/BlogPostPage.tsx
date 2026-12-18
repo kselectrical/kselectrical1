@@ -14,7 +14,7 @@ export const BlogPostPage: React.FC = () => {
     return <Navigate to="/404" replace />;
   }
 
-  const phone = '7895321472';
+  const phone = '7500012911';
   const whatsappPreFilledText = post.slug === 'why-ac-cooling-drops'
     ? 'नमस्ते, मेरा AC ठीक से कूलिंग नहीं कर रहा है, मुझे टेक्नीशियन चाहिए'
     : `Hi KS Electrical, I'd like to book a service after reading your blog about ${post.slug}.`;
@@ -148,7 +148,7 @@ export const BlogPostPage: React.FC = () => {
 
               <div className="space-y-2.5 pt-2">
                 <a 
-                  href={`tel:${phone}`}
+                  href={`tel:+91${phone}`}
                   className="w-full bg-brand-blue hover:bg-brand-blue-dark text-white rounded-xl py-3 text-xs font-black uppercase tracking-wider flex items-center justify-center space-x-1.5 transition-all shadow-sm cursor-pointer active:scale-95"
                 >
                   <Phone size={13} />
@@ -181,7 +181,7 @@ export const BlogPostPage: React.FC = () => {
       {(post.showStickyMobileBar || post.slug === 'why-ac-cooling-drops') && (
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-2xl p-2.5 px-3 flex items-center gap-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
           <a 
-            href={`tel:${phone}`}
+            href={`tel:+91${phone}`}
             className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold py-3 px-2 rounded-xl shadow-sm text-xs sm:text-sm transition-all"
           >
             <Phone size={16} className="shrink-0" />
