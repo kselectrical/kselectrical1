@@ -308,41 +308,41 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <p className="text-xs sm:text-sm text-blue-100 font-semibold">
                       कस्टमर केयर एवं त्वरित बुकिंग के लिए सीधे कॉल करें:
                     </p>
-                    <div className="flex flex-wrap items-baseline gap-2 pt-0.5">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5">
                       <a
                         href={`tel:+91${primaryPhone}`}
-                        className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white hover:text-amber-300 transition-colors flex items-center gap-2 drop-shadow-sm cursor-pointer"
+                        className="text-xl sm:text-2xl xl:text-[26px] font-black tracking-tight text-white hover:text-amber-300 transition-colors inline-flex items-center gap-2 whitespace-nowrap drop-shadow-sm cursor-pointer"
                       >
-                        <Phone size={26} className="text-amber-400 animate-bounce shrink-0" />
-                        <span>+91 {primaryPhone}</span>
-                        <span className="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">Primary</span>
+                        <Phone size={22} className="text-amber-400 animate-bounce shrink-0" />
+                        <span className="whitespace-nowrap">+91 {primaryPhone}</span>
                       </a>
+                      <span className="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">Primary</span>
                       {secondaryPhone && (
                         <a
                           href={`tel:+91${secondaryPhone}`}
-                          className="text-xs sm:text-sm font-bold text-blue-200 hover:text-white transition-colors"
+                          className="w-full text-xs sm:text-sm font-bold text-blue-200 hover:text-white transition-colors whitespace-nowrap"
                         >
-                          / Secondary: +91 {secondaryPhone}
+                          Secondary: +91 {secondaryPhone}
                         </a>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
                     <a
                       href={`tel:+91${primaryPhone}`}
-                      className="flex-1 sm:flex-initial bg-white hover:bg-gray-100 text-blue-700 text-xs sm:text-sm font-black px-4 py-3 rounded-xl shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
+                      className="flex-1 sm:flex-initial bg-white hover:bg-gray-100 text-blue-700 text-xs sm:text-sm font-black px-3.5 py-2.5 rounded-xl shadow-md flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-95 transition-all cursor-pointer"
                     >
-                      <Phone size={16} className="fill-blue-700 text-blue-700" />
+                      <Phone size={15} className="fill-blue-700 text-blue-700 shrink-0" />
                       <span>कॉल करें (Call Now)</span>
                     </a>
                     <a
                       href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('नमस्ते KS Electrical, मुझे तुरंत सर्विस / टेक्नीशियन चाहिए।')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 sm:flex-initial bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-black px-4 py-3 rounded-xl shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
+                      className="flex-1 sm:flex-initial bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-black px-3.5 py-2.5 rounded-xl shadow-md flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-95 transition-all cursor-pointer"
                     >
-                      <MessageSquare size={16} />
+                      <MessageSquare size={15} className="shrink-0" />
                       <span>WhatsApp चैट</span>
                     </a>
                   </div>
@@ -517,15 +517,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <span className="text-[11px] text-slate-300 font-bold">डायरेक्ट संपर्क / हेल्पलाइन:</span>
                   <a
                     href={`tel:+91${primaryPhone}`}
-                    className="inline-flex items-center gap-1.5 text-amber-400 hover:text-amber-300 font-black text-xs sm:text-sm transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-amber-400 hover:text-amber-300 font-black text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <Phone size={14} className="text-amber-400" />
+                    <Phone size={14} className="text-amber-400 shrink-0" />
                     <span>Primary: +91 {primaryPhone}</span>
                   </a>
                   {secondaryPhone && (
                     <a
                       href={`tel:+91${secondaryPhone}`}
-                      className="text-slate-300 hover:text-white text-xs font-semibold"
+                      className="text-slate-300 hover:text-white text-xs font-semibold whitespace-nowrap"
                     >
                       | Secondary: +91 {secondaryPhone}
                     </a>

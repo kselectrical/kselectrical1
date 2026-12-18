@@ -193,7 +193,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <Phone size={13} className="fill-white shrink-0" />
                 <span className="hidden xl:inline text-[9px] bg-white/20 px-1.5 py-0.5 rounded font-black uppercase tracking-wider">Primary</span>
-                <span className="hidden sm:inline">+91 {businessConfig.contacts[0] || '7500012911'}</span>
+                <span className="hidden sm:inline whitespace-nowrap">+91 {businessConfig.contacts[0] || '7500012911'}</span>
                 <span className="sm:hidden">Call</span>
               </a>
               {businessConfig.contacts[1] && (
@@ -204,7 +204,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="hidden xl:flex flex-col items-start justify-center h-8 px-2 rounded-md border border-neutral-200/80 bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer shrink-0 leading-none"
                 >
                   <span className="text-[8px] font-black uppercase tracking-wider text-slate-400">Secondary</span>
-                  <span className="text-[11px] font-bold">+91 {businessConfig.contacts[1]}</span>
+                  <span className="text-[11px] font-bold whitespace-nowrap">+91 {businessConfig.contacts[1]}</span>
                 </a>
               )}
 
