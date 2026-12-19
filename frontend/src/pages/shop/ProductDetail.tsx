@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { 
   ShoppingBag, ArrowLeft, ShieldCheck, Truck, CheckCircle2, 
@@ -33,28 +34,53 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ isLoggedIn }) => {
     }
   }, [id]);
 
+  const canonicalUrl = id
+    ? `https://www.kselectrical.in/shop/product/${id}`
+    : 'https://www.kselectrical.in/shop';
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center py-20 text-gray-400">
-        <Loader size={36} className="animate-spin text-blue-600 mb-3" />
-        <p className="text-sm font-medium">Product विवरण लोड हो रहा है...</p>
-      </div>
+      <>
+        <Helmet>
+          <title>Product Details | KS Electrical Store</title>
+          <meta
+            name="description"
+            content="View genuine electrical spares, lighting, AC components & RO filter details at KS Electrical Store, Gaur City & Greater Noida West."
+          />
+          <link rel="canonical" href={canonicalUrl} />
+        </Helmet>
+        <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center py-20 text-gray-400">
+          <Loader size={36} className="animate-spin text-blue-600 mb-3" />
+          <p className="text-sm font-medium">Product विवरण लोड हो रहा है...</p>
+        </div>
+      </>
     );
   }
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center py-20 text-center px-4">
-        <XCircle size={48} className="text-red-400 mb-3" />
-        <h2 className="text-xl font-bold text-gray-800 mb-2">Product नहीं मिला</h2>
-        <p className="text-sm text-gray-500 mb-6">यह product उपलब्ध नहीं है या हटा दिया गया है।</p>
-        <Link 
-          to="/shop" 
-          className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-md"
-        >
-          Store पर वापस जाएं
-        </Link>
-      </div>
+      <>
+        <Helmet>
+          <title>Product Not Found | KS Electrical Store</title>
+          <meta name="robots" content="noindex, follow" />
+          <meta
+            name="description"
+            content="Requested product is currently unavailable. Browse genuine electrical spares, AC parts & RO components at KS Electrical Store."
+          />
+          <link rel="canonical" href="https://www.kselectrical.in/shop" />
+        </Helmet>
+        <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center py-20 text-center px-4">
+          <XCircle size={48} className="text-red-400 mb-3" />
+          <h2 className="text-xl font-bold text-gray-800 mb-2">Product नहीं मिला</h2>
+          <p className="text-sm text-gray-500 mb-6">यह product उपलब्ध नहीं है या हटा दिया गया है।</p>
+          <Link 
+            to="/shop" 
+            className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-md"
+          >
+            Store पर वापस जाएं
+          </Link>
+        </div>
+      </>
     );
   }
 
@@ -63,6 +89,15 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ isLoggedIn }) => {
     : 0;
 
   const currentPrice = product.salePrice ?? product.price;
+  const rawDescription = (product.description || '').replace(/\s+/g, ' ').trim();
+  const fallbackDescription = `Buy ${product.name} at ₹${currentPrice} from KS Electrical Store with genuine quality & doorstep delivery in Greater Noida West.`;
+  const buildMetaDescription = (text: string): string => {
+    if (text.length <= 148) return text;
+    const trimmed = text.slice(0, 145);
+    const lastSpace = trimmed.lastIndexOf(' ');
+    return `${(lastSpace > 80 ? trimmed.slice(0, lastSpace) : trimmed)}...`;
+  };
+  const metaDescription = buildMetaDescription(rawDescription || fallbackDescription);
 
   const handleAddToCart = () => {
     const existing = sessionStorage.getItem('shop_cart');
@@ -91,7 +126,14 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ isLoggedIn }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-16">
+    <>
+      <Helmet>
+        <title>{`${product.name} — ₹${currentPrice} | KS Electrical Store`}</title>
+        <meta name="description" content={metaDescription} />
+        <link rel="canonical" href={`https://www.kselectrical.in/shop/product/${product.id}`} />
+      </Helmet>
+
+      <div className="min-h-screen bg-gray-50 pb-16">
       {/* Header Bar */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -295,6 +337,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ isLoggedIn }) => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 

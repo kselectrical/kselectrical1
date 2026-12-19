@@ -1,4 +1,6 @@
 import React, { useState, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Clock, User, MapPin, CheckCircle2, 
@@ -6,7 +8,7 @@ import {
   AlertCircle, ArrowRight, Check, Zap, MessageSquare, PhoneCall
 } from 'lucide-react';
 import { businessConfig } from '../data';
-import { auth, isFirebaseConfigured, getCustomerByPhoneFromDb, saveBookingToCloud, saveCustomerToCloud } from '../firebase';
+import { auth, isFirebaseConfigured, getCustomerByPhoneFromDb, saveBookingToCloud } from '../firebase';
 import type { BookingData } from '../firebase';
 
 const LOCATIONS = ['Greater Noida', 'Gaur City', 'Noida Extension', 'Ghaziabad', 'Delhi NCR'];
@@ -103,7 +105,14 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
     return '';
   });
 
-  const [selectedServices, setSelectedServices] = useState<string[]>(['ac-service']);
+  const [searchParams] = useSearchParams();
+  const [selectedServices, setSelectedServices] = useState<string[]>(() => {
+    const preselected = searchParams.get('service');
+    if (preselected && POPULAR_SERVICES.some(s => s.id === preselected)) {
+      return [preselected];
+    }
+    return ['ac-service'];
+  });
   const [customServiceName, setCustomServiceName] = useState('');
   
   // Generate 5 quick date choices (Today, Tomorrow, etc.)
@@ -133,10 +142,11 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedBooking, setSubmittedBooking] = useState<BookingData | null>(null);
   const [whatsappLink, setWhatsappLink] = useState('');
+  const [fallbackWhatsappUrl, setFallbackWhatsappUrl] = useState('');
   
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Handle phone auto-lookup
+  // Handle phone auto-lookup (authenticated session only; Customers sync happens on submit)
   const handlePhoneChange = async (val: string) => {
     const clean = val.replace(/\D/g, '').slice(0, 10);
     setPhone(clean);
@@ -148,13 +158,6 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
         if (!name && existing.name) setName(existing.name);
         if (!address && existing.address) setAddress(existing.address);
       }
-
-      // Immediately save/update customer in Firestore so phone is recorded on server!
-      saveCustomerToCloud({
-        name: name || existing?.name || 'Customer',
-        phone: clean,
-        address: address || existing?.address || ''
-      }).catch(console.warn);
     }
   };
 
@@ -271,6 +274,12 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
     }
 
     setIsSubmitting(true);
+    setErrors(prev => {
+      const next = { ...prev };
+      delete next.form;
+      return next;
+    });
+    setFallbackWhatsappUrl('');
 
     // Compile service names list
     const chosenServiceNames = selectedServices.map(id => {
@@ -311,6 +320,28 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
       photoBase64: photoBase64 || undefined
     };
 
+    const cleanWaPhone = (businessConfig.contacts[0] || '7500012911').replace(/\D/g, '');
+    const buildWhatsappUrl = (bookingRef: string) => {
+      const textMessage = `*New Doorstep Booking Request - KS Electrical & AC Services*
+---------------------------------------
+*Booking Reference:* ${bookingRef}
+*Customer Name:* ${name.trim()}
+*Mobile Number:* ${phone.trim()}
+*Location:* ${location}
+
+*Services Requested:*
+${chosenServiceNames.map(s => `• ${s}`).join('\n')}
+
+*Estimated Subtotal:* ₹${calculatedSubtotal}
+*Preferred Date:* ${date}
+*Preferred Time Slot:* ${timeSlot}
+*Doorstep Address:* ${address.trim()}
+
+${problemDescription.trim() ? `*Problem Description:* ${problemDescription.trim()}\n` : ''}${photoBase64 ? '*Photo Attached:* Yes (Provided in Web Booking)\n' : ''}---------------------------------------
+Please confirm technician dispatch. Thank you!`;
+      return `https://api.whatsapp.com/send?phone=91${cleanWaPhone}&text=${encodeURIComponent(textMessage)}`;
+    };
+
     try {
       // 1. Save to Cloud / Firestore
       const savedResult = await saveBookingToCloud(bookingPayload);
@@ -349,42 +380,33 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
       }
 
       // 3. Build WhatsApp text link
-      const textMessage = `*New Doorstep Booking Request - KS Electrical & AC Services*
----------------------------------------
-*Booking Reference:* ${savedResult.id}
-*Customer Name:* ${name.trim()}
-*Mobile Number:* ${phone.trim()}
-*Location:* ${location}
-
-*Services Requested:*
-${chosenServiceNames.map(s => `• ${s}`).join('\n')}
-
-*Estimated Subtotal:* ₹${calculatedSubtotal}
-*Preferred Date:* ${date}
-*Preferred Time Slot:* ${timeSlot}
-*Doorstep Address:* ${address.trim()}
-
-${problemDescription.trim() ? `*Problem Description:* ${problemDescription.trim()}\n` : ''}${photoBase64 ? '*Photo Attached:* Yes (Provided in Web Booking)\n' : ''}---------------------------------------
-Please confirm technician dispatch. Thank you!`;
-
-      const encodedText = encodeURIComponent(textMessage);
-      const cleanWaPhone = (businessConfig.contacts[0] || '7500012911').replace(/\D/g, '');
-      const waUrl = `https://api.whatsapp.com/send?phone=91${cleanWaPhone}&text=${encodedText}`;
+      const waUrl = buildWhatsappUrl(savedResult.id);
       setWhatsappLink(waUrl);
 
-      // 4. Update local state to show confirmation card
+      // 4. Update local state (onBookingComplete only updates local UI lists; Firestore save is already done above)
       setSubmittedBooking(savedResult);
       if (onBookingComplete) onBookingComplete(savedResult);
     } catch (err) {
       console.error("Booking error:", err);
-      setErrors({ form: 'Failed to submit booking. Please try again or contact us directly on WhatsApp.' });
+      setFallbackWhatsappUrl(buildWhatsappUrl('Direct WhatsApp Fallback'));
+      setErrors({ form: 'बुकिंग सर्वर पर सेव नहीं हो सकी। कृपया दोबारा प्रयास करें या नीचे WhatsApp / कॉल से तुरंत बुक करें।' });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 py-8 md:py-14 px-4 sm:px-6 lg:px-8 font-sans">
+    <>
+      <Helmet>
+        <title>Book Electrician, AC &amp; RO Service Online | KS Electrical Noida Extension</title>
+        <meta
+          name="description"
+          content="Schedule same-day AC repair, electrician, RO & appliance service at your doorstep in Gaur City & Greater Noida West. Pick your time slot online."
+        />
+        <link rel="canonical" href="https://www.kselectrical.in/book" />
+      </Helmet>
+
+      <div className="min-h-screen bg-slate-50/50 py-8 md:py-14 px-4 sm:px-6 lg:px-8 font-sans">
       <div className="max-w-4xl mx-auto">
         
         {/* Top Header Banner */}
@@ -918,7 +940,36 @@ Please confirm technician dispatch. Thank you!`;
               </div>
 
               {/* SUBMIT BUTTON */}
-              <div className="pt-4 border-t border-slate-200">
+              <div className="pt-4 border-t border-slate-200 space-y-3">
+                {errors.form && (
+                  <div className="p-4 bg-red-50 border border-red-200 rounded-2xl space-y-3 text-left">
+                    <div className="flex items-start gap-2.5 text-red-700 text-xs sm:text-sm font-bold">
+                      <AlertCircle size={18} className="shrink-0 mt-0.5" />
+                      <span>{errors.form}</span>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2.5">
+                      {fallbackWhatsappUrl && (
+                        <a
+                          href={fallbackWhatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-sm transition-all"
+                        >
+                          <MessageSquare size={15} />
+                          <span>WhatsApp से तुरंत बुक करें</span>
+                        </a>
+                      )}
+                      <a
+                        href={`tel:+91${(businessConfig.contacts[0] || '7500012911').replace(/\D/g, '')}`}
+                        className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-extrabold shadow-sm transition-all"
+                      >
+                        <PhoneCall size={15} />
+                        <span>Call +91 {businessConfig.contacts[0] || '7500012911'}</span>
+                      </a>
+                    </div>
+                  </div>
+                )}
+
                 <button
                   type="submit"
                   disabled={isSubmitting}
@@ -944,6 +995,7 @@ Please confirm technician dispatch. Thank you!`;
 
       </div>
     </div>
+    </>
   );
 };
 

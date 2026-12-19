@@ -148,22 +148,19 @@ localServices.forEach(srv => {
   });
 });
 
-// 14 High-Intent Regional Area Hub Routes
+// Verified Regional Area Hub Routes (pages with populated society directories)
+// Temporarily excluded (set to noindex, follow in AreaHubPage.tsx until society data is verified):
+// /we-serve/crossing-republik, /we-serve/sector-4, /we-serve/pari-chowk,
+// /we-serve/bisrakh, /we-serve/ecotech, /we-serve/ghaziabad
 const areaHubRoutes = [
   '/we-serve/gaur-city-1',
   '/we-serve/gaur-city-2',
   '/we-serve/char-murti',
   '/we-serve/ek-murti',
   '/we-serve/noida-extension',
-  '/we-serve/crossing-republik',
-  '/we-serve/sector-4',
   '/we-serve/sector-16b',
-  '/we-serve/pari-chowk',
-  '/we-serve/bisrakh',
   '/we-serve/techzone-4',
-  '/we-serve/ecotech',
-  '/we-serve/greater-noida-west',
-  '/we-serve/ghaziabad'
+  '/we-serve/greater-noida-west'
 ];
 
 function generateSitemap() {

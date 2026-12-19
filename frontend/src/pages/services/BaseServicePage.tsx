@@ -7,6 +7,7 @@ import { HelpCircle, ChevronDown, ChevronUp, CheckCircle, ArrowRight, Shield, Me
 import type { TechnicalService, CartItem } from '../../types';
 import type { BusinessConfig } from '../../data';
 import { generateLocalContent, generateLocalSchemas } from './localSeoEngine';
+import { RICH_SERVICES_MAP } from './serviceRichData';
 
 interface SEOOverride {
   title: string;
@@ -35,7 +36,7 @@ const getSEOContent = (
   const keyword = `Electrician near me, AC repair in Gaur City, Best RO service Noida Extension, Greater Noida Electrician, ${serviceName} in Greater Noida, ${serviceName} Gaur City, home service ${displayCity}, ${serviceName} Noida Extension, Best ${serviceName} near me`;
 
   let title = `Best ${serviceName} ${locationHeader} | ${businessName}`;
-  let description = `Professional ${serviceName.toLowerCase()} home service at the lowest price with 100% safety and warranty ${locationHeader}. सबसे कम दाम में पूरी गारंटी और सुरक्षा के साथ होम सर्विस।`;
+  let description = `Trusted ${serviceName.toLowerCase()} ${locationHeader}. Verified technicians, clear upfront quote, fast doorstep visit & 30-day warranty.`;
   let heading = `Professional ${serviceName} ${locationHeader}`;
   let intro = overviewText;
 
@@ -73,6 +74,10 @@ const getSEOContent = (
     title = `Best Refrigerator Repair & Fridge Gas in Greater Noida | ${businessName}`;
     description = `Professional Refrigerator Repair in Greater Noida, Gaur City & Noida Extension. Single/double door fridge cooling fixes, compressor relay, and gas charging.`;
     heading = `Doorstep Refrigerator Repair in Greater Noida`;
+  } else if (cleanSlug === 'geyser-service') {
+    title = `Geyser Service, Repair & Descaling in Gaur City & Noida | KS Electrical`;
+    description = `Geyser not heating, leaking or tripping MCB? Fast doorstep repair & descaling in Gaur City, Greater Noida West & Noida with 30-day warranty.`;
+    heading = `Geyser Repair, Service & Descaling in Greater Noida West & Gaur City`;
   } else if (cleanSlug === 'chimney-service') {
     title = `Best Kitchen Chimney Service & Cleaning in Greater Noida | ${businessName}`;
     description = `Professional Kitchen Chimney Service in Greater Noida, Gaur City & Noida Extension. Deep baffle filter degreasing, motor check, and blower cleaning.`;
@@ -88,18 +93,31 @@ const getSEOContent = (
   };
 };
 
+const resolveCanonicalLocationSlug = (cityOrSlug: string): string => {
+  const slug = cityOrSlug.trim().toLowerCase().replace(/\s+/g, '-');
+  if (slug.startsWith('char-murti')) return 'char-murti';
+  if (slug.startsWith('ek-murti')) return 'ek-murti';
+  if (slug === 'crossing-republik' || slug === 'crossings-republik') return 'crossings-republik';
+  return slug;
+};
+
+const resolveCanonicalServiceSlug = (slug: string): string => {
+  const clean = slug.trim().toLowerCase();
+  if (clean === 'ac-repair' || clean === 'ac-installation') return 'ac-service';
+  if (clean === 'electrician') return 'electrician-service';
+  return clean;
+};
+
 const getCityInternalLinks = (currentServiceSlug: string, currentCityName: string) => {
   const normCity = currentCityName.trim();
   if (normCity === 'Greater Noida, Gaur City & Noida Extension') {
     return [];
   }
-  const citySlug = normCity.toLowerCase().replace(/\s+/g, '-');
+  const citySlug = resolveCanonicalLocationSlug(normCity);
   const linksList: { label: string; path: string }[] = [];
 
   const servicesList = [
     { slug: 'ac-service', label: 'AC Service' },
-    { slug: 'ac-repair', label: 'AC Repair' },
-    { slug: 'ac-installation', label: 'AC Installation' },
     { slug: 'ro-service', label: 'RO Service' },
     { slug: 'electrician-service', label: 'Electrician Service' },
     { slug: 'washing-machine-repair', label: 'Washing Machine Repair' },
@@ -112,11 +130,9 @@ const getCityInternalLinks = (currentServiceSlug: string, currentCityName: strin
     { slug: 'microwave-service', label: 'Microwave Service' }
   ];
 
+  const canonicalCurrentSlug = resolveCanonicalServiceSlug(currentServiceSlug);
   servicesList.forEach(service => {
-    let cleanCurrentSlug = currentServiceSlug.toLowerCase();
-    if (cleanCurrentSlug === 'electrician') cleanCurrentSlug = 'electrician-service';
-
-    if (service.slug !== cleanCurrentSlug) {
+    if (service.slug !== canonicalCurrentSlug) {
       linksList.push({
         label: `${service.label} in ${normCity}`,
         path: `/services/${service.slug}/${citySlug}`
@@ -128,11 +144,14 @@ const getCityInternalLinks = (currentServiceSlug: string, currentCityName: strin
 };
 
 const getNearbyLocationLinks = (currentServiceSlug: string, currentCityName: string) => {
-  const normCity = currentCityName.trim().toLowerCase().replace(/\s+/g, '-');
+  const normCity = resolveCanonicalLocationSlug(currentCityName);
+  const canonicalService = resolveCanonicalServiceSlug(currentServiceSlug);
   
   const locations = [
     { slug: 'gaur-city-1', label: 'Gaur City 1' },
     { slug: 'gaur-city-2', label: 'Gaur City 2' },
+    { slug: 'char-murti', label: 'Char Murti' },
+    { slug: 'ek-murti', label: 'Ek Murti' },
     { slug: 'noida-extension', label: 'Noida Extension' },
     { slug: 'greater-noida-west', label: 'Greater Noida West' },
     { slug: 'indirapuram', label: 'Indirapuram' },
@@ -148,7 +167,7 @@ const getNearbyLocationLinks = (currentServiceSlug: string, currentCityName: str
     .slice(0, 4)
     .map(loc => ({
       label: `${loc.label}`,
-      path: `/services/${currentServiceSlug}/${loc.slug}`
+      path: `/services/${canonicalService}/${loc.slug}`
     }));
 };
 
@@ -266,7 +285,21 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
   });
 
   const displayCity = cityName || '';
-  const locationSlug = cityName ? cityName.toLowerCase().replace(/\s+/g, '-') : '';
+  const canonicalServiceSlug = resolveCanonicalServiceSlug(serviceSlug);
+  const locationSlug = cityName ? resolveCanonicalLocationSlug(cityName) : '';
+
+  // Connect existing rich category content on primary category pages (without overriding local city pages)
+  const exactRichData = !cityName ? RICH_SERVICES_MAP[canonicalServiceSlug] : undefined;
+  const supplementalRichKey = !cityName
+    ? canonicalServiceSlug === 'ac-service'
+      ? 'ac-repair'
+      : canonicalServiceSlug === 'fan-service'
+      ? 'fan-repair'
+      : canonicalServiceSlug === 'electrician-service'
+      ? 'mcb-upgrade'
+      : undefined
+    : undefined;
+  const richContent = exactRichData || (supplementalRichKey ? RICH_SERVICES_MAP[supplementalRichKey] : undefined);
 
   // Local SEO Combinatorial Content Engine integration
   const localSEO = cityName ? generateLocalContent(serviceSlug, locationSlug, businessConfig) : null;
@@ -279,6 +312,14 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
         keyword: localSEO.keyword,
         heading: localSEO.heading,
         intro: localSEO.intro
+      }
+    : exactRichData
+    ? {
+        ...genericSeo,
+        title: exactRichData.seoTitle,
+        description: exactRichData.metaDescription,
+        heading: exactRichData.h1,
+        intro: overviewText || exactRichData.simpleExplanation
       }
     : genericSeo;
 
@@ -436,7 +477,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
             <span>
               Doorstep {serviceName}{' '}
               <span className="font-black underline underline-offset-2">
-                in Gaur City &amp; Greater Noida West
+                {displayCity ? `in ${displayCity}` : 'in Gaur City & Greater Noida West'}
               </span>
               {' '}— within <span className="font-black">60 Minutes</span>
             </span>
@@ -593,6 +634,65 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
 
         </div>
       </div>
+
+      {/* Rich Category Knowledge & Common Problems (from serviceRichData.ts on category pages) */}
+      {!cityName && richContent && (
+        <div className="bg-slate-50 py-14 border-b border-slate-200 text-left font-sans">
+          <div className="max-w-4xl mx-auto px-6 space-y-8">
+            <div className="space-y-2">
+              <h2 className="text-gray-900 font-black text-2xl tracking-tight leading-tight">
+                {supplementalRichKey === 'mcb-upgrade'
+                  ? 'Common Electrical Safety Issues & Panel Checks'
+                  : `About Our ${serviceName} & Common Faults`}
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium">
+                {richContent.detailedOverview}
+              </p>
+            </div>
+
+            {richContent.commonProblems && richContent.commonProblems.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {richContent.commonProblems.map((prob, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-white border border-slate-200 rounded-2xl p-5 space-y-2 shadow-xs"
+                  >
+                    <h3 className="text-sm font-extrabold text-slate-900">{prob.title}</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      <strong className="text-slate-800">Symptom:</strong> {prob.symptom}
+                    </p>
+                    <p className="text-xs text-emerald-700 leading-relaxed font-medium">
+                      <strong className="text-emerald-800">Solution:</strong> {prob.solution}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {exactRichData?.reviews && exactRichData.reviews.length > 0 && (
+              <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+                <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">
+                  Recent Customer Feedback
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {exactRichData.reviews.map((rev, idx) => (
+                    <div key={idx} className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
+                        <span>{rev.name}</span>
+                        <span className="text-amber-500">{'★'.repeat(rev.rating)}</span>
+                      </div>
+                      <p className="text-[10px] text-slate-500 font-semibold">
+                        {rev.location} • {rev.serviceName}
+                      </p>
+                      <p className="text-xs text-slate-600 leading-relaxed">"{rev.text}"</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* ── Point 1: Symptoms / Problems Accordion ── */}
       {/* Only rendered when parent page passes a `symptoms` prop.
@@ -848,7 +948,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
               {displayCity ? (
-                getNearbyLocationLinks(serviceSlug, displayCity).map((link, idx) => (
+                getNearbyLocationLinks(canonicalServiceSlug, displayCity).map((link, idx) => (
                   <Link
                     key={idx}
                     to={link.path}
@@ -861,6 +961,8 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
                 [
                   { slug: 'gaur-city-1', label: 'Gaur City 1' },
                   { slug: 'gaur-city-2', label: 'Gaur City 2' },
+                  { slug: 'char-murti', label: 'Char Murti' },
+                  { slug: 'ek-murti', label: 'Ek Murti' },
                   { slug: 'noida-extension', label: 'Noida Extension' },
                   { slug: 'greater-noida-west', label: 'Greater Noida West' },
                   { slug: 'indirapuram', label: 'Indirapuram' },
@@ -871,7 +973,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
                 ].map((link, idx) => (
                   <Link
                     key={idx}
-                    to={`/services/${serviceSlug}/${link.slug}`}
+                    to={`/services/${canonicalServiceSlug}/${link.slug}`}
                     className="bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-slate-700 hover:text-blue-600 rounded-xl px-4 py-2 text-xs font-bold transition-all shadow-2xs cursor-pointer"
                   >
                     {serviceName} in {link.label}
@@ -921,7 +1023,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
             {getBrandsForCategory(serviceSlug, displayCity).map((brandTag, idx) => (
               <span
                 key={idx}
-                className="bg-white border border-slate-200 text-slate-700 rounded-lg px-3 py-1.5 text-[10px] font-bold shadow-xs hover:border-brand-orange/30 hover:text-brand-orange hover:shadow-sm transition-all duration-150"
+                className="bg-white border border-slate-200 text-slate-700 rounded-lg px-3 py-1.5 text-[10px] font-bold shadow-xs"
               >
                 {brandTag}
               </span>

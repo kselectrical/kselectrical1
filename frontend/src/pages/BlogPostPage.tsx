@@ -20,12 +20,15 @@ export const BlogPostPage: React.FC = () => {
     : `Hi KS Electrical, I'd like to book a service after reading your blog about ${post.slug}.`;
   const whatsappUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(whatsappPreFilledText)}`;
 
+  const isDynamicTemplatePost = !post.content;
+
   return (
     <>
       <Helmet>
         <title>{post.metaTitle}</title>
         <meta name="description" content={post.metaDescription} />
         <link rel="canonical" href={`https://www.kselectrical.in/blog/${post.slug}`} />
+        {isDynamicTemplatePost && <meta name="robots" content="noindex, follow" />}
       </Helmet>
 
       <Breadcrumbs 

@@ -327,7 +327,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
         latitude: '28.4744',
         longitude: '77.5040',
       },
-      url: 'https://kselectrical.in',
+      url: 'https://www.kselectrical.in',
       sameAs: [
         'https://www.facebook.com/kselectrical',
         'https://www.instagram.com/kselectrical',
@@ -357,7 +357,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
       provider: {
         '@type': 'LocalBusiness',
         name: businessConfig.name,
-        url: 'https://kselectrical.in',
+        url: 'https://www.kselectrical.in',
         telephone: `+91${businessConfig.contacts[0]}`,
       },
       areaServed: [
@@ -398,19 +398,19 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
           '@type': 'ListItem',
           position: 1,
           name: 'Home',
-          item: 'https://kselectrical.in/',
+          item: 'https://www.kselectrical.in/',
         },
         {
           '@type': 'ListItem',
           position: 2,
           name: 'Services',
-          item: 'https://kselectrical.in/services',
+          item: 'https://www.kselectrical.in/services',
         },
         {
           '@type': 'ListItem',
           position: 3,
           name: 'AC on Rent',
-          item: 'https://kselectrical.in/ac-on-rent',
+          item: 'https://www.kselectrical.in/ac-on-rent',
         },
       ],
     };
@@ -422,11 +422,11 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
         <Helmet>
           <title>AC on Rent in Gaur City | Noida Extension | Greater Noida West - KS Electrical</title>
           <meta name="description" content="Affordable AC on rent services in Gaur City, Noida Extension, Greater Noida West. Rent Split AC, Window AC, 1Ton, 1.5Ton, 2Ton ACs with installation, maintenance & support. Same day delivery available." />
-          <link rel="canonical" href="https://kselectrical.in/ac-on-rent" />
+          <link rel="canonical" href="https://www.kselectrical.in/ac-on-rent" />
           <meta property="og:title" content="AC on Rent in Gaur City | Noida Extension | Greater Noida West" />
           <meta property="og:description" content="Affordable AC on rent services in Gaur City, Noida Extension, Greater Noida West. Rent Split AC, 1Ton, 1.5Ton, 2Ton ACs with installation, maintenance & support. Same day delivery available." />
-          <meta property="og:image" content="https://kselectrical.in/ac-rental-gaur-city.webp" />
-          <meta property="og:url" content="https://kselectrical.in/ac-on-rent" />
+          <meta property="og:image" content="https://www.kselectrical.in/ac-rental-gaur-city.webp" />
+          <meta property="og:url" content="https://www.kselectrical.in/ac-on-rent" />
           <meta property="og:type" content="website" />
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content="AC on Rent in Gaur City | Noida Extension | Greater Noida West" />
@@ -458,11 +458,11 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
         <Helmet>
           <title>AC on Rent in Gaur City | Noida Extension | Greater Noida West - KS Electrical</title>
           <meta name="description" content="Affordable AC on rent services in Gaur City, Noida Extension, Greater Noida West. Rent Split AC, Window AC, 1Ton, 1.5Ton, 2Ton ACs with installation, maintenance & support. Same day delivery available." />
-          <link rel="canonical" href="https://kselectrical.in/ac-on-rent" />
+          <link rel="canonical" href="https://www.kselectrical.in/ac-on-rent" />
           <meta property="og:title" content="AC on Rent in Gaur City | Noida Extension | Greater Noida West" />
           <meta property="og:description" content="Affordable AC on rent services in Gaur City, Noida Extension, Greater Noida West. Rent Split AC, Window AC, 1Ton, 1.5Ton, 2Ton ACs with installation, maintenance & support. Same day delivery available." />
-          <meta property="og:image" content="https://kselectrical.in/ac-rental-gaur-city.webp" />
-          <meta property="og:url" content="https://kselectrical.in/ac-on-rent" />
+          <meta property="og:image" content="https://www.kselectrical.in/ac-rental-gaur-city.webp" />
+          <meta property="og:url" content="https://www.kselectrical.in/ac-on-rent" />
           <meta property="og:type" content="website" />
           <meta name="twitter:card" content="summary_large_image" />
         </Helmet>
@@ -500,11 +500,11 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
       <Helmet>
         <title>AC on Rent in Gaur City | Noida Extension | Greater Noida West | KS Electrical</title>
         <meta name="description" content="Affordable AC on rent services in Gaur City, Noida Extension, Greater Noida West. Rent Split AC, Window AC, 1Ton, 1.5Ton, 2Ton ACs with installation, maintenance & support. Same day delivery available. Low upfront cost, flexible plans ideal for tenants, students, families, offices." />
-        <link rel="canonical" href="https://kselectrical.in/ac-on-rent" />
+        <link rel="canonical" href="https://www.kselectrical.in/ac-on-rent" />
         <meta property="og:title" content="AC on Rent in Gaur City | Noida Extension | Greater Noida West | KS Electrical" />
         <meta property="og:description" content="Affordable AC on rent services in Gaur City, Noida Extension, Greater Noida West. Rent Split AC, Window AC, 1Ton, 1.5Ton, 2Ton ACs with installation, maintenance & support. Same day delivery available. Low upfront cost, ideal for tenants, students, families, offices." />
-        <meta property="og:image" content="https://kselectrical.in/ac-rental-gaur-city.webp" />
-        <meta property="og:url" content="https://kselectrical.in/ac-on-rent" />
+        <meta property="og:image" content="https://www.kselectrical.in/ac-rental-gaur-city.webp" />
+        <meta property="og:url" content="https://www.kselectrical.in/ac-on-rent" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="AC on Rent in Gaur City | Noida Extension | Greater Noida West | KS Electrical" />
@@ -562,7 +562,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
                     <span>WhatsApp Us</span>
                   </a>
                   <Link
-                    to="/checkout"
+                    to="/book?service=ac-on-rent"
                     className="flex-1 md:flex-none bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3.5 rounded-lg transition-all shadow-lg hover:scale-102 flex items-center justify-center space-x-2 cursor-pointer"
                   >
                     <ShoppingBag size={14} />
@@ -577,7 +577,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
           <section className="mb-16 text-left">
             <h2 className="text-2xl font-bold text-gray-900 mb-8">Why Choose AC on Rent?</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+              <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
                 <div className="flex items-start space-x-4">
                   <DollarSignIcon size={24} className="mt-1 text-blue-500 shrink-0" />
                   <div>
@@ -586,7 +586,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
                   </div>
                 </div>
               </div>
-              <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+              <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
                 <div className="flex items-start space-x-4">
                   <Users size={24} className="mt-1 text-green-500 shrink-0" />
                   <div>
@@ -595,7 +595,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
                   </div>
                 </div>
               </div>
-              <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+              <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
                 <div className="flex items-start space-x-4">
                   <RefreshCw size={24} className="mt-1 text-yellow-500 shrink-0" />
                   <div>
@@ -617,7 +617,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
               {acTypes.map((acType) => (
                 <div
                   key={acType.id}
-                  className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow transform hover:-translate-y-[2px]"
+                  className="bg-white rounded-xl p-6 shadow-sm border border-gray-100"
                 >
                   <div className="flex items-start space-x-4 mb-4">
                     <div className="p-2.5 bg-slate-50 border border-slate-100 rounded-xl shrink-0">
@@ -657,7 +657,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
               {rentalPlans.map((plan) => (
                 <div
                   key={plan.id}
-                  className={`bg-white rounded-2xl p-6 shadow-sm border hover:shadow-md transition-all transform hover:-translate-y-[2px] relative flex flex-col justify-between ${
+                  className={`bg-white rounded-2xl p-6 shadow-sm border relative flex flex-col justify-between ${
                     plan.popular ? 'border-2 border-blue-500' : 'border-gray-100'
                   }`}
                 >
@@ -711,7 +711,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
               {includedItems.map((item, index) => (
                 <div
                   key={index}
-                  className="flex items-center space-x-3.5 p-4 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
+                  className="flex items-center space-x-3.5 p-4 bg-white rounded-xl shadow-sm border border-gray-100"
                 >
                   <div className="p-2 bg-slate-50 border border-slate-100 rounded-lg">
                     {item.icon}
@@ -755,7 +755,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
             </div>
             <p className="mt-4 text-sm text-gray-500 font-medium">
               Don't see your area listed?{' '}
-              <Link to="/service-areas" className="text-blue-600 hover:text-blue-700 underline font-bold">
+              <Link to="/we-serve" className="text-blue-600 hover:text-blue-700 underline font-bold">
                 View all service areas →
               </Link>
             </p>
@@ -1009,7 +1009,7 @@ export const ACOnRentPage: React.FC<{ businessConfig: BusinessConfig }> = ({ bus
                   <span>WhatsApp Us</span>
                 </a>
                 <Link
-                  to="/checkout"
+                  to="/book?service=ac-on-rent"
                   className="flex-1 md:flex-none bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3.5 rounded-lg transition-all shadow-lg hover:scale-102 flex items-center justify-center space-x-2 cursor-pointer"
                 >
                   <ShoppingBag size={14} />

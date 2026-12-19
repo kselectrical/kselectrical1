@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Star, ShieldCheck, Home, Users } from 'lucide-react';
 import { getAssetPath } from '../firebase';
 
@@ -128,7 +129,10 @@ export const Hero: React.FC<HeroProps> = ({
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
             
             {/* Promo Card 1: Super Saver */}
-            <div className="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800/80 rounded-2xl p-4 sm:p-5 text-left flex flex-col justify-between min-h-[155px] sm:min-h-[175px] shadow-md relative overflow-hidden group select-none transition-premium hover:shadow-card hover:-translate-y-1 hover:border-brand-orange/30">
+            <Link
+              to="/services/electrician-service"
+              className="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800/80 rounded-2xl p-4 sm:p-5 text-left flex flex-col justify-between min-h-[155px] sm:min-h-[175px] shadow-md relative overflow-hidden group select-none transition-premium hover:shadow-card hover:-translate-y-1 hover:border-brand-orange/30 cursor-pointer"
+            >
               <div className="space-y-1.5 relative z-10 pr-12 sm:pr-0">
                 <span className="bg-brand-orange text-white font-extrabold text-[8px] uppercase tracking-widest px-2 py-0.5 rounded shadow-xs inline-block">
                   Super Saver
@@ -148,10 +152,13 @@ export const Hero: React.FC<HeroProps> = ({
                   className="w-full h-full object-cover rounded-tl-3xl border border-slate-800 shadow-md"
                 />
               </div>
-            </div>
+            </Link>
 
             {/* Promo Card 2: Safe & Verified */}
-            <div className="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800/80 rounded-2xl p-4 sm:p-5 text-left flex flex-col justify-between min-h-[155px] sm:min-h-[175px] shadow-md relative overflow-hidden group select-none transition-premium hover:shadow-card hover:-translate-y-1 hover:border-blue-500/30">
+            <Link
+              to="/book"
+              className="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800/80 rounded-2xl p-4 sm:p-5 text-left flex flex-col justify-between min-h-[155px] sm:min-h-[175px] shadow-md relative overflow-hidden group select-none transition-premium hover:shadow-card hover:-translate-y-1 hover:border-blue-500/30 cursor-pointer"
+            >
               <div className="space-y-1.5 relative z-10 pr-12 sm:pr-0">
                 <span className="bg-blue-600 text-white font-extrabold text-[8px] uppercase tracking-widest px-2 py-0.5 rounded shadow-xs inline-block">
                   KS Certified
@@ -171,7 +178,7 @@ export const Hero: React.FC<HeroProps> = ({
                   className="w-full h-full object-cover rounded-tl-3xl border border-slate-800 shadow-md"
                 />
               </div>
-            </div>
+            </Link>
 
             </div>
           </div>

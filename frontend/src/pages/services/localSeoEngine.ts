@@ -43,6 +43,14 @@ interface LocationMeta {
   pincode: string;
 }
 
+const normalizeLocalLocationSlug = (slug: string): string => {
+  const clean = slug.trim().toLowerCase().replace(/\s+/g, '-');
+  if (clean.startsWith('char-murti')) return 'char-murti';
+  if (clean.startsWith('ek-murti')) return 'ek-murti';
+  if (clean === 'crossing-republik' || clean === 'crossings-republik') return 'crossings-republik';
+  return clean;
+};
+
 const LOCATION_DB: Record<string, LocationMeta> = {
   'gaur-city-1': {
     name: 'Gaur City 1',
@@ -57,6 +65,20 @@ const LOCATION_DB: Record<string, LocationMeta> = {
     societies: ['Gaur City 10th Avenue', 'Gaur City 11th Avenue', 'Gaur City 12th Avenue', 'Gaur City 14th Avenue', 'Gaur City 16th Avenue', 'Sanskriti Vihar'],
     sectors: ['Noida Extension', 'Sector 16C Greater Noida', 'Taj Highway Corridor'],
     pincode: '201301'
+  },
+  'char-murti': {
+    name: 'Char Murti (Gaur Chowk)',
+    landmarks: ['Char Murti Chowk', 'Gaur Chowk', 'Kisan Chowk', 'Gaur City Arcade'],
+    societies: ['Gaur Saundaryam', 'Mahagun Mywoods', 'Fusion Homes', 'Apex Golf Avenue', 'Amrapali Golf Homes'],
+    sectors: ['Greater Noida West', 'Gaur City 1', 'Sector 4 Greater Noida', 'Kisan Chowk Corridor'],
+    pincode: '201301'
+  },
+  'ek-murti': {
+    name: 'Ek Murti Chowk',
+    landmarks: ['Ek Murti Chowk', 'Supertech Eco Village 1, 2 & 3', 'Cherry County Road', 'Techzone 4 Belt'],
+    societies: ['Supertech Eco Village 1', 'Panchsheel Greens 1 & 2', 'Cherry County', 'Ace City', 'Nirala Estate', 'Stellar Jeevan', 'Arihant Arden', 'Hawelia Valencia'],
+    sectors: ['Sector 16B', 'Techzone 4', 'Noida Extension', 'Bisrakh Corridor'],
+    pincode: '201306'
   },
   'noida-extension': {
     name: 'Noida Extension',
@@ -116,6 +138,297 @@ const LOCATION_DB: Record<string, LocationMeta> = {
   }
 };
 
+interface ServiceCopyProfile {
+  displayName: string;
+  introFocus: string;
+  commonIssuesHeading: string;
+  commonIssues: { title: string; detail: string }[];
+  safetyChecks: string;
+  maintenanceTip: string;
+  serviceFaq: (locationName: string) => { q: string; a: string };
+}
+
+const getServiceProfile = (serviceSlug: string): ServiceCopyProfile => {
+  const s = serviceSlug.toLowerCase();
+
+  if (s.includes('ac-repair')) {
+    return {
+      displayName: 'AC Repair',
+      introFocus: 'cooling loss diagnostics, compressor capacitor testing, fan motor repair, and copper pipe leak detection',
+      commonIssuesHeading: 'Common AC Faults We Diagnose',
+      commonIssues: [
+        { title: 'AC Running Without Cooling', detail: 'Often caused by a weak compressor capacitor, low refrigerant pressure, or choked outdoor condenser fins.' },
+        { title: 'Ice Formation on Copper Pipes', detail: 'Usually signals restricted airflow from dirty filters or slow gas leakage inside flare joints or evaporator coils.' },
+        { title: 'Water Dripping Indoors', detail: 'Typically happens when the condensate drain tray or outlet pipe is clogged with dust sludge.' },
+        { title: 'Error Codes & Tripping', detail: 'Inverter PCB faults, sensor drift, or burnt contactors are tested safely with digital multimeters before any part swap.' }
+      ],
+      safetyChecks: 'We test supply voltage, earthing continuity, and running ampere load so your compressor stays protected from high-summer surges.',
+      maintenanceTip: 'Clean indoor mesh filters every 2–3 weeks during peak summer and schedule a thorough wet jet wash before the cooling season starts.',
+      serviceFaq: (loc) => ({
+        q: `Do you check for gas leaks before refilling AC gas in ${loc}?`,
+        a: `Yes. Our technicians test pressure, inspect flare joints and coils for leaks, and repair any leakage before recharging R32, R410A, or R22 refrigerant.`
+      })
+    };
+  }
+
+  if (s.includes('ac-installation')) {
+    return {
+      displayName: 'AC Installation',
+      introFocus: 'split and window AC wall mounting, outdoor bracket leveling, copper piping insulation, and vacuum leak testing',
+      commonIssuesHeading: 'Key Steps in Safe AC Installation',
+      commonIssues: [
+        { title: 'Spirit-Level Indoor Mounting', detail: 'Correct slope ensures smooth condensate drainage so water never spills back onto bedroom walls.' },
+        { title: 'Heavy-Duty Outdoor Bracket Fitment', detail: 'High-rise apartment balconies need rust-resistant anchors to absorb compressor vibration safely.' },
+        { title: 'Flare Joint Tightening & Leak Check', detail: 'Proper flaring and torque prevent slow gas seepage from copper pipe joints.' },
+        { title: 'Electrical Point & Drain Routing', detail: 'We verify 16A stabilizer/socket health and route drain pipes neatly to keep balconies dry.' }
+      ],
+      safetyChecks: 'Before drilling into apartment walls, we inspect nearby conduit paths and test earthing on the AC power point.',
+      maintenanceTip: 'Keep at least 12–18 inches of clear ventilation behind the outdoor condenser so hot exhaust air escapes easily.',
+      serviceFaq: (loc) => ({
+        q: `Do you handle both split AC uninstallation and re-installation in ${loc}?`,
+        a: `Yes. We safely pump down refrigerant, dismount both units, and install them securely at your new flat with full leak and cooling checks.`
+      })
+    };
+  }
+
+  if (s.includes('ac-')) {
+    return {
+      displayName: 'AC Service',
+      introFocus: 'high-pressure jet wash cleaning of evaporator coils, blower wheel, drain line, and outdoor condenser fins',
+      commonIssuesHeading: 'Why Regular AC Jet Servicing Matters',
+      commonIssues: [
+        { title: 'Weak Air Throw & Dust Smell', detail: 'Deep foam and jet cleaning clear mold and packed dust from the indoor blower drum without spilling water on walls.' },
+        { title: 'Slow Cooling in High Heat', detail: 'Washing outdoor condenser fins removes dust blankets so the compressor rejects heat faster and draws less power.' },
+        { title: 'Drain Tray Blockage', detail: 'Flushing the drain pipe prevents mid-summer indoor water leakage and damp wall patches.' },
+        { title: 'Early Fault Detection', detail: 'During servicing, technicians check capacitor health, ampere draw, and pipe insulation to prevent sudden breakdowns.' }
+      ],
+      safetyChecks: 'We use waterproof catchment jackets, cover PCB electronics during washing, and verify running current after reassembly.',
+      maintenanceTip: 'Run your AC at 24°C instead of 18°C to reduce compressor overheating and keep electricity bills under control.',
+      serviceFaq: (loc) => ({
+        q: `Will AC jet wash service spill dirty water inside my flat in ${loc}?`,
+        a: `No. Technicians fit a waterproof service jacket with a drain hose so all dirty water goes directly into a bucket, keeping walls and furniture clean.`
+      })
+    };
+  }
+
+  if (s.includes('ro-')) {
+    return {
+      displayName: 'RO Purifier Service',
+      introFocus: 'sediment & carbon filter replacement, membrane flushing, UV chamber check, leakage fixes, and digital TDS calibration',
+      commonIssuesHeading: 'Common RO Water Purifier Problems We Fix',
+      commonIssues: [
+        { title: 'Slow Tank Filling or Weak Flow', detail: 'Usually caused by choked pre-filter/sediment cartridges, high-TDS membrane scaling, or low booster pump pressure.' },
+        { title: 'Bitter, Salty or Metallic Taste', detail: 'High output TDS or exhausted activated carbon cartridges are checked and calibrated back to balanced drinking levels.' },
+        { title: 'Water Leaking Under the Sink', detail: 'Worn O-rings, loose push-fit elbows, or faulty solenoid valves are inspected and replaced cleanly.' },
+        { title: 'Purifier Not Turning ON', detail: '24V SMPS power adapter faults, float switches, and loose power sockets are diagnosed using continuity meters.' }
+      ],
+      safetyChecks: 'We test raw input water TDS alongside purified output TDS and sanitize filter housings before restoring drinking water flow.',
+      maintenanceTip: 'In high-TDS belts, inspect external pre-filters every 3–6 months so internal carbon filters and the RO membrane last longer.',
+      serviceFaq: (loc) => ({
+        q: `Do you check both input and output TDS during RO service in ${loc}?`,
+        a: `Yes. Technicians measure raw and purified water using a digital TDS meter and tune the TDS controller for safe, pleasant-tasting drinking water.`
+      })
+    };
+  }
+
+  if (s.includes('electrician')) {
+    return {
+      displayName: 'Electrician Service',
+      introFocus: 'short-circuit troubleshooting, MCB/RCCB tripping fixes, modular switchboard repair, ceiling/wall wiring, and earthing checks',
+      commonIssuesHeading: 'Key Electrical Issues & Safety Checks',
+      commonIssues: [
+        { title: 'Frequent MCB or RCCB Tripping', detail: 'Overloaded circuits, hidden earth leakage, or faulty appliance wiring are traced systematically without guesswork.' },
+        { title: 'Sparking or Burnt Smell in Switchboards', detail: 'Loose terminal screws and underrated sockets overheat quickly under AC or geyser load; we replace damaged modules safely.' },
+        { title: 'Power Loss in One Room or Phase', detail: 'We inspect DB busbars, neutral links, and circuit isolation to restore balanced power supply.' },
+        { title: '16A Heavy Appliance Points', detail: 'Dedicated heavy-duty sockets and copper wiring checks protect ACs, geysers, and kitchen microwaves from melted plugs.' }
+      ],
+      safetyChecks: 'Main supply is isolated before work begins; insulated tools, proper wire crimping, and earthing continuity tests protect your family.',
+      maintenanceTip: 'Avoid plugging high-wattage heaters or geysers into multi-plug adapters or 6A sockets to prevent melting and sparking.',
+      serviceFaq: (loc) => ({
+        q: `Can an electrician inspect MCB tripping and earthing in ${loc}?`,
+        a: `Yes. Our electricians perform load balancing, check neutral/earth continuity, and recommend correct MCB or RCCB upgrades where needed.`
+      })
+    };
+  }
+
+  if (s.includes('washing-machine')) {
+    return {
+      displayName: 'Washing Machine Repair',
+      introFocus: 'front-load and top-load drum diagnostics, spin/drain motor repair, error code troubleshooting, and inlet valve descaling',
+      commonIssuesHeading: 'Common Washing Machine Problems We Solve',
+      commonIssues: [
+        { title: 'Machine Not Draining or Showing OE/E4 Error', detail: 'Blocked coin traps, kinked drain hoses, or burnt drain pump motors are cleared and tested on-site.' },
+        { title: 'Spin Cycle Failure (Wet Clothes)', detail: 'Door interlock switches, drive belts, spin capacitors, and motor brushes are inspected to restore full drying RPM.' },
+        { title: 'Loud Thumping or Excessive Vibration', detail: 'Worn suspension rods/shock absorbers and uneven floor leveling are corrected to protect the drum.' },
+        { title: 'Water Entering Slowly', detail: 'Hard-water mineral deposits often clog inlet valve mesh filters, causing wash cycles to pause.' }
+      ],
+      safetyChecks: 'We inspect socket earthing, hose clamps, and power cord insulation since washing machines operate around water continuously.',
+      maintenanceTip: 'Clean the bottom drain filter trap once a month and avoid overloading the drum to extend suspension and motor life.',
+      serviceFaq: (loc) => ({
+        q: `Do you repair both front-load and top-load washing machines in ${loc}?`,
+        a: `Yes. We handle semi-automatic, top-load, and front-load machines from major brands right at your flat with transparent estimates before repair.`
+      })
+    };
+  }
+
+  if (s.includes('refrigerator')) {
+    return {
+      displayName: 'Refrigerator Repair',
+      introFocus: 'single-door, double-door, and inverter fridge cooling fixes, relay/OLP replacement, defrost faults, and gas charging',
+      commonIssuesHeading: 'Common Refrigerator Cooling Issues We Fix',
+      commonIssues: [
+        { title: 'Freezer Cold but Bottom Shelf Warm', detail: 'In frost-free double-door fridges, failed defrost heaters, sensors, timers, or iced air vents block cool air circulation.' },
+        { title: 'Repeated Clicking Sound from Back', detail: 'Often points to a faulty PTC starter relay or overload protector (OLP) preventing the compressor from starting.' },
+        { title: 'Zero Cooling Despite Power ON', detail: 'Refrigerant leaks, choked capillaries, or compressor issues are tested carefully before recommending repairs.' },
+        { title: 'Excessive Frost or Door Sweating', detail: 'Loose magnetic door gaskets let humid room air inside, raising electricity consumption.' }
+      ],
+      safetyChecks: 'Compressor winding resistance, relay current, and rear coil ventilation are verified before closing the service ticket.',
+      maintenanceTip: 'Leave a few inches of gap behind the refrigerator and avoid keeping hot food uncovered inside so the cooling coil stays efficient.',
+      serviceFaq: (loc) => ({
+        q: `Do you repair defrost and relay faults at home in ${loc}?`,
+        a: `Yes. Most PTC relay, OLP, thermostat, defrost heater, and fan motor replacements are completed on-site in a single doorstep visit.`
+      })
+    };
+  }
+
+  if (s.includes('chimney')) {
+    return {
+      displayName: 'Kitchen Chimney Service',
+      introFocus: 'deep degreasing of baffle/mesh filters, blower wheel cleaning, suction motor inspection, and duct hose check',
+      commonIssuesHeading: 'Common Kitchen Chimney Issues We Resolve',
+      commonIssues: [
+        { title: 'Low Suction & Smoke Filling Kitchen', detail: 'Thick cooking oil coats baffle filters and blower blades, blocking airflow until deep degreasing clears them.' },
+        { title: 'Black Oil Dripping onto Stove', detail: 'Overflowing oil collector trays and saturated internal baffles are thoroughly cleaned and reseated.' },
+        { title: 'Loud Motor Hum or Vibration', detail: 'Grease-hardened blower bearings, misaligned impellers, or loose wall brackets cause noisy operation.' },
+        { title: 'Touch Panel or LED Lamp Fault', detail: 'Heat and steam can affect switches, capacitors, and internal lamp drivers—all tested during inspection.' }
+      ],
+      safetyChecks: 'Power is disconnected before disassembly, cleaning covers nearby stove surfaces, and duct joints are checked for smoke leak-back.',
+      maintenanceTip: 'Empty the oil tray monthly and book a deep chimney degreasing every 4–6 months for regular Indian cooking.',
+      serviceFaq: (loc) => ({
+        q: `How often should kitchen chimneys be deep cleaned in ${loc}?`,
+        a: `For daily Indian cooking, deep degreasing of filters and internal blower chambers is recommended every 4 to 6 months to maintain strong suction and kitchen safety.`
+      })
+    };
+  }
+
+  if (s.includes('geyser')) {
+    return {
+      displayName: 'Geyser Repair & Service',
+      introFocus: 'heating element testing, hard-water tank descaling, thermostat/auto-cutoff fixes, PRV leak repair, and electrical shock safety checks',
+      commonIssuesHeading: 'Common Geyser Faults & Critical Safety Checks',
+      commonIssues: [
+        { title: 'Water Not Heating (Indicator ON or OFF)', detail: 'An indicator ON with cold water usually points to a scaled or burnt heating element; indicator OFF points to a tripped thermostat cutout or 16A socket fault.' },
+        { title: 'Geyser Tripping MCB or Mild Electric Shock', detail: 'Cracked heating-element insulation can let live current reach water. Switch off the geyser MCB immediately for continuity and insulation testing.' },
+        { title: 'Slow Heating & Popping Sounds', detail: 'Hard-water calcium deposits coat the copper element, trapping steam bubbles and wasting electricity until tank descaling clears the crust.' },
+        { title: 'Water Dripping from Bottom or PRV', detail: 'Worn gasket seals, rusted braided pipes, or high-rise water pressure activating the pressure release valve (PRV) are inspected safely.' }
+      ],
+      safetyChecks: 'Every geyser visit includes continuity testing, body-leakage checks for shock prevention, thermostat auto-cutoff testing, and 16A socket heat inspection.',
+      maintenanceTip: 'Always turn off the geyser before bathing, check for socket heat/discoloration, and schedule annual descaling in hard-water areas.',
+      serviceFaq: (loc) => ({
+        q: `Is it safe to use a geyser in ${loc} if it trips the MCB or gives a slight tingle?`,
+        a: `No. Turn off the geyser MCB immediately and avoid touching the water or tap until a technician tests the heating element insulation and earthing.`
+      })
+    };
+  }
+
+  if (s.includes('fan')) {
+    return {
+      displayName: 'Ceiling & BLDC Fan Repair',
+      introFocus: 'ceiling fan capacitor replacement, ball bearing noise fixes, wobble alignment, regulator faults, and BLDC PCB diagnostics',
+      commonIssuesHeading: 'Common Fan Problems We Fix Safely',
+      commonIssues: [
+        { title: 'Fan Spinning Very Slowly', detail: 'Even at full regulator speed, a dried 2.25/2.5 MFD capacitor reduces torque and RPM until replaced.' },
+        { title: 'Humming, Grinding or Clicking Noise', detail: 'Worn ball bearings or loose blade screws produce constant friction noise and heat up the motor winding.' },
+        { title: 'Dangerous Wobbling or Vibration', detail: 'Bent blades, loose downrod clamps, or worn rubber bushes are realigned and secured.' },
+        { title: 'BLDC Remote Not Responding', detail: 'Smart BLDC fans are checked for IR/RF receiver issues, wall regulator interference, and drive PCB faults.' }
+      ],
+      safetyChecks: 'We verify safety split pins, ceiling hook strength, insulated wire connectors, and full-speed stability before handover.',
+      maintenanceTip: 'BLDC fans should be connected directly to a full ON switch—bypassing old step dimmers prevents drive board damage.',
+      serviceFaq: (loc) => ({
+        q: `Do you repair both regular ceiling fans and BLDC smart fans in ${loc}?`,
+        a: `Yes. Our electricians handle standard ceiling, exhaust, wall, and BLDC fans including capacitors, bearings, mounting, and remote sensor issues.`
+      })
+    };
+  }
+
+  if (s.includes('light')) {
+    return {
+      displayName: 'Light & Chandelier Fitting',
+      introFocus: 'LED panel and COB light installation, driver replacement, profile strip wiring, wall sconces, and heavy chandelier mounting',
+      commonIssuesHeading: 'Common Lighting & Fixture Work We Handle',
+      commonIssues: [
+        { title: 'Flickering LED Panel or False Ceiling Lights', detail: 'Usually caused by failing LED drivers, loose neutral junctions, or voltage fluctuations.' },
+        { title: 'Heavy Chandelier Mounting', detail: 'Large glass or metal chandeliers are anchored into solid concrete roof slabs above false ceilings for safe load bearing.' },
+        { title: 'Dead Tube Lights or Wall Sconces', detail: 'Switches, batten holders, and concealed wiring are traced with multimeters before fitting replacements.' },
+        { title: 'Profile & Strip LED Setup', detail: 'Correct SMPS driver wattage sizing prevents dim corners, overheating, and early strip burnout.' }
+      ],
+      safetyChecks: 'We switch off room MCBs before wiring, insulate every joint properly, and match driver wattage to fixture ratings.',
+      maintenanceTip: 'Always use matched LED drivers inside ventilated ceiling cavities so drivers do not overheat inside gypsum boards.',
+      serviceFaq: (loc) => ({
+        q: `Can you safely install heavy chandeliers on false ceilings in ${loc}?`,
+        a: `Yes. Technicians anchor heavy chandeliers directly into the RCC concrete slab above the false ceiling using rated fasteners.`
+      })
+    };
+  }
+
+  if (s.includes('home-installations')) {
+    return {
+      displayName: 'Home Installations',
+      introFocus: 'TV wall mounting, balcony pigeon safety net installation, curtain rods, bathroom accessories, mirrors, and shelf drilling',
+      commonIssuesHeading: 'Popular Doorstep Mounting & Safety Installations',
+      commonIssues: [
+        { title: 'Balcony Pigeon Safety Netting', detail: 'High-rise flats benefit from UV-stabilized HDPE nets secured cleanly with stainless-steel hooks and tension wires.' },
+        { title: 'LED TV Wall Bracket Mounting', detail: 'Heavy-duty brackets are anchored level with cable access checked for power and HDMI clearance.' },
+        { title: 'Curtain Rods, Mirrors & Shelving', detail: 'Spirit-level marking and properly sized wall plugs keep fixtures firm across brick and concrete walls.' },
+        { title: 'Small Plumbing & Carpentry Adjustments', detail: 'Loose hinges, cabinet alignments, and minor utility fittings are handled neatly during one visit.' }
+      ],
+      safetyChecks: 'Before drilling into apartment walls, we check likely concealed wiring and water-line zones and use proper safety gear on balconies.',
+      maintenanceTip: 'Inspect balcony net hooks after heavy monsoon winds and avoid hanging heavy wet laundry directly on bird netting.',
+      serviceFaq: (loc) => ({
+        q: `Do you install balcony pigeon nets and TV brackets in high-rise flats in ${loc}?`,
+        a: `Yes. We take proper measurements, use rust-resistant anchors, and install both bird nets and wall mounts cleanly across apartments.`
+      })
+    };
+  }
+
+  if (s.includes('microwave')) {
+    return {
+      displayName: 'Microwave Oven Repair',
+      introFocus: 'solo, grill, and convection microwave repair covering no-heating faults, cavity sparking, touch panels, and door switches',
+      commonIssuesHeading: 'Common Microwave Oven Faults We Diagnose',
+      commonIssues: [
+        { title: 'Runs Normally but Food Stays Cold', detail: 'Light and turntable spin normally, yet a faulty magnetron tube, high-voltage diode, or capacitor stops heating.' },
+        { title: 'Sparking Inside Cooking Cavity', detail: 'Grease-soaked or burnt mica waveguide covers cause electrical arcing and need immediate replacement.' },
+        { title: 'Unresponsive Touch Keypad', detail: 'Steam and moisture damage membrane buttons; keypads and control PCBs are checked cleanly.' },
+        { title: 'Trips Breaker on Pressing Start', detail: 'Misaligned or shorted door interlock micro-switches and internal transformers are tested safely.' }
+      ],
+      safetyChecks: 'Microwaves hold dangerous 2000V+ residual charge—our technicians discharge high-voltage capacitors safely before inspection and perform a heating test afterward.',
+      maintenanceTip: 'Wipe grease splashes off the inner mica sheet regularly and never run the microwave empty or with metallic cookware.',
+      serviceFaq: (loc) => ({
+        q: `Why should microwave no-heating faults not be repaired DIY in ${loc}?`,
+        a: `Internal high-voltage capacitors can retain hazardous charge even when unplugged. Certified technicians discharge the circuit safely before testing magnetrons or diodes.`
+      })
+    };
+  }
+
+  return {
+    displayName: 'Appliance & Electrical Service',
+    introFocus: 'safe diagnostics, genuine replacement parts, and upfront doorstep repair checks',
+    commonIssuesHeading: 'Key Diagnostic & Safety Steps',
+    commonIssues: [
+      { title: 'Thorough Fault Diagnosis', detail: 'Components and power supply are tested with digital meters before suggesting repairs.' },
+      { title: 'Clear Upfront Quotation', detail: 'Labor and spare part estimates are shared clearly before work begins.' },
+      { title: 'Quality Spares & Testing', detail: 'Repaired units are tested under normal load to confirm reliable performance.' }
+    ],
+    safetyChecks: 'Power supply isolation, earthing checks, and clean insulated terminations are standard on every doorstep visit.',
+    maintenanceTip: 'Schedule periodic checkups before peak summer or winter load spikes to prevent sudden breakdowns.',
+    serviceFaq: (loc) => ({
+      q: `How do I book a doorstep technician visit in ${loc}?`,
+      a: `Select your service online or call/WhatsApp us with your society and issue details for same-day slot confirmation.`
+    })
+  };
+};
+
 const getFallbackMeta = (slug: string): LocationMeta => {
   const normalized = slug
     .split('-')
@@ -123,9 +436,9 @@ const getFallbackMeta = (slug: string): LocationMeta => {
     .join(' ');
   return {
     name: normalized,
-    landmarks: [`${normalized} Central Market`, `${normalized} Main Crossing`, `Local Landmark Area in ${normalized}`],
-    societies: [`Popular residential complexes in ${normalized}`, `Local apartments in ${normalized}`],
-    sectors: [`Sectors in ${normalized}`, `Surrounding blocks of ${normalized}`],
+    landmarks: [`${normalized} Central Market`, `${normalized} Main Road`],
+    societies: [`Residential apartments in ${normalized}`],
+    sectors: [`${normalized} Sectors`],
     pincode: '201301'
   };
 };
@@ -135,77 +448,64 @@ export const generateLocalContent = (
   locationSlug: string,
   businessConfig: { name: string; contacts: string[]; email: string }
 ): GeneratedContent => {
-  const seed = getDeterministicSeed(serviceSlug, locationSlug);
-  const locMeta = LOCATION_DB[locationSlug.toLowerCase()] || getFallbackMeta(locationSlug);
-
-  // Normalize Service names
-  let serviceName = 'Repair Service';
-  if (serviceSlug.includes('ac-service')) { serviceName = 'AC Service'; }
-  else if (serviceSlug.includes('ac-repair')) { serviceName = 'AC Repair'; }
-  else if (serviceSlug.includes('ac-installation')) { serviceName = 'AC Installation'; }
-  else if (serviceSlug.includes('ro-service')) { serviceName = 'RO Purifier Service'; }
-  else if (serviceSlug.includes('electrician')) { serviceName = 'Electrician Service'; }
-  else if (serviceSlug.includes('washing-machine')) { serviceName = 'Washing Machine Repair'; }
-  else if (serviceSlug.includes('refrigerator')) { serviceName = 'Refrigerator Repair'; }
-  else if (serviceSlug.includes('chimney')) { serviceName = 'Kitchen Chimney Service'; }
-  else if (serviceSlug.includes('geyser')) { serviceName = 'Geyser Repair'; }
-  else if (serviceSlug.includes('fan')) { serviceName = 'Ceiling Fan Repair'; }
-  else if (serviceSlug.includes('light')) { serviceName = 'Light & Chandelier Fitting'; }
-  else if (serviceSlug.includes('home-installations')) { serviceName = 'Home Installations'; }
-  else if (serviceSlug.includes('microwave')) { serviceName = 'Microwave Oven Repair'; }
+  const normalizedLocSlug = normalizeLocalLocationSlug(locationSlug);
+  const seed = getDeterministicSeed(serviceSlug, normalizedLocSlug);
+  const locMeta = LOCATION_DB[normalizedLocSlug] || getFallbackMeta(normalizedLocSlug);
+  const profile = getServiceProfile(serviceSlug);
+  const serviceName = profile.displayName;
 
   // Title templates
   const titleTemplates = [
-    `Best ${serviceName} in ${locMeta.name} | Certified Technician Visit`,
-    `Expert ${serviceName} in ${locMeta.name} - 100% Guaranteed Repair`,
-    `${serviceName} ${locMeta.name} | Doorstep Diagnostics & Fitment`,
-    `Affordable ${serviceName} in ${locMeta.name} | Same Day Service`
+    `${serviceName} in ${locMeta.name} | Fast Doorstep Visit | KS Electrical`,
+    `Trusted ${serviceName} in ${locMeta.name} | 30-Day Warranty`,
+    `${serviceName} ${locMeta.name} | Diagnostics & Repair | KS Electrical`,
+    `Doorstep ${serviceName} in ${locMeta.name} | Same-Day Service`
   ];
   const title = selectOption(titleTemplates, seed, 0);
 
-  // Meta Description templates
+  // Meta Description templates (concise, natural, no fake prices or No.1 claims)
   const descTemplates = [
-    `Book certified ${serviceName.toLowerCase()} in ${locMeta.name} at the lowest price. Get 100% safe, background-verified technicians at your doorstep within 90 minutes. 30-day warranty.`,
-    `Need urgent ${serviceName.toLowerCase()} near ${locMeta.landmarks[0]} in ${locMeta.name}? We provide flat-rate repairs, original spares, and expert certified engineers. Same day visit.`,
-    `No.1 rated ${serviceName.toLowerCase()} in ${locMeta.name}. Serving ${locMeta.societies[0]} and surrounding sectors. Pay exactly what is quoted. Get 30-day service warranty cover.`
+    `Need ${serviceName.toLowerCase()} in ${locMeta.name}? Fast doorstep visit, upfront quote, genuine spares & 30-day warranty. Serving ${locMeta.landmarks[0]} nearby.`,
+    `Book verified ${serviceName.toLowerCase()} in ${locMeta.name} near ${locMeta.societies[0]}. Clear pricing, safety checks & 30-day service warranty.`,
+    `Same-day ${serviceName.toLowerCase()} in ${locMeta.name} (${locMeta.pincode}). Trained technicians, transparent estimates & 30-day warranty support.`
   ];
   const description = selectOption(descTemplates, seed, 1);
 
-  const keyword = `${serviceName} in ${locMeta.name}, ${serviceName.toLowerCase()} near me, local electrician in ${locMeta.name}, ${serviceName.toLowerCase()} ${locMeta.pincode}, best ${serviceName.toLowerCase()} company in Noida Extension, Gaur City ${serviceName.toLowerCase()}`;
+  const keyword = `${serviceName} in ${locMeta.name}, ${serviceName.toLowerCase()} near me, ${serviceName.toLowerCase()} ${locMeta.pincode}, ${serviceName.toLowerCase()} ${locMeta.societies[0]}, Gaur City ${serviceName.toLowerCase()}, Noida Extension ${serviceName.toLowerCase()}`;
   const heading = `Professional ${serviceName} in ${locMeta.name}`;
 
-  // Unique intro templates
+  // Service + Location specific intro templates
   const introTemplates = [
-    `If you are looking for trusted, prompt, and high-quality ${serviceName.toLowerCase()} in ${locMeta.name}, you are at the right place. Our certified service technicians reside nearby and can reach your residence near ${locMeta.landmarks[0]} within 90 minutes. We provide standard diagnostics, spare part changes, and performance testing at direct upfront rates without any hidden dispatch costs.`,
-    `We offer highly rated ${serviceName.toLowerCase()} in ${locMeta.name} for both single-unit households and large residential complexes across ${locMeta.societies[0]}. Backed by our official 30-Day Service Warranty, we guarantee premium workmanship, background-verified professionals, and standard safety precautions for every repair visit in the ${locMeta.pincode} postal region.`,
-    `Get expert, quick-dispatch ${serviceName.toLowerCase()} in ${locMeta.name} to solve all appliance faults, electrical issues, or installation needs. Our team handles local service requests near ${locMeta.landmarks[1]} with high technical accuracy, utilizing digital testing tools and brand-approved OEM spare components to ensure stable post-repair performance.`
+    `Looking for reliable ${serviceName.toLowerCase()} in ${locMeta.name}? Our local technicians focus on ${profile.introFocus}, reaching homes near ${locMeta.landmarks[0]} with upfront quotes and 30-day service warranty.`,
+    `We provide doorstep ${serviceName.toLowerCase()} across ${locMeta.name}, including flats in ${locMeta.societies[0]} and adjoining blocks (${locMeta.pincode}). Every visit covers ${profile.introFocus} with clear pre-repair estimates.`,
+    `Get prompt, safety-first ${serviceName.toLowerCase()} in ${locMeta.name} near ${locMeta.landmarks[1] || locMeta.landmarks[0]}. Our team handles ${profile.introFocus} using proper testing tools and genuine spare components.`
   ];
   const intro = selectOption(introTemplates, seed, 2);
 
-  // Dynamic area landmark descriptions (~150 words)
+  // Dynamic area landmark descriptions
   const landmarkTemplates = [
-    `Our local service network spans the entire length of ${locMeta.name}, meaning our repair vans are always close to landmarks like ${locMeta.landmarks[0]}, ${locMeta.landmarks[1]}, and the commercial corridors near ${locMeta.landmarks[2] || 'the main crossroads'}. Whether you reside on the high-rise floors of ${locMeta.societies[0]}, ${locMeta.societies[1]}, or in independent houses around ${locMeta.sectors[0]}, our engineers can navigate local sectors to provide same-day doorstep repair services.`,
-    `We actively serve household customers near ${locMeta.landmarks[0]} and the surrounding residential sectors of ${locMeta.name}. Our dispatch team regularly handles repair visits across ${locMeta.societies[0]}, ${locMeta.societies[1] || 'nearby towers'}, and ${locMeta.societies[2] || 'surrounding complexes'}. Living near ${locMeta.landmarks[1]} gives you the advantage of our express 60-minute emergency service dispatch window for any critical electrical short circuits or cooling breakdowns.`,
-    `With comprehensive coverage across ${locMeta.name} (PIN: ${locMeta.pincode}), our technicians are fully equipped to serve communities surrounding ${locMeta.landmarks[0]} and ${locMeta.landmarks[1]}. We cover local addresses in ${locMeta.sectors[0]}, ${locMeta.sectors[1] || 'adjoining blocks'}, and major society developments including ${locMeta.societies[0]}, ${locMeta.societies[1]}, and ${locMeta.societies[2] || 'local housing projects'}.`
+    `Our local service network covers ${locMeta.name}, regularly visiting addresses near ${locMeta.landmarks[0]}, ${locMeta.landmarks[1]}, and ${locMeta.landmarks[2] || 'surrounding roads'}. Whether you live in ${locMeta.societies[0]}, ${locMeta.societies[1] || 'nearby towers'}, or residential blocks around ${locMeta.sectors[0]}, our team offers convenient same-day doorstep slots.`,
+    `We serve families near ${locMeta.landmarks[0]} and adjacent blocks across ${locMeta.name}. Technicians frequently assist residents in ${locMeta.societies[0]}, ${locMeta.societies[1] || 'nearby societies'}, and ${locMeta.societies[2] || locMeta.sectors[0]} with clear inspection reports and on-spot troubleshooting.`,
+    `Covering ${locMeta.name} (PIN: ${locMeta.pincode}), our dispatch covers residential communities near ${locMeta.landmarks[0]} and ${locMeta.landmarks[1]}, including ${locMeta.sectors[0]}, ${locMeta.sectors[1] || 'nearby lanes'}, and complexes like ${locMeta.societies[0]} and ${locMeta.societies[1] || 'adjoining apartments'}.`
   ];
   const landmarksText = selectOption(landmarkTemplates, seed, 3);
 
-  // Unique Why Choose Us points
+  // Why Choose Us points
   const whyChooseUsPoints = [
     [
-      { title: "Licensed Neighborhood Professionals", desc: "Every dispatched technician is a certified trade specialist with over 5+ years of appliance diagnostics experience." },
-      { title: "Transparent Upfront Rate Card", desc: "No surprise visit fees or hidden charges. Pay exactly what is quoted in the rate card prior to repair starting." },
-      { title: "30-Day Protected Warranty Coverage", desc: "Complete peace of mind. Any issue arising in the replaced spare parts within 30 days is fixed free of cost." }
+      { title: "Trained Local Technicians", desc: "Experienced, background-verified technicians equipped for safe residential diagnostics and repairs." },
+      { title: "Transparent Upfront Quotes", desc: "Work starts only after we explain the issue clearly and you approve the estimate." },
+      { title: "30-Day Service Warranty", desc: "Completed repairs and workmanship are backed by our 30-day warranty support." }
     ],
     [
-      { title: "Express 90-Minute Dispatch", desc: "Located locally in Noida Extension, our mobile repair vans reach your doorstep in Gaur City and Noida Extension within 90 minutes." },
-      { title: "100% Genuine OEM Spare Parts", desc: "We source capacitors, relays, fan motors, and filters directly from brand authorized distributors with invoice tags." },
-      { title: "Background Verified Safety Visit", desc: "Technicians undergo biometric verification and technical safety drills to guarantee a safe domestic visit." }
+      { title: "Same-Day Doorstep Visit", desc: `Local dispatch coverage serving ${locMeta.name} and surrounding Greater Noida West corridors promptly.` },
+      { title: "Genuine Branded Spares", desc: "Replacement capacitors, elements, valves, and filters sourced from trusted brands." },
+      { title: "Safety-First Protocols", desc: profile.safetyChecks }
     ],
     [
-      { title: "Emergency Availability", desc: "Urgent appliance breakdown or electrical short circuit? Call us for immediate emergency support." },
-      { title: "Advanced Calibration Tools", desc: "We use digital multimeters, anemometers, and halogen leak detectors to pinpoint technical errors accurately." },
-      { title: "Eco-Friendly Cleaning Protocols", desc: "Non-toxic chemical sprays and water jet service ensure complete cleanliness without environmental damage." }
+      { title: "Accurate Fault Diagnostics", desc: "Digital multimeters and specialized testing tools pinpoint root causes instead of guesswork." },
+      { title: "Neat Workmanship", desc: "Clean repair execution respecting apartment walls, balconies, and kitchen surfaces." },
+      { title: "Digital Invoice & Support", desc: "Warranty records stay linked to your registered phone number for quick follow-up." }
     ]
   ];
   const whyChooseUs = selectOption(whyChooseUsPoints, seed, 4);
@@ -213,67 +513,60 @@ export const generateLocalContent = (
   // Dynamic process steps
   const processStepsPoints = [
     [
-      { title: "Doorstep Physical Diagnostic Scan", desc: "Our technician arrives, operates the appliance to verify the fault, and inspects wiring resistance and current load." },
-      { title: "Itemized Bill Quotation", desc: "We explain the underlying error and provide a clear quotation detailing spares costs and labor before beginning." },
-      { title: "Safe Technical Execution", desc: "Using insulated tools, the engineer replaces damaged components and cleans internal dust build-up." },
-      { title: "Post-Repair Testing & Signature", desc: "The appliance is run for 15 minutes. Upon your full satisfaction, we issue the official digital invoice showing your warranty." }
+      { title: "Doorstep Inspection", desc: `Our technician inspects the unit at your ${locMeta.name} address and verifies the fault safely.` },
+      { title: "Clear Estimate Approval", desc: "We explain what failed and confirm labor/parts pricing before starting any repair." },
+      { title: "Repair & Safety Check", desc: "Faulty parts are repaired or replaced and key electrical/leakage safety checks are run." },
+      { title: "Post-Service Test & Warranty", desc: "Final operation test with you, clean wrap-up, and 30-day service warranty confirmation." }
     ],
     [
-      { title: "Visual & Digital Multi-Scan", desc: "We inspect for physical damage, leakages, and check capacitor values and compressor pressure bounds." },
-      { title: "Error Classification & Cost Approval", desc: "We break down the repairs needed and wait for your verbal or written consent before replacing parts." },
-      { title: "Precision Spare Part Fitment", desc: "Damaged parts are swapped with original spares. Seals and gas pressures are optimized." },
-      { title: "Clean Up & Warranty Registration", desc: "We clean the repair work area, perform safety checks, and register your 30-day service warranty in our database." }
+      { title: "Fault Verification", desc: "Structured testing of load, connections, airflow, water flow, or sensors based on your issue." },
+      { title: "Upfront Quote", desc: "No hidden surprises—approve the itemized estimate before replacement begins." },
+      { title: "Precision Execution", desc: "Proper insulated tools and compatible spare components ensure lasting repairs." },
+      { title: "Final Handover", desc: "Live performance testing plus practical upkeep tips tailored for your flat." }
     ]
   ];
   const processSteps = selectOption(processStepsPoints, seed, 5);
 
-  // Dynamic localized FAQs
-  const faqPoints = [
-    [
-      { q: `What are the visiting and inspection charges in ${locMeta.name}?`, a: `Our visiting charge is ₹99. However, if you proceed with the repairs, the inspection charge is adjusted to zero, and you only pay for the service and spare parts used.` },
-      { q: `How quickly can a technician reach my flat in ${locMeta.societies[0]}?`, a: `Since our local service hub is stationed right at Gaur City 1, our technicians can reach ${locMeta.societies[0]} within 60 to 90 minutes of your booking confirmation.` },
-      { q: `Do you supply brand original spares for repairs in ${locMeta.name}?`, a: `Yes, we only supply 100% genuine OEM spare parts with manufacturer serial stamps. All replacements are accompanied by our official 30-day warranty coverage.` }
-    ],
-    [
-      { q: `Do you provide emergency electrical services in ${locMeta.name} at night?`, a: `Yes! For urgent issues like complete house blackouts, short circuits, or sparking distribution boxes near ${locMeta.landmarks[0]}, we offer priority emergency technician dispatch.` },
-      { q: `Is the 30-day warranty applicable on all service jobs in ${locMeta.name}?`, a: `Yes, the 30-day warranty covers all diagnostic repairs, switch replacement jobs, capacitor fittings, and appliance services completed by our technicians.` },
-      { q: `How can I pay for my doorstep service in ${locMeta.name}?`, a: `We support all convenient digital modes of payment including UPI (Google Pay, PhonePe, Paytm), Net Banking, Credit/Debit cards, and Cash on Delivery.` }
-    ]
+  // Combine service-specific FAQ with localized FAQs
+  const faqs = [
+    profile.serviceFaq(locMeta.name),
+    {
+      q: `Which societies and sectors near ${locMeta.name} do you cover?`,
+      a: `We cover ${locMeta.societies.slice(0, 3).join(', ')} and nearby sectors including ${locMeta.sectors.slice(0, 3).join(', ')} (${locMeta.pincode}).`
+    },
+    {
+      q: `Is there a warranty on ${serviceName.toLowerCase()} in ${locMeta.name}?`,
+      a: `Yes, all completed repair work comes with our standard 30-day service warranty. We also confirm exact final rates upfront before beginning work.`
+    },
+    {
+      q: `What payment options do you accept after service?`,
+      a: `You can pay conveniently after completion via UPI (Google Pay, PhonePe, Paytm) or Cash.`
+    }
   ];
-  const faqs = selectOption(faqPoints, seed, 6);
 
-  // Generate 800-1200 words of rich content
+  const issuesListHtml = profile.commonIssues
+    .map(issue => `<li><strong>${issue.title}:</strong> ${issue.detail}</li>`)
+    .join('\n      ');
+
+  // Truly service-specific + location-specific longDescription (no shared AC/fridge/RO paste!)
   const longDescription = `
-    <h3>Safe & Professional ${serviceName} in ${locMeta.name} (PIN: ${locMeta.pincode})</h3>
+    <h3>Reliable ${serviceName} in ${locMeta.name} (PIN: ${locMeta.pincode})</h3>
     <p>
-      Maintaining home appliances and electrical setups in premium condition is essential for a stress-free household. If you are experiencing a technical fault or require a new setup, hiring a professional for <strong>${serviceName.toLowerCase()} in ${locMeta.name}</strong> ensures safe execution without risks of electrical fire or machine damage. At ${businessConfig.name}, we provide certified, background-checked technicians to address your specific repair requirements at the absolute lowest market prices.
-    </p>
-    <p>
-      Our technicians are fully equipped with specialized diagnostic instruments to troubleshoot issues right at your doorstep. We recognize that home appliance failures can disrupt your daily schedule. Hence, we maintain a highly responsive localized dispatch network near <strong>${locMeta.landmarks[0]}</strong>. This enables us to schedule same-day repair visits within 90 minutes of your call, bringing rapid relief to households in <strong>${locMeta.societies[0]}</strong>, <strong>${locMeta.societies[1] || 'nearby towers'}</strong>, and adjacent blocks.
+      If you need dependable <strong>${serviceName.toLowerCase()} in ${locMeta.name}</strong>, ${businessConfig.name} provides certified doorstep assistance covering ${profile.introFocus}. Our technicians visit homes near <strong>${locMeta.landmarks[0]}</strong>, <strong>${locMeta.landmarks[1]}</strong>, and residential towers such as <strong>${locMeta.societies[0]}</strong> and <strong>${locMeta.societies[1] || locMeta.sectors[0]}</strong> with structured diagnostic tools and clear upfront estimates.
     </p>
 
-    <h3>Why Insist on Certified Repair Technicians?</h3>
-    <p>
-      Attempting to resolve complex electrical line tracing, refrigerator gas leakage, or washing machine drum noise through uncertified local handymen can lead to recurring costs, voided warranties, or severe safety hazards. Our certified professionals undergo a strict vetting process and receive over 300 hours of technical training in domestic appliance repair. Whether it is trace repairs on modular switches, cleaning clogged RO water purifier membranes, descaling scale-coated geyser elements, or welding copper AC pipes, we perform the job with systematic precision.
-    </p>
-    <p>
-      Our technician visits in <strong>${locMeta.name}</strong> prioritize safety. We check the earthing terminals of your power sockets and test for structural leakage currents using high-precision digital multimeters before handling any appliance. This extreme attention to safety prevents household shocks and safeguards your expensive household equipment.
-    </p>
+    <h3>${profile.commonIssuesHeading}</h3>
+    <ul>
+      ${issuesListHtml}
+    </ul>
 
-    <h3>Local Area Coverage and Landmarks We Serve</h3>
-    <p>
-      Our technicians are stationed locally to cover the entire layout of ${locMeta.name}. We frequently visit residential blocks near ${locMeta.landmarks[0]}, ${locMeta.landmarks[1]}, and the active commercial sector surrounding ${locMeta.landmarks[2] || 'the main roundabouts'}. Our vans carry complete sets of commonly required spare parts, such as heavy-duty capacitors, contactors, relays, and copper pipes, allowing us to finish the majority of repairs in a single visit without requiring multiple trips.
-    </p>
-    <p>
-      We proudly serve resident communities inside major developments such as <strong>${locMeta.societies[0]}</strong>, <strong>${locMeta.societies[1]}</strong>, and <strong>${locMeta.societies[2] || 'surrounding apartments'}</strong>, as well as sector layouts including <strong>${locMeta.sectors[0]}</strong> and <strong>${locMeta.sectors[1] || 'nearby streets'}</strong>. By maintaining local technicians within Ghalibpur/Bisrakh corridors and Gaur City zones, we guarantee that our doorstep visits are highly efficient, reliable, and punctual.
-    </p>
+    <h3>Safety Protocol &amp; Care Advice for ${locMeta.name} Homes</h3>
+    <p>${profile.safetyChecks}</p>
+    <p><strong>Practical Maintenance Tip:</strong> ${profile.maintenanceTip}</p>
 
-    <h3>Our Flat-Rate Billing & Customer Trust Commitments</h3>
+    <h3>Areas &amp; Societies Served Around ${locMeta.name}</h3>
     <p>
-      At ${businessConfig.name}, we strongly believe in transparent pricing. We follow an itemized flat-rate catalog so you know exactly what is being charged. When our technician finishes diagnostics at your ${locMeta.name} address, you receive a clear explanation of the error and a written estimate. No work begins until you approve the quote.
-    </p>
-    <p>
-      Every single service is backed by our official <strong>30-Day Protected Warranty</strong>. If the repaired component exhibits issues within 30 days of completion, our technicians will visit and resolve the concern at absolute zero service cost to you. This warranty is tracked digitally in our database using your registered mobile number, ensuring hassle-free support whenever you need it.
+      Regular doorstep visits cover <strong>${locMeta.societies.join(', ')}</strong>, along with surrounding blocks in <strong>${locMeta.sectors.join(', ')}</strong>. Before work starts, our technician shares a clear explanation of the fault and estimated cost—and completed repairs include our <strong>30-day service warranty</strong>.
     </p>
   `;
 
@@ -288,8 +581,8 @@ export const generateLocalContent = (
     processSteps,
     faqs,
     landmarksText,
-    nearbySectorsText: `We cover all neighboring sectors of ${locMeta.name} including ${locMeta.sectors.join(', ')}.`,
-    societiesText: `Providing doorstep convenience to residents of ${locMeta.societies.join(', ')}.`,
+    nearbySectorsText: `We cover neighboring sectors of ${locMeta.name} including ${locMeta.sectors.join(', ')}.`,
+    societiesText: `Serving residents across ${locMeta.societies.join(', ')}.`,
     pincode: locMeta.pincode
   };
 };
@@ -301,9 +594,10 @@ export const generateLocalSchemas = (
   businessConfig: { name: string; contacts: string[]; email: string; website: string; logoUrl: string },
   content: GeneratedContent
 ) => {
-  const locMeta = LOCATION_DB[locationSlug.toLowerCase()] || getFallbackMeta(locationSlug);
+  const normalizedLocSlug = normalizeLocalLocationSlug(locationSlug);
+  const locMeta = LOCATION_DB[normalizedLocSlug] || getFallbackMeta(normalizedLocSlug);
   const siteDomain = businessConfig.website.startsWith('http') ? businessConfig.website : `https://${businessConfig.website}`;
-  const canonicalUrl = `${siteDomain}/services/${serviceSlug}/${locationSlug}`;
+  const canonicalUrl = `${siteDomain}/services/${serviceSlug}/${normalizedLocSlug}`;
 
   const localBusinessSchema = {
     "@context": "https://schema.org",

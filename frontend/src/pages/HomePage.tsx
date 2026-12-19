@@ -68,7 +68,7 @@ const HERO_QUICK_SERVICES = [
   { label: 'Electrician (MCB/Wiring)', icon: <Zap size={18} className="text-yellow-400" />, path: '/services/mcb-upgrade' },
   { label: 'RO Service', icon: <Droplets size={18} className="text-blue-400" />, path: '/services/ro-service' },
   { label: 'Washing Machine', icon: <Wrench size={18} className="text-indigo-400" />, path: '/services/washing-machine-repair' },
-  { label: 'AC Repair', icon: <Wind size={18} className="text-cyan-400" />, path: '/services/ac-repair' },
+  { label: 'AC Repair', icon: <Wind size={18} className="text-cyan-400" />, path: '/services/ac-service' },
   { label: 'Kitchen Chimney', icon: <Settings size={18} className="text-amber-400" />, path: '/services/chimney-service' },
   { label: 'Refrigerator', icon: <ShieldCheck size={18} className="text-teal-400" />, path: '/services/refrigerator-repair' },
   { label: 'Fan Repair', icon: <Settings size={18} className="text-emerald-400" />, path: '/services/fan-repair' }
@@ -162,7 +162,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       title: 'AC Services',
       titleHindi: 'Jet Wash & Cooling Care',
       image: '/images/services/ac_service.webp',
-      path: '/services/ac-repair',
+      path: '/services/ac-service',
       startingPrice: '₹399',
       responseTime: '30 Min',
       desc: 'High-pressure AC jet wash, cooling diagnostics, gas leakage welding, and R32/R22 gas refilling.'
@@ -1023,7 +1023,12 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
             {/* AMC Card 1: AC Care */}
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all">
+            <a
+              href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('Hello KS Electrical, I want to book the Annual AC + RO Maintenance Contract (AMC @ ₹1499/yr) for my flat in Gaur City / Noida Extension.')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
+            >
               <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-black">
                 ❄️
               </div>
@@ -1035,10 +1040,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <li className="flex items-center gap-2">✓ Foam cleaning &amp; fin alignment</li>
                 <li className="flex items-center gap-2">✓ Operating gas pressure checkup</li>
               </ul>
-            </div>
+            </a>
 
             {/* AMC Card 2: RO Purifier */}
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all">
+            <a
+              href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('Hello KS Electrical, I want to book the Annual AC + RO Maintenance Contract (AMC @ ₹1499/yr) for my flat in Gaur City / Noida Extension.')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
+            >
               <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-black">
                 💧
               </div>
@@ -1050,10 +1060,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <li className="flex items-center gap-2">✓ TDS test before &amp; after service</li>
                 <li className="flex items-center gap-2">✓ Membrane pump pressure testing</li>
               </ul>
-            </div>
+            </a>
 
             {/* AMC Card 3: Unlimited Electrician */}
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all">
+            <a
+              href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('Hello KS Electrical, I want to book the Annual AC + RO Maintenance Contract (AMC @ ₹1499/yr) for my flat in Gaur City / Noida Extension.')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
+            >
               <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-black">
                 ⚡
               </div>
@@ -1065,7 +1080,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <li className="flex items-center gap-2">✓ Priority 30-min doorstep dispatch</li>
                 <li className="flex items-center gap-2">✓ 10% flat discount on genuine spare parts</li>
               </ul>
-            </div>
+            </a>
           </div>
 
           <div className="text-center pt-2">
@@ -1107,37 +1122,37 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs font-semibold text-slate-700">
-                <tr className="hover:bg-slate-50 transition-colors">
+                <tr>
                   <td className="py-3 px-4 font-bold text-slate-900">Doorstep Inspection / Diagnostic Visit</td>
                   <td className="py-3 px-4 text-slate-500">Same Day</td>
                   <td className="py-3 px-4 text-right font-black text-slate-950">₹199 <span className="text-[10px] text-emerald-600 font-bold block">(Adjusted in repair bill)</span></td>
                 </tr>
-                <tr className="hover:bg-slate-50 transition-colors">
+                <tr>
                   <td className="py-3 px-4 font-bold text-slate-900">Split AC Wet Pressure Jet Wash</td>
                   <td className="py-3 px-4 text-slate-500">30 Days Cooling Cover</td>
                   <td className="py-3 px-4 text-right font-black text-blue-600">₹499</td>
                 </tr>
-                <tr className="hover:bg-slate-50 transition-colors">
+                <tr>
                   <td className="py-3 px-4 font-bold text-slate-900">AC Complete Gas Refill (R32 / R410A)</td>
                   <td className="py-3 px-4 text-slate-500">60 Days Leakage Warranty</td>
                   <td className="py-3 px-4 text-right font-black text-blue-600">₹1,800</td>
                 </tr>
-                <tr className="hover:bg-slate-50 transition-colors">
+                <tr>
                   <td className="py-3 px-4 font-bold text-slate-900">Heavy AC Capacitor Replacement (45/50 MFD)</td>
                   <td className="py-3 px-4 text-slate-500">90 Days Replacement</td>
                   <td className="py-3 px-4 text-right font-black text-blue-600">₹450</td>
                 </tr>
-                <tr className="hover:bg-slate-50 transition-colors">
+                <tr>
                   <td className="py-3 px-4 font-bold text-slate-900">RO Purifier Complete Service &amp; TDS Check</td>
                   <td className="py-3 px-4 text-slate-500">30 Days Service Cover</td>
                   <td className="py-3 px-4 text-right font-black text-blue-600">₹349</td>
                 </tr>
-                <tr className="hover:bg-slate-50 transition-colors">
+                <tr>
                   <td className="py-3 px-4 font-bold text-slate-900">Ceiling / BLDC Fan Installation or Repair</td>
                   <td className="py-3 px-4 text-slate-500">30 Days Work Warranty</td>
                   <td className="py-3 px-4 text-right font-black text-blue-600">₹199</td>
                 </tr>
-                <tr className="hover:bg-slate-50 transition-colors">
+                <tr>
                   <td className="py-3 px-4 font-bold text-slate-900">Kitchen Chimney High-Pressure Steam Degrease</td>
                   <td className="py-3 px-4 text-slate-500">30 Days Suction Cover</td>
                   <td className="py-3 px-4 text-right font-black text-blue-600">₹499</td>

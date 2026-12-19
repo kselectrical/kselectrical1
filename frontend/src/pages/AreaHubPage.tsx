@@ -169,6 +169,9 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
             name="description"
             content={`Fast 15-30 min doorstep electrician, AC repair, RO service, and appliance repair in ${currentArea.name} (${currentArea.tagline}). Verified local technicians with 30-day warranty.`}
           />
+          {matchingSocieties.length === 0 && (
+            <meta name="robots" content="noindex, follow" />
+          )}
           <meta 
             name="keywords" 
             content={`AC service ${currentArea.name}, electrician ${currentArea.name}, AC repair Gaur City 1, AC service Gaur City 2, electrician Char Murti, AC mechanic Ek Murti, ${currentArea.landmarks.slice(0, 5).join(', ')}`} 
@@ -295,7 +298,7 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
         </section>
 
         {/* DEDICATED RESIDENTIAL SOCIETIES DIRECTORY FOR THIS AREA */}
-        {matchingSocieties.length > 0 && (
+        {matchingSocieties.length > 0 ? (
           <section className="py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-4">
             <div className="text-left space-y-1">
               <div className="flex items-center gap-2 text-brand-orange text-xs font-black uppercase tracking-wider">
@@ -314,7 +317,16 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
               {matchingSocieties.map((soc, idx) => (
                 <div
                   key={idx}
-                  className="bg-white border border-slate-200 rounded-2xl p-4.5 shadow-xs hover:shadow-md hover:border-brand-blue transition-all space-y-3"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => navigate('/book')}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      navigate('/book');
+                    }
+                  }}
+                  className="bg-white border border-slate-200 rounded-2xl p-4.5 shadow-xs hover:shadow-md hover:border-brand-blue transition-all space-y-3 cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -341,7 +353,11 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
                   <div className="pt-2 flex items-center justify-between text-xs font-bold">
                     <span className="text-slate-400 text-[11px]">Pin: {soc.pincode}</span>
                     <button
-                      onClick={() => navigate('/book')}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate('/book');
+                      }}
                       className="px-3 py-1.5 bg-brand-blue hover:bg-brand-blue-dark text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"
                     >
                       Book in Society
@@ -349,6 +365,24 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
                   </div>
                 </div>
               ))}
+            </div>
+          </section>
+        ) : (
+          <section className="py-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-xs text-left">
+              <h2 className="text-lg sm:text-xl font-black text-slate-900">
+                Service Coverage Around {currentArea.name} (PIN: {currentArea.postalCode})
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Our technician team handles doorstep visits across verified sectors and landmarks near {currentArea.landmarks.join(', ')}. We are actively expanding the society-level directory for {currentArea.name}. Call or book online with your exact flat and sector details to confirm slot availability.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {currentArea.popularServices.map((srv, idx) => (
+                  <span key={idx} className="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold">
+                    {srv}
+                  </span>
+                ))}
+              </div>
             </div>
           </section>
         )}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { ShoppingBag, Search, Filter, Tag, Package, Star, ChevronRight, ShoppingCart, Loader } from 'lucide-react';
 import { getProductsFromDb } from '../../firebase';
@@ -73,6 +74,14 @@ export const ShopPage: React.FC<ShopPageProps> = ({ isLoggedIn }) => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Helmet>
+        <title>Electrical Parts, AC &amp; RO Spares Shop | KS Electrical Store</title>
+        <meta
+          name="description"
+          content="Buy genuine electrical switches, MCBs, AC capacitors & RO filters with fast doorstep delivery in Gaur City, Noida Extension & Greater Noida West."
+        />
+        <link rel="canonical" href="https://www.kselectrical.in/shop" />
+      </Helmet>
       {/* Hero Banner */}
       <div className="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 text-white">
         <div className="max-w-6xl mx-auto px-4 py-10">

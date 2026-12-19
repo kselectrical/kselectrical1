@@ -252,9 +252,12 @@ export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) 
                   <span className="text-xs font-bold text-amber-300 uppercase tracking-wider">
                     ⚡ Get Valuation or Schedule Pickup:
                   </span>
-                  <span className="text-[11px] text-slate-300 font-semibold">
+                  <a
+                    href={`tel:+91${primaryPhone}`}
+                    className="text-[11px] text-slate-200 hover:text-amber-300 font-semibold underline transition-colors"
+                  >
                     Direct Line: +91 {primaryPhone}
-                  </span>
+                  </a>
                 </div>
 
                 <div className="flex flex-wrap sm:flex-nowrap gap-3">
@@ -351,7 +354,7 @@ export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) 
                   {PRICE_GUIDE.map((item, idx) => (
                     <tr 
                       key={idx} 
-                      className={`hover:bg-blue-50/50 transition-colors ${item.popular ? 'bg-amber-50/30' : ''}`}
+                      className={item.popular ? 'bg-amber-50/30' : ''}
                     >
                       <td className="py-4 px-4 sm:px-6 font-bold text-slate-900">
                         <div className="flex items-center gap-2">
@@ -429,17 +432,17 @@ export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) 
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 relative group hover:border-blue-500/40 transition-all">
+            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 relative">
               <span className="w-8 h-8 rounded-full bg-blue-600 text-white font-black text-sm flex items-center justify-center shadow-md">
                 1
               </span>
               <h3 className="font-extrabold text-base text-slate-900">Call or Send Photos</h3>
               <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                Call us at <strong>{`+91 ${primaryPhone}`}</strong> or send quick photos of your AC unit on WhatsApp.
+                Call us at <a href={`tel:+91${primaryPhone}`} className="font-bold text-blue-700 hover:text-blue-800 underline">{`+91 ${primaryPhone}`}</a> or send quick photos of your AC unit on WhatsApp.
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 relative group hover:border-blue-500/40 transition-all">
+            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 relative">
               <span className="w-8 h-8 rounded-full bg-amber-500 text-white font-black text-sm flex items-center justify-center shadow-md">
                 2
               </span>
@@ -449,7 +452,7 @@ export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) 
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 relative group hover:border-blue-500/40 transition-all">
+            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 relative">
               <span className="w-8 h-8 rounded-full bg-emerald-600 text-white font-black text-sm flex items-center justify-center shadow-md">
                 3
               </span>
@@ -459,7 +462,7 @@ export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) 
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 relative group hover:border-blue-500/40 transition-all">
+            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 relative">
               <span className="w-8 h-8 rounded-full bg-purple-600 text-white font-black text-sm flex items-center justify-center shadow-md">
                 4
               </span>

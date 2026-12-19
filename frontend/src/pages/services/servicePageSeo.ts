@@ -50,12 +50,49 @@ const PRIMARY_NEIGHBORHOODS = [
 const getLocalHeadline = (serviceName: string) =>
   `${serviceName} in Greater Noida, Gaur City & Noida Extension`;
 
-const generateMetaTitle = (serviceName: string) =>
-  `${serviceName} in Gaur City & Greater Noida West | KS Electrical And AC Services`;
+const generateMetaTitle = (serviceName: string, slug: string) => {
+  if (slug === 'geyser-repair') {
+    return 'Geyser Repair & Element Fix in Gaur City, Greater Noida West & Noida';
+  }
+  if (slug === 'geyser-maintenance') {
+    return 'Geyser Descaling & Maintenance in Gaur City, Greater Noida West & Noida';
+  }
+  return `${serviceName} in Gaur City & Greater Noida West | KS Electrical`;
+};
 
-const generateMetaDescription = (serviceName: string) => {
-  const description = `Book trusted ${serviceName.toLowerCase()} in Gaur City, Greater Noida West and Noida Extension. Call KS Electrical now for fast local repair with transparent pricing.`;
-  return description.slice(0, 160);
+const generateMetaDescription = (serviceName: string, slug: string) => {
+  if (slug === 'geyser-repair') {
+    return 'Geyser not heating or tripping MCB? Same-day geyser repair in Gaur City, Greater Noida West & Noida with complete safety check & 30-day warranty.';
+  }
+  if (slug === 'geyser-maintenance') {
+    return 'Slow heating or hard-water scale? Doorstep geyser descaling & element check in Gaur City, Greater Noida West & Noida with 30-day service warranty.';
+  }
+
+  const name = serviceName.toLowerCase();
+  const candidates = [
+    `Need ${name}? Fast doorstep service in Gaur City, Greater Noida West & Noida. Verified technicians, clear upfront quote & 30-day warranty.`,
+    `Book ${name} in Gaur City, Greater Noida West & Noida. Fast doorstep visit, verified technicians, clear quote & 30-day service warranty.`,
+    `Book ${name} in Gaur City, Greater Noida West & Noida with verified technicians, upfront quote & 30-day service warranty.`,
+    `Doorstep ${name} in Gaur City, Gr. Noida West & Noida. Verified technicians, clear quotes & 30-day warranty.`,
+    `Fast ${name} in Gaur City, Greater Noida West & Noida. Clear quote & 30-day service warranty.`,
+    `${name} in Gaur City, Greater Noida West & Noida with doorstep visit & 30-day warranty.`
+  ];
+
+  // Pick a complete, natural sentence strictly between 140 and 155 characters (never mid-word sliced)
+  const exactFit = candidates.find(c => c.length >= 140 && c.length <= 155);
+  if (exactFit) return exactFit;
+
+  // Fallback for very short or very long service names: expand/tighten cleanly without cutting words
+  const longFit = `Looking for trusted ${name}? Same-day doorstep visit in Gaur City, Greater Noida West & Noida with verified technicians, upfront quote & 30-day warranty.`;
+  if (longFit.length >= 140 && longFit.length <= 155) return longFit;
+
+  const extraShort = `Need reliable ${name} near you? Get fast doorstep service in Gaur City, Greater Noida West & Noida with clear upfront quotes & 30-day warranty support.`;
+  if (extraShort.length >= 140 && extraShort.length <= 155) return extraShort;
+
+  const compact = `Trusted ${name} in Gaur City, Noida & Greater Noida West. Fast doorstep visit, upfront quote & 30-day warranty.`;
+  if (compact.length <= 155) return compact;
+
+  return `${serviceName} in Gaur City, Noida & Greater Noida West — fast doorstep visit & 30-day warranty.`;
 };
 
 const generateKeywords = (serviceName: string, catalogKeywords: string[]) => {
@@ -320,8 +357,8 @@ export const generateServicePageSeo = (
   catalogEntry: { slug: string; title: string; category: string; keywords: string[] },
   businessConfig: BusinessConfig
 ): ServicePageSeo => {
-  const title = generateMetaTitle(service.name);
-  const description = generateMetaDescription(service.name);
+  const title = generateMetaTitle(service.name, catalogEntry.slug);
+  const description = generateMetaDescription(service.name, catalogEntry.slug);
   const keyword = generateKeywords(service.name, catalogEntry.keywords);
   const heading = getLocalHeadline(service.name);
   const intro = `Trusted ${service.name.toLowerCase()} across Gaur City, Greater Noida West and Noida Extension. Our local team makes safe doorstep repairs and installations easy for every home.`;

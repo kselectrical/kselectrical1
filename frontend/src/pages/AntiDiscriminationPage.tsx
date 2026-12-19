@@ -87,7 +87,7 @@ export const AntiDiscriminationPage: React.FC = () => {
               How to file a report:
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-gray-600">
-              <li>Call our escalation desk directly at: <strong>+91 7500012911</strong> / <strong>+91 7895321472</strong></li>
+              <li>Call our escalation desk directly at: <a href="tel:+917500012911" className="font-bold text-gray-800 hover:text-brand-blue underline">+91 7500012911</a> / <a href="tel:+917895321472" className="font-bold text-gray-800 hover:text-brand-blue underline">+91 7895321472</a></li>
               <li>Email us detailed feedback at: <strong>kselectrical004@gmail.com</strong></li>
             </ul>
             <p>
@@ -98,7 +98,7 @@ export const AntiDiscriminationPage: React.FC = () => {
           {/* Footer Info */}
           <div className="space-y-3 border-t border-gray-100 pt-6 font-semibold text-xs text-gray-500">
             <p>
-              Helpline Escalation Support: <strong>+91 7500012911</strong> / <strong>+91 7895321472</strong> | Registered Address: {address}
+              Helpline Escalation Support: <a href="tel:+917500012911" className="font-bold text-gray-800 hover:text-brand-blue underline">+91 7500012911</a> / <a href="tel:+917895321472" className="font-bold text-gray-800 hover:text-brand-blue underline">+91 7895321472</a> | Registered Address: {address}
             </p>
           </div>
 

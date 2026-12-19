@@ -110,7 +110,7 @@ export const TermsPage: React.FC = () => {
               Registered Business Office: <strong>{businessName}</strong>, {address}
             </p>
             <p>
-              For support queries, invoice claims, or warranty service requests, please contact our dispatch desk at <strong>+91 7500012911</strong> or <strong>+91 7895321472</strong>, or email <strong>kselectrical004@gmail.com</strong>.
+              For support queries, invoice claims, or warranty service requests, please contact our dispatch desk at <a href="tel:+917500012911" className="font-bold text-gray-800 hover:text-brand-blue underline">+91 7500012911</a> or <a href="tel:+917895321472" className="font-bold text-gray-800 hover:text-brand-blue underline">+91 7895321472</a>, or email <strong>kselectrical004@gmail.com</strong>.
             </p>
           </div>
 

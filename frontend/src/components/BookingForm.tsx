@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, Clock, User, Phone, MapPin, CheckCircle2, ArrowRight, ArrowLeft, ShieldAlert, Wrench, MessageCircle } from 'lucide-react';
+import { Calendar, Clock, User, Phone, MapPin, CheckCircle2, ArrowRight, ArrowLeft, ShieldAlert, Wrench, MessageCircle, PhoneCall } from 'lucide-react';
 import type { CartItem } from '../types';
 import type { BusinessConfig } from '../data';
-import { auth, isFirebaseConfigured, getCustomerByPhoneFromDb, saveCustomerToCloud } from '../firebase';
+import { auth, isFirebaseConfigured, getCustomerByPhoneFromDb } from '../firebase';
 
 interface BookingFormProps {
   cart: Record<string, CartItem>;
@@ -81,6 +81,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   });
   const [dispatchId, setDispatchId] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [fallbackWhatsappUrl, setFallbackWhatsappUrl] = useState('');
 
   // Restore customer session details on mount
   useEffect(() => {
@@ -126,14 +128,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({
           address: prev.address.trim() ? prev.address : (existing.address || prev.address)
         }));
       }
-
-      // Upload/Sync customer immediately to Firestore so number is logged on server!
-      // Lead contact capture — ensure customer details are saved safely without early premature booking submission
-      saveCustomerToCloud({
-        name: formData.name || existing?.name || 'Customer',
-        phone: clean,
-        address: formData.address || existing?.address || ''
-      }).catch(console.warn);
     }
   };
 
@@ -202,6 +196,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({
     if (!validateStep3()) return;
 
     setIsSubmitting(true);
+    setSubmitError('');
+    setFallbackWhatsappUrl('');
 
     // Compile cart item details into a list string
     const cartItemsListText = cartItems.map((item, idx) => {
@@ -302,7 +298,9 @@ Please dispatch a technician. Thank you!`;
       onClearCart();
 
     } catch (err) {
-      console.error('❌ BookingForm: Firestore save failed, WhatsApp NOT opened:', err);
+      console.error('❌ BookingForm: Firestore save failed, WhatsApp NOT auto-opened:', err);
+      setFallbackWhatsappUrl(whatsappUrl);
+      setSubmitError('बुकिंग सर्वर पर सेव नहीं हो सकी। कृपया दोबारा प्रयास करें या नीचे WhatsApp / कॉल बटन से तुरंत बुक करें।');
     } finally {
       setIsSubmitting(false);
     }
@@ -311,6 +309,12 @@ Please dispatch a technician. Thank you!`;
   const handleQuickWhatsApp = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
+    setSubmitError('');
+    setFallbackWhatsappUrl('');
+
+    const quickMsg = `*Quick Booking Request - KS Electrical*\n*Name:* ${formData.name || 'Customer'}\n*Phone:* ${formData.phone}\n*Services:* ${cartItems.map(i => i.serviceName).join(', ')}\n*Date:* ${formData.date}\n*Slot:* ${formData.timeSlot}\n*Estimated Total:* ₹${finalCalculatedPrice}\n\nPlease confirm address & dispatch technician. Thank you!`;
+    const whatsappUrl = `https://api.whatsapp.com/send?phone=91${primaryPhone}&text=${encodeURIComponent(quickMsg)}`;
+
     try {
       await onSubmitBooking({
         customerName: formData.name || 'Quick Booking Customer',
@@ -328,19 +332,14 @@ Please dispatch a technician. Thank you!`;
         })),
         subtotal: finalCalculatedPrice
       });
-      await saveCustomerToCloud({
-        name: formData.name || 'Quick Booking Customer',
-        phone: formData.phone,
-        address: formData.address || ''
-      });
       console.log('✅ Quick WhatsApp booking saved to Firestore.');
 
-      const quickMsg = `*Quick Booking Request - KS Electrical*\n*Name:* ${formData.name || 'Customer'}\n*Phone:* ${formData.phone}\n*Services:* ${cartItems.map(i => i.serviceName).join(', ')}\n*Date:* ${formData.date}\n*Slot:* ${formData.timeSlot}\n*Estimated Total:* ₹${finalCalculatedPrice}\n\nPlease confirm address & dispatch technician. Thank you!`;
-      const whatsappUrl = `https://api.whatsapp.com/send?phone=91${primaryPhone}&text=${encodeURIComponent(quickMsg)}`;
-      window.open(whatsappUrl, '_blank');
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
       onClearCart();
     } catch (e) {
-      console.error('❌ Quick WhatsApp booking save failed, WhatsApp NOT opened:', e);
+      console.error('❌ Quick WhatsApp booking save failed, WhatsApp NOT auto-opened:', e);
+      setFallbackWhatsappUrl(whatsappUrl);
+      setSubmitError('बुकिंग सर्वर पर सेव नहीं हो सकी। कृपया नीचे WhatsApp / कॉल से सीधे संपर्क करें।');
     } finally {
       setIsSubmitting(false);
     }
@@ -718,7 +717,8 @@ Please dispatch a technician. Thank you!`;
                     <button
                       type="button"
                       onClick={handleQuickWhatsApp}
-                      className="inline-flex items-center justify-center gap-2 w-full px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm tracking-wide shadow-md active:scale-95 transition-all cursor-pointer"
+                      disabled={isSubmitting}
+                      className="inline-flex items-center justify-center gap-2 w-full px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm tracking-wide shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                     >
                       <MessageCircle size={16} className="fill-white shrink-0" />
                       <span>📲 Book Instantly via WhatsApp</span>
@@ -755,6 +755,35 @@ Please dispatch a technician. Thank you!`;
                   <span className="text-gray-700">Total Price Estimation:</span>
                   <span className="text-brand-blue font-black text-base">₹{finalCalculatedPrice}</span>
                 </div>
+
+                {submitError && (
+                  <div className="bg-red-50 border border-red-200 rounded-2xl p-4 space-y-3 text-left">
+                    <div className="flex items-start gap-2 text-red-700 text-xs font-bold">
+                      <ShieldAlert size={16} className="shrink-0 mt-0.5" />
+                      <span>{submitError}</span>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      {fallbackWhatsappUrl && (
+                        <a
+                          href={fallbackWhatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black shadow-sm transition-all"
+                        >
+                          <MessageCircle size={14} className="fill-white shrink-0" />
+                          <span>WhatsApp से बुक करें</span>
+                        </a>
+                      )}
+                      <a
+                        href={`tel:+91${primaryPhone}`}
+                        className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black shadow-sm transition-all"
+                      >
+                        <PhoneCall size={14} />
+                        <span>Call +91 {primaryPhone}</span>
+                      </a>
+                    </div>
+                  </div>
+                )}
 
                 {/* Bottom Buttons */}
                 <div className="flex justify-between pt-4 border-t border-gray-100">

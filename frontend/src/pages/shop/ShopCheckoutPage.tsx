@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useNavigate, Link } from 'react-router-dom';
 import { 
   ShoppingBag, ArrowLeft, CheckCircle2, ShieldCheck, Loader, 
@@ -248,9 +249,23 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
     }
   };
 
+  const checkoutHelmet = (
+    <Helmet>
+      <title>Order Checkout | KS Electrical Store</title>
+      <meta
+        name="description"
+        content="Complete your order for genuine electrical spares, lighting, AC parts & RO components with fast COD or UPI doorstep delivery."
+      />
+      <link rel="canonical" href="https://www.kselectrical.in/shop/checkout" />
+      <meta name="robots" content="noindex, nofollow" />
+    </Helmet>
+  );
+
   if (placedOrder) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <>
+        {checkoutHelmet}
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl border border-gray-200 shadow-xl max-w-md w-full p-6 text-center">
           <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
             <CheckCircle2 size={36} />
@@ -316,27 +331,33 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
           </div>
         </div>
       </div>
+      </>
     );
   }
 
   if (cartItems.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4 text-center">
-        <ShoppingBag size={48} className="text-gray-300 mb-3" />
-        <h2 className="text-xl font-bold text-gray-800 mb-1">आपकी Cart खाली है</h2>
-        <p className="text-sm text-gray-500 mb-6">कृपया store से products पसंद करके cart में जोड़ें।</p>
-        <Link
-          to="/shop"
-          className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition-all shadow-md"
-        >
-          Browse Shop Products
-        </Link>
-      </div>
+      <>
+        {checkoutHelmet}
+        <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4 text-center">
+          <ShoppingBag size={48} className="text-gray-300 mb-3" />
+          <h2 className="text-xl font-bold text-gray-800 mb-1">आपकी Cart खाली है</h2>
+          <p className="text-sm text-gray-500 mb-6">कृपया store से products पसंद करके cart में जोड़ें।</p>
+          <Link
+            to="/shop"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition-all shadow-md"
+          >
+            Browse Shop Products
+          </Link>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-16">
+    <>
+      {checkoutHelmet}
+      <div className="min-h-screen bg-gray-50 pb-16">
       {/* Top Header */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -765,6 +786,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
       )}
 
     </div>
+    </>
   );
 };
 

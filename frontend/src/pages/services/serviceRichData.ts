@@ -467,8 +467,8 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
 
   'geyser-service': {
     slug: 'geyser-service',
-    seoTitle: 'Geyser Repair & Descaling in Greater Noida West | KS Electrical',
-    metaDescription: 'Fast Geyser repair, heating element replacement & descaling in Gaur City, Noida Extension & Greater Noida West. Storage & Instant geysers 30-day warranty.',
+    seoTitle: 'Geyser Service, Repair & Descaling in Gaur City & Noida | KS Electrical',
+    metaDescription: 'Geyser not heating, leaking or tripping MCB? Fast doorstep repair & descaling in Gaur City, Greater Noida West & Noida with 30-day warranty.',
     h1: 'Fast Geyser Repair & Tank Descaling in Greater Noida West',
     simpleExplanation: 'Hot water failure during winter or electric shocks from water taps require urgent geyser repair. We fix Instant and Storage geysers (AO Smith, Havells, Bajaj, Racold, Venus) by replacing burnt heating elements, thermostats, safety valves, and descaling hard water calcium deposits.',
     detailedOverview: 'Hard water in Greater Noida causes thick white calcium scale buildup on geyser heating elements within 1 to 2 years. This scale acts as an insulator, causing the heating coil to overheat and burst, which can energize water piping. We remove tank scale, replace faulty thermostats, and install heavy-duty nickel-coated copper heating elements with high-pressure safety valves.',

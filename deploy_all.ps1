@@ -16,5 +16,5 @@ firebase deploy --only hosting,firestore:rules
 
 Write-Host ""
 Write-Host "✅ Deployment Completed Successfully!" -ForegroundColor Green
-Write-Host "Live Website: https://kselectrical.in" -ForegroundColor Cyan
+Write-Host "Live Website: https://www.kselectrical.in" -ForegroundColor Cyan
 Write-Host "Firebase Console: https://console.firebase.google.com/project/kselectrical-3db7e" -ForegroundColor Cyan

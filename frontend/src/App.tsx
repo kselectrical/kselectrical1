@@ -848,6 +848,12 @@ const App: React.FC = () => {
     }).catch(console.warn);
   };
 
+  // Used by BookServicePage after it already persisted the booking via saveBookingToCloud (prevents duplicate BK-... writes)
+  const handleBookingRecorded = (saved: BookingData) => {
+    setCustomerRequests(prev => [saved, ...prev]);
+    setBookings(prev => [saved, ...prev]);
+  };
+
   // Tax Invoice PDF Generation Logic
   const handleGenerateInvoice = (booking: BookingData) => {
     const escapeHtml = (unsafe: string): string => {
@@ -1415,10 +1421,10 @@ const App: React.FC = () => {
             } />
 
             {/* Direct Booking & Scheduling Pages */}
-            <Route path="/book" element={<BookServicePage onBookingComplete={handleBookingSubmit} />} />
-            <Route path="/schedule" element={<BookServicePage onBookingComplete={handleBookingSubmit} />} />
-            <Route path="/book-service" element={<BookServicePage onBookingComplete={handleBookingSubmit} />} />
-            <Route path="/schedule-service" element={<BookServicePage onBookingComplete={handleBookingSubmit} />} />
+            <Route path="/book" element={<BookServicePage onBookingComplete={handleBookingRecorded} />} />
+            <Route path="/schedule" element={<BookServicePage onBookingComplete={handleBookingRecorded} />} />
+            <Route path="/book-service" element={<BookServicePage onBookingComplete={handleBookingRecorded} />} />
+            <Route path="/schedule-service" element={<BookServicePage onBookingComplete={handleBookingRecorded} />} />
 
             {/* 24x7 Emergency Electrician SEO Landing Pages */}
             <Route path="/emergency-electrician" element={<EmergencyElectricianPage />} />

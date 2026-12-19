@@ -77,13 +77,22 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
                 Operational Coverage Areas:
               </span>
               <div className="flex flex-wrap gap-2 pt-1">
-                {['Gaur City 1', 'Gaur City 2', 'Char Murti', 'Ek Murti', 'Noida Extension', 'Greater Noida West', 'Ghaziabad'].map((area, idx) => (
-                  <span 
-                    key={idx} 
-                    className="bg-slate-800/80 text-slate-400 border border-slate-700 text-[10px] font-black px-2.5 py-1 rounded-full"
+                {[
+                  { label: 'Gaur City 1', to: '/we-serve/gaur-city-1' },
+                  { label: 'Gaur City 2', to: '/we-serve/gaur-city-2' },
+                  { label: 'Char Murti', to: '/we-serve/char-murti' },
+                  { label: 'Ek Murti', to: '/we-serve/ek-murti' },
+                  { label: 'Noida Extension', to: '/we-serve/noida-extension' },
+                  { label: 'Greater Noida West', to: '/we-serve/greater-noida-west' },
+                  { label: 'Ghaziabad', to: '/services' }
+                ].map((area) => (
+                  <Link
+                    key={area.label}
+                    to={area.to}
+                    className="bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 hover:border-slate-500 text-[10px] font-black px-2.5 py-1 rounded-full transition-colors cursor-pointer"
                   >
-                    {area}
-                  </span>
+                    {area.label}
+                  </Link>
                 ))}
               </div>
             </div>
@@ -189,40 +198,55 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
             </h4>
             
             <div className="space-y-3 text-xs font-semibold">
-              <div className="flex items-center space-x-3 text-slate-400">
-                <div className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 shrink-0">
+              <a
+                href="https://maps.google.com/?cid=12154388435165985055"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center space-x-3 text-slate-400 hover:text-white group transition-colors"
+              >
+                <span className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 group-hover:border-slate-500 flex items-center justify-center text-slate-300 shrink-0 transition-colors">
                   <MapPin size={13} />
-                </div>
-                <a href="https://maps.google.com/?cid=12154388435165985055" target="_blank" rel="noopener noreferrer" className="leading-snug text-[11px] hover:text-white hover:underline">
+                </span>
+                <span className="leading-snug text-[11px] group-hover:underline">
                   📍 Gaur City 1, Greater Noida West, UP 201301 (View on Google Maps)
-                </a>
-              </div>
+                </span>
+              </a>
 
-              {/* Phone — Primary & Secondary numbers independently clickable with clear labels */}
-              <div className="flex items-center space-x-3 text-slate-400 group">
-                <div className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 group-hover:border-slate-500 flex items-center justify-center text-slate-300 shrink-0 transition-colors">
-                  <Phone size={13} />
-                </div>
-                <div className="flex flex-col text-left space-y-0.5">
-                  <a href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`} className="hover:text-white transition-colors duration-200 whitespace-nowrap font-bold text-slate-200">
-                    +91 {businessConfig.contacts[0] || '7500012911'}
+              {/* Phone — Icon + Primary number in one link, Secondary number independently clickable */}
+              <div className="flex flex-col text-left space-y-1.5 text-slate-400">
+                <a
+                  href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
+                  className="flex items-center space-x-3 hover:text-white group transition-colors duration-200 whitespace-nowrap font-bold text-slate-200"
+                >
+                  <span className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 group-hover:border-slate-500 flex items-center justify-center text-slate-300 shrink-0 transition-colors">
+                    <Phone size={13} />
+                  </span>
+                  <span>+91 {businessConfig.contacts[0] || '7500012911'}</span>
+                </a>
+                {businessConfig.contacts[1] && (
+                  <a
+                    href={`tel:+91${businessConfig.contacts[1]}`}
+                    className="flex items-center space-x-3 hover:text-white group transition-colors duration-200 whitespace-nowrap"
+                  >
+                    <span className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 group-hover:border-slate-500 flex items-center justify-center text-slate-300 shrink-0 transition-colors">
+                      <Phone size={13} />
+                    </span>
+                    <span>+91 {businessConfig.contacts[1]}</span>
                   </a>
-                  {businessConfig.contacts[1] && (
-                    <a href={`tel:+91${businessConfig.contacts[1]}`} className="hover:text-white transition-colors duration-200 whitespace-nowrap">
-                      +91 {businessConfig.contacts[1]}
-                    </a>
-                  )}
-                </div>
+                )}
               </div>
 
-              <div className="flex items-center space-x-3 text-slate-400">
-                <div className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 shrink-0">
+              <a
+                href="mailto:kselectrical004@gmail.com"
+                className="flex items-center space-x-3 text-slate-400 hover:text-white group transition-colors"
+              >
+                <span className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 group-hover:border-slate-500 flex items-center justify-center text-slate-300 shrink-0 transition-colors">
                   <Mail size={13} />
-                </div>
-                <a href="mailto:kselectrical004@gmail.com" className="hover:text-white transition-colors truncate">
+                </span>
+                <span className="truncate group-hover:underline">
                   kselectrical004@gmail.com
-                </a>
-              </div>
+                </span>
+              </a>
             </div>
 
             <div className="pt-3 border-t border-slate-800/60 text-left space-y-4">

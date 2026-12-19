@@ -640,70 +640,72 @@ export const saveBookingToCloud = async (booking: Omit<BookingData, 'id' | 'crea
     createdAt: new Date().toISOString()
   };
 
-  if (isFirebaseConfigured && db) {
-    try {
-      // 1. Save booking to 'bookings' collection
-      await setDoc(doc(db, 'bookings', newBooking.id), sanitizeForFirestore(newBooking));
-      console.log(`☁️ Booking ${newBooking.id} saved to Firestore (Online Request).`);
-      
-      // 2. Create/Update Customer Record in 'Customers' collection
-      const phoneKey = normalizePhone(newBooking.phone);
-      if (phoneKey) {
-        try {
-          const custRef = doc(db, 'Customers', phoneKey);
-          let existingData: CustomerUser | null = null;
-          try {
-            const custSnap = await getDoc(custRef);
-            if (custSnap.exists()) {
-              existingData = custSnap.data() as CustomerUser;
-            }
-          } catch (readErr) {
-            console.warn("Could not read customer pre-check, will merge directly:", readErr);
-          }
-          
-          const newServiceItems = newBooking.items.map(item => ({
-            serviceId: item.serviceId,
-            serviceName: item.serviceName,
-            date: newBooking.createdAt,
-            price: item.price,
-            source: 'booking' as const,
-            referenceId: newBooking.id
-          }));
-
-          const activeEmail = auth?.currentUser?.email || '';
-          const currentBookings = (existingData?.totalBookings || 0) + 1;
-          const currentInvoices = existingData?.totalInvoices || 0;
-          const recordType: 'booking' | 'invoice' | 'both' = currentInvoices > 0 ? 'both' : 'booking';
-
-          const fullCustomer: CustomerUser = {
-            name: newBooking.customerName || existingData?.name || 'Customer',
-            phone: phoneKey,
-            ...(activeEmail && { email: activeEmail }),
-            address: newBooking.address && !newBooking.address.includes('pending')
-              ? newBooking.address
-              : (existingData?.address || newBooking.address || ''),
-            serviceHistory: [...(existingData?.serviceHistory || []), ...newServiceItems],
-            lastBookingDate: newBooking.createdAt,
-            totalBookings: currentBookings,
-            totalInvoices: currentInvoices,
-            recordType,
-            lastSource: 'booking',
-            joinedAt: existingData?.joinedAt || new Date().toISOString()
-          };
-
-          await setDoc(custRef, sanitizeForFirestore(fullCustomer), { merge: true });
-          console.log(`☁️ Customer directory record synced for phone: ${phoneKey} (Booking Request)`);
-        } catch (custErr) {
-          console.error("Critical: Could not sync customer directory record:", custErr);
-        }
-      }
-    } catch (e) {
-      console.error("Error saving booking to Firestore:", e);
-    }
+  if (!isFirebaseConfigured || !db) {
+    throw new Error('Booking database is not configured or unavailable.');
   }
 
-  // PHP Backend Fallback / Local state fallback
-  return newBooking;
+  try {
+    // 1. Save booking to 'bookings' collection
+    await setDoc(doc(db, 'bookings', newBooking.id), sanitizeForFirestore(newBooking));
+    console.log(`☁️ Booking ${newBooking.id} saved to Firestore (Online Request).`);
+    
+    // 2. Create/Update Customer Record in 'Customers' collection (best-effort so guest repeat-update rule never blocks booking)
+    const phoneKey = normalizePhone(newBooking.phone);
+    if (phoneKey) {
+      try {
+        const custRef = doc(db, 'Customers', phoneKey);
+        let existingData: CustomerUser | null = null;
+        try {
+          const custSnap = await getDoc(custRef);
+          if (custSnap.exists()) {
+            existingData = custSnap.data() as CustomerUser;
+          }
+        } catch (readErr) {
+          console.warn("Could not read customer pre-check, will merge directly:", readErr);
+        }
+        
+        const newServiceItems = newBooking.items.map(item => ({
+          serviceId: item.serviceId,
+          serviceName: item.serviceName,
+          date: newBooking.createdAt,
+          price: item.price,
+          source: 'booking' as const,
+          referenceId: newBooking.id
+        }));
+
+        const activeEmail = auth?.currentUser?.email || '';
+        const currentBookings = (existingData?.totalBookings || 0) + 1;
+        const currentInvoices = existingData?.totalInvoices || 0;
+        const recordType: 'booking' | 'invoice' | 'both' = currentInvoices > 0 ? 'both' : 'booking';
+
+        const fullCustomer: CustomerUser = {
+          name: newBooking.customerName || existingData?.name || 'Customer',
+          phone: phoneKey,
+          ...(activeEmail && { email: activeEmail }),
+          address: newBooking.address && !newBooking.address.includes('pending')
+            ? newBooking.address
+            : (existingData?.address || newBooking.address || ''),
+          serviceHistory: [...(existingData?.serviceHistory || []), ...newServiceItems],
+          lastBookingDate: newBooking.createdAt,
+          totalBookings: currentBookings,
+          totalInvoices: currentInvoices,
+          recordType,
+          lastSource: 'booking',
+          joinedAt: existingData?.joinedAt || new Date().toISOString()
+        };
+
+        await setDoc(custRef, sanitizeForFirestore(fullCustomer), { merge: true });
+        console.log(`☁️ Customer directory record synced for phone: ${phoneKey} (Booking Request)`);
+      } catch (custErr) {
+        console.warn("Customer directory record sync skipped/failed (booking itself saved):", custErr);
+      }
+    }
+
+    return newBooking;
+  } catch (e) {
+    console.error("Error saving booking to Firestore:", e);
+    throw e;
+  }
 };
 
 export const updateBookingStatusInCloud = async (bookingId: string, newStatus: 'Pending' | 'Completed' | 'Cancelled'): Promise<void> => {

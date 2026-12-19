@@ -17,15 +17,13 @@ const LOCATIONS: DirectoryItem[] = [
   { name: 'Noida Extension', slug: 'noida-extension' },
   { name: 'Greater Noida West', slug: 'greater-noida-west' },
   { name: 'Ghaziabad', slug: 'ghaziabad' },
-  { name: 'Crossing Republik', slug: 'crossing-republik' }
+  { name: 'Crossings Republik', slug: 'crossings-republik' }
 ];
 
 const SERVICES: DirectoryItem[] = [
-  { name: 'AC Service & Jet Wash', slug: 'ac-service' },
-  { name: 'AC Repair & Diagnostics', slug: 'ac-repair' },
-  { name: 'AC Installation & Mounting', slug: 'ac-installation' },
+  { name: 'AC Service, Repair & Installation', slug: 'ac-service' },
   { name: 'RO Water Purifier Service', slug: 'ro-service' },
-  { name: 'Electrician Doorstep Services', slug: 'electrician' },
+  { name: 'Electrician Doorstep Services', slug: 'electrician-service' },
   { name: 'Washing Machine Repair', slug: 'washing-machine-repair' },
   { name: 'Refrigerator Gas & Repair', slug: 'refrigerator-repair' },
   { name: 'Kitchen Chimney Service', slug: 'chimney-service' },

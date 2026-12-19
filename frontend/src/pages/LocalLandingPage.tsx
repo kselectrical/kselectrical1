@@ -47,7 +47,7 @@ const normalizeLocationName = (slug: string): string => {
   if (slug === 'ek-murti') return 'Ek Murti Chowk';
   if (slug === 'noida-extension') return 'Noida Extension';
   if (slug === 'greater-noida-west') return 'Greater Noida West';
-  if (slug === 'crossing-republik' || slug === 'crossings-republik') return 'Crossing Republik';
+  if (slug === 'crossing-republik' || slug === 'crossings-republik') return 'Crossings Republik';
   if (slug === 'ghaziabad') return 'Ghaziabad';
   
   return slug
@@ -63,7 +63,7 @@ const VALID_HUBS = [
   'ek-murti',
   'noida-extension',
   'greater-noida-west',
-  'crossing-republik',
+  // 'crossing-republik' redirects above to 'crossings-republik'
   'crossings-republik',
   'ghaziabad',
   'indirapuram',
@@ -82,6 +82,9 @@ export const LocalLandingPage: React.FC<LocalLandingPageProps> = (props) => {
 
   const cleanService = serviceSlug.toLowerCase();
   const cleanLocation = locationSlug.toLowerCase();
+  const canonicalService = (cleanService === 'ac-repair' || cleanService === 'ac-installation') ? 'ac-service' : (cleanService === 'electrician') ? 'electrician-service' : cleanService;
+  if (cleanLocation === 'crossing-republik') return <Navigate to={`/services/${canonicalService}/crossings-republik`} replace />;
+  // Invalid/pruned locations fall back below to parent canonical service
 
   // If this location was pruned as a thin/zero-traffic variant, consolidate to parent canonical service
   if (!VALID_HUBS.includes(cleanLocation)) {

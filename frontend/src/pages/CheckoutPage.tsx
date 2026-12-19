@@ -7,7 +7,7 @@ import { MessageCircle, Phone, ChevronDown, ChevronUp, Zap, AlertCircle } from '
 import type { CartItem } from '../types';
 import type { BusinessConfig } from '../data';
 import type { BookingData } from '../firebase';
-import { saveCustomerToCloud, getCustomerByPhoneFromDb, auth, isFirebaseConfigured } from '../firebase';
+import { getCustomerByPhoneFromDb, auth, isFirebaseConfigured } from '../firebase';
 import { trackLeadEvent } from '../utils/analytics';
 
 
@@ -65,6 +65,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
   // Fix #2: Store fetched customer so handleWhatsAppBook can use it (was a closure race condition)
   const [fetchedCustomer, setFetchedCustomer] = useState<{ name?: string; address?: string } | null>(null);
+  const [fallbackWhatsappUrl, setFallbackWhatsappUrl] = useState<string>('');
 
   // Validation error state
   const [nameError, setNameError] = useState(false);
@@ -97,7 +98,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     }
   }, []);
 
-  // Handle phone input change with auto-lookup and instant server upload
+  // Handle phone input change with authenticated lookup only (customer sync happens on submit)
   const handlePhoneChange = async (val: string) => {
     const clean = val.replace(/\D/g, '').slice(0, 10);
     setQPhone(clean);
@@ -111,13 +112,6 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         if (existing.name && !qName) setQName(existing.name);
         if (existing.address && !qAddress) setQAddress(existing.address);
       }
-
-      // Immediately upload/sync customer to server database so the number is saved!
-      saveCustomerToCloud({
-        name: qName.trim() || existing?.name || 'Customer',
-        phone: clean,
-        address: qAddress.trim() || existing?.address || ''
-      }).catch(console.warn);
     }
   };
 
@@ -157,6 +151,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     // Show loading spinner — disable the button
     setIsSubmitting(true);
     setSubmitError('');
+    setFallbackWhatsappUrl('');
 
     // 1. Calculate price and compile items
     const cartSubtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -188,12 +183,12 @@ Please dispatch a technician. Thank you!`;
     const whatsappUrl = `https://api.whatsapp.com/send?phone=91${primaryPhone}&text=${encodeURIComponent(msg)}`;
 
     try {
-      // 3. WAIT for Firestore writes to complete BEFORE opening WhatsApp
+      // 3. WAIT for Firestore booking + customer sync to complete BEFORE opening WhatsApp
       //    so the network request is not cut mid-flight by navigation.
       await onSubmitBooking({
-        customerName: qName.trim(),
+        customerName: qName.trim() || fetchedCustomer?.name || 'Customer',
         phone: qPhone.trim(),
-        address: qAddress.trim() || 'Address to be confirmed on call',
+        address: qAddress.trim() || fetchedCustomer?.address || 'Address to be confirmed on call',
         selectedLocation: selectedLocation || 'Noida Extension',
         dateTime: qSlot ? `Today (${qSlot})` : 'Immediate / Earliest Slot',
         urgency: 'ROUTINE',
@@ -202,28 +197,21 @@ Please dispatch a technician. Thank you!`;
       });
       console.log('✅ Booking saved to Firestore successfully.');
 
-      // 4. Sync customer record (use fetchedCustomer from state — fixes closure race condition)
-      await saveCustomerToCloud({
-        name: qName.trim() || fetchedCustomer?.name || 'Customer',
-        phone: qPhone.trim(),
-        address: qAddress.trim() || fetchedCustomer?.address || ''
-      });
-      console.log('✅ Customer record synced to Customers collection.');
-
-      // 5. Fire GA4 lead event
+      // 4. Fire GA4 lead event
       trackLeadEvent({
         method: 'whatsapp',
         service: serviceNames,
         page: window.location.pathname,
       });
 
-      // 6. All data saved — clear cart & open WhatsApp safely
+      // 5. All data saved — clear cart & open WhatsApp safely
       onClearCart();
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
 
     } catch (err) {
-      console.error('❌ Booking save failed. WhatsApp NOT opened to prevent data loss:', err);
-      setSubmitError('Booking save failed. Please check your internet connection and try again.');
+      console.error('❌ Booking save failed. WhatsApp NOT auto-opened:', err);
+      setFallbackWhatsappUrl(whatsappUrl);
+      setSubmitError('बुकिंग सर्वर पर सेव नहीं हो सकी। कृपया दोबारा प्रयास करें या नीचे दिए गए WhatsApp / कॉल विकल्प से तुरंत बुक करें।');
     } finally {
       // Always reset loading state
       setIsSubmitting(false);
@@ -362,9 +350,23 @@ Please dispatch a technician. Thank you!`;
 
             {/* CTA Buttons */}
             {submitError && (
-              <p className="flex items-center gap-1.5 text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2 font-bold">
-                <AlertCircle size={14} className="shrink-0" /> {submitError}
-              </p>
+              <div className="bg-red-50 border border-red-200 rounded-xl p-3 space-y-2.5 text-left">
+                <p className="flex items-start gap-1.5 text-xs text-red-600 font-bold">
+                  <AlertCircle size={14} className="shrink-0 mt-0.5" />
+                  <span>{submitError}</span>
+                </p>
+                {fallbackWhatsappUrl && (
+                  <a
+                    href={fallbackWhatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-sm transition-all"
+                  >
+                    <MessageCircle size={15} className="fill-white shrink-0" />
+                    <span>WhatsApp से सीधे बुकिंग भेजें</span>
+                  </a>
+                )}
+              </div>
             )}
             {/* WhatsApp button — disabled while saving to Firestore to prevent race condition */}
             <button

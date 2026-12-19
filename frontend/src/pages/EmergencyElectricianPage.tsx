@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { 
   Zap, PhoneCall, MessageSquare, ShieldAlert, AlertTriangle, 
   Clock, CheckCircle2, ShieldCheck, Flame, Power,
@@ -105,6 +106,23 @@ export const EmergencyElectricianPage: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successBookingId, setSuccessBookingId] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string>('');
+  const [fallbackWaUrl, setFallbackWaUrl] = useState<string>('');
+
+  const primaryPhone = (businessConfig.contacts?.[0] || '7500012911').replace(/\D/g, '');
+
+  const buildEmergencyWaUrl = (emergencyTitle: string, bookingRef?: string) => {
+    const textMsg = `*🚨 24x7 EMERGENCY ELECTRICIAN DISPATCH REQUEST*
+---------------------------------------
+${bookingRef ? `*Booking Ref:* ${bookingRef}\n` : '*Status:* Direct WhatsApp Fallback\n'}*Customer Name:* ${name.trim()}
+*Mobile:* ${phone.trim()}
+*Emergency Type:* ${emergencyTitle}
+*Location Area:* ${selectedArea}
+*Full Address:* ${address.trim()}
+${problemNote.trim() ? `*Details:* ${problemNote.trim()}\n` : ''}---------------------------------------
+PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
+    return `https://api.whatsapp.com/send?phone=91${primaryPhone || '7500012911'}&text=${encodeURIComponent(textMsg)}`;
+  };
 
   const handleSubmitEmergency = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,6 +136,8 @@ export const EmergencyElectricianPage: React.FC = () => {
     }
 
     setIsSubmitting(true);
+    setSubmitError('');
+    setFallbackWaUrl('');
     const emergencyTypeObj = EMERGENCY_SERVICES.find(s => s.id === selectedEmergency);
     const emergencyTitle = emergencyTypeObj ? emergencyTypeObj.title : 'Emergency Electrical Repair';
 
@@ -139,65 +159,60 @@ export const EmergencyElectricianPage: React.FC = () => {
       });
 
       setSuccessBookingId(saved.id);
-
-      // WhatsApp Emergency Alert
-      const textMsg = `*🚨 24x7 EMERGENCY ELECTRICIAN DISPATCH REQUEST*
----------------------------------------
-*Booking Ref:* ${saved.id}
-*Customer Name:* ${name.trim()}
-*Mobile:* ${phone.trim()}
-*Emergency Type:* ${emergencyTitle}
-*Location Area:* ${selectedArea}
-*Full Address:* ${address.trim()}
-${problemNote.trim() ? `*Details:* ${problemNote.trim()}\n` : ''}---------------------------------------
-PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
-
-      const waUrl = `https://api.whatsapp.com/send?phone=917500012911&text=${encodeURIComponent(textMsg)}`;
-      window.open(waUrl, '_blank');
+      const waUrl = buildEmergencyWaUrl(emergencyTitle, saved.id);
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
       console.error("Emergency booking failed", err);
+      setSubmitError('बुकिंग सर्वर पर सेव नहीं हो सकी। बिना समय गंवाए नीचे WhatsApp या कॉल बटन से तुरंत संपर्क करें।');
+      setFallbackWaUrl(buildEmergencyWaUrl(emergencyTitle));
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const emergencySchema = {
+    "@context": "https://schema.org",
+    "@type": "EmergencyService",
+    "name": "24x7 Emergency Electrician Greater Noida West - KS Electrical",
+    "url": "https://www.kselectrical.in/emergency-electrician",
+    "image": "https://www.kselectrical.in/log.webp",
+    "telephone": "+91-7500012911",
+    "priceRange": "₹399 - ₹999",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Gaur City 1, Greater Noida West",
+      "addressLocality": "Greater Noida West",
+      "addressRegion": "UP",
+      "postalCode": "201301",
+      "addressCountry": "IN"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 28.6085,
+      "longitude": 77.4262
+    },
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "00:00",
+      "closes": "23:59"
+    },
+    "areaServed": EMERGENCY_LOCATIONS
+  };
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-red-500 selection:text-white">
-      
-      {/* Dynamic SEO JSON-LD Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "EmergencyService",
-            "name": "24x7 Emergency Electrician Greater Noida West - KS Electrical",
-            "image": "https://kselectrical.in/log.webp",
-            "telephone": "+91-7500012911",
-            "priceRange": "₹399 - ₹999",
-            "address": {
-              "@type": "PostalAddress",
-              "streetAddress": "Gaur City 1, Greater Noida West",
-              "addressLocality": "Greater Noida West",
-              "addressRegion": "UP",
-              "postalCode": "201301",
-              "addressCountry": "IN"
-            },
-            "geo": {
-              "@type": "GeoCoordinates",
-              "latitude": 28.6085,
-              "longitude": 77.4262
-            },
-            "openingHoursSpecification": {
-              "@type": "OpeningHoursSpecification",
-              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-              "opens": "00:00",
-              "closes": "23:59"
-            },
-            "areaServed": EMERGENCY_LOCATIONS
-          })
-        }}
-      />
+    <>
+      <Helmet>
+        <title>24x7 Emergency Electrician in Gaur City, Greater Noida West &amp; Noida</title>
+        <meta
+          name="description"
+          content="Power cut, sparking or MCB tripping? Certified 24x7 emergency electrician in Gaur City, Greater Noida West & Noida with fast visit & warranty."
+        />
+        <link rel="canonical" href="https://www.kselectrical.in/emergency-electrician" />
+        <script type="application/ld+json">{JSON.stringify(emergencySchema)}</script>
+      </Helmet>
+
+      <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-red-500 selection:text-white">
 
       {/* Top Pulsing Emergency SOS Banner */}
       <div className="bg-red-600 text-white py-2.5 px-4 text-center text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-md">
@@ -290,7 +305,22 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
             {EMERGENCY_SERVICES.map((svc) => (
               <div 
                 key={svc.id}
-                className="p-6 rounded-2xl bg-slate-950 border border-slate-800 hover:border-red-500/50 transition-all duration-300 space-y-4 group relative overflow-hidden"
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  setSelectedEmergency(svc.id);
+                  setSuccessBookingId(null);
+                  document.getElementById('emergency-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedEmergency(svc.id);
+                    setSuccessBookingId(null);
+                    document.getElementById('emergency-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }
+                }}
+                className="p-6 rounded-2xl bg-slate-950 border border-slate-800 hover:border-red-500/50 transition-all duration-300 space-y-4 group relative overflow-hidden cursor-pointer"
               >
                 <div className="flex items-center justify-between">
                   <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 group-hover:scale-110 transition-transform">
@@ -318,6 +348,7 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
 
                 <a
                   href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
+                  onClick={(e) => e.stopPropagation()}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-red-400 hover:text-red-300 transition-colors pt-2 cursor-pointer"
                 >
                   <span>Request Emergency Technician</span>
@@ -474,6 +505,35 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
                   />
                 </div>
 
+                {submitError && (
+                  <div className="p-4 bg-red-950/70 border border-red-500/50 rounded-2xl space-y-3">
+                    <p className="text-xs font-bold text-red-200 flex items-start gap-2">
+                      <AlertTriangle size={16} className="text-red-400 shrink-0 mt-0.5" />
+                      <span>{submitError}</span>
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-2.5">
+                      {fallbackWaUrl && (
+                        <a
+                          href={fallbackWaUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all"
+                        >
+                          <MessageSquare size={15} />
+                          <span>Send on WhatsApp Directly</span>
+                        </a>
+                      )}
+                      <a
+                        href={`tel:+91${primaryPhone || '7500012911'}`}
+                        className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all"
+                      >
+                        <PhoneCall size={15} />
+                        <span>Call +91 {primaryPhone || '7500012911'}</span>
+                      </a>
+                    </div>
+                  </div>
+                )}
+
                 <button
                   type="submit"
                   disabled={isSubmitting}
@@ -566,6 +626,7 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
       </div>
 
     </div>
+    </>
   );
 };
 

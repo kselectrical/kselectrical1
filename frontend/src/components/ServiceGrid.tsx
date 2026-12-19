@@ -224,8 +224,11 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
                         key={service.id} 
                         className="flex flex-col sm:flex-row justify-between border-b border-gray-100 last:border-0 pb-6 last:pb-0 font-sans"
                       >
-                        {/* Details Block (Left) */}
-                        <div className="flex-1 text-left pr-2 space-y-2">
+                        {/* Details Block (Left) — entire text block opens service details */}
+                        <Link
+                          to={serviceDetailUrl}
+                          className="flex-1 text-left pr-2 space-y-2 block cursor-pointer group/title"
+                        >
                           
                           {/* Offer tags & Package tags */}
                           <div className="flex items-center space-x-2 select-none">
@@ -242,14 +245,9 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
                             )}
                           </div>
 
-                          <Link
-                            to={serviceDetailUrl}
-                            className="group/title block cursor-pointer"
-                          >
-                            <h3 className="font-extrabold text-gray-900 group-hover/title:text-brand-orange text-sm md:text-base leading-tight transition-colors">
-                              {service.name}
-                            </h3>
-                          </Link>
+                          <h3 className="font-extrabold text-gray-900 group-hover/title:text-brand-orange text-sm md:text-base leading-tight transition-colors">
+                            {service.name}
+                          </h3>
                           
                           {/* Rating Row */}
                           <div className="flex items-center space-x-1.5 text-xs text-gray-500 font-semibold select-none">
@@ -277,14 +275,11 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
                             {service.description}
                           </p>
 
-                          {/* View details link */}
-                          <Link
-                            to={serviceDetailUrl}
-                            className="text-xs text-brand-orange hover:text-brand-orange-dark font-extrabold hover:underline cursor-pointer flex items-center space-x-0.5 select-none"
-                          >
+                          {/* View details cue */}
+                          <span className="text-xs text-brand-orange group-hover/title:text-brand-orange-dark font-extrabold group-hover/title:underline inline-flex items-center space-x-0.5 select-none">
                             <span>View details</span>
-                          </Link>
-                        </div>
+                          </span>
+                        </Link>
 
                         {/* Image Block & Action Button (Right) */}
                         <div className="relative w-24 h-24 md:w-28 md:h-28 shrink-0 mx-auto sm:mx-0 mt-4 sm:mt-0 ml-0 sm:ml-4 select-none">
