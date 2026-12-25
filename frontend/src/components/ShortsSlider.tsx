@@ -74,9 +74,7 @@ export const ShortsSlider: React.FC = () => {
           setVideos([]);
           return;
         }
-        const shortsOnly = list.filter((v) => v.isShort);
-        const ordered = shortsOnly.length >= 2 ? shortsOnly : list;
-        setVideos(ordered.slice(0, 10));
+        setVideos(list.slice(0, 10));
         setActiveIndex(0);
         setIsMuted(true);
       })
@@ -130,7 +128,10 @@ export const ShortsSlider: React.FC = () => {
       }
     });
 
-    setActiveIndex(closestIdx);
+    setActiveIndex((prev) => {
+      if (prev !== closestIdx) setIsMuted(true);
+      return closestIdx;
+    });
   }, [videos.length]);
 
   const scrollToSlide = (index: number) => {
@@ -138,7 +139,10 @@ export const ShortsSlider: React.FC = () => {
     const card = cardRefs.current[clamped];
     if (card) {
       card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      setActiveIndex(clamped);
+      setActiveIndex((prev) => {
+        if (prev !== clamped) setIsMuted(true);
+        return clamped;
+      });
     }
   };
 
@@ -148,7 +152,10 @@ export const ShortsSlider: React.FC = () => {
       window.clearTimeout(hoverTimerRef.current);
     }
     hoverTimerRef.current = window.setTimeout(() => {
-      setActiveIndex(idx);
+      setActiveIndex((prev) => {
+        if (prev !== idx) setIsMuted(true);
+        return idx;
+      });
     }, 150);
   };
 
@@ -315,9 +322,10 @@ export const ShortsSlider: React.FC = () => {
                     {shouldAutoplayMuted ? (
                       <>
                         <iframe
+                          key={`card-player-${video.id}`}
                           ref={activeIframeRef}
                           title={video.title}
-                          src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0&mute=1&autoplay=1&playsinline=1&controls=0&loop=1&playlist=${video.id}&enablejsapi=1${originParam}`}
+                          src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&mute=1&playsinline=1&loop=1&playlist=${video.id}&rel=0&modestbranding=1&enablejsapi=1&controls=0${originParam}`}
                           className="w-full h-full border-0 pointer-events-none"
                           allow="autoplay; encrypted-media; picture-in-picture"
                           loading="lazy"
@@ -404,8 +412,9 @@ export const ShortsSlider: React.FC = () => {
 
             <div className="aspect-[9/16] max-h-[70vh] mx-auto w-full bg-black">
               <iframe
+                key={`modal-player-${modalVideo.id}`}
                 title={modalVideo.title}
-                src={`https://www.youtube-nocookie.com/embed/${modalVideo.id}?rel=0&autoplay=1&playsinline=1`}
+                src={`https://www.youtube-nocookie.com/embed/${modalVideo.id}?autoplay=1&playsinline=1&loop=1&playlist=${modalVideo.id}&rel=0&modestbranding=1`}
                 className="w-full h-full border-0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
