@@ -78,6 +78,7 @@ const BlogPostPage = lazyWithRetry(() => import('./pages/BlogPostPage').then(m =
 const VideosPage = lazyWithRetry(() => import('./pages/VideosPage'), 'VideosPage');
 const CareersPage = lazyWithRetry(() => import('./pages/CareersPage').then(m => ({ default: m.CareersPage })), 'CareersPage');
 const AntiDiscriminationPage = lazyWithRetry(() => import('./pages/AntiDiscriminationPage').then(m => ({ default: m.AntiDiscriminationPage })), 'AntiDiscriminationPage');
+const PariChowkSurajpurPage = lazyWithRetry(() => import('./pages/PariChowkSurajpurPage').then(m => ({ default: m.PariChowkSurajpurPage })), 'PariChowkSurajpurPage');
 
 // Service Pages - Lazy loaded
 const ACService = lazyWithRetry(() => import('./pages/services/ACService'), 'ACService');
@@ -1457,6 +1458,10 @@ const App: React.FC = () => {
             <Route path="/404" element={<NotFound />} />
             <Route path="*" element={<NotFound />} />
           </Route>
+
+          {/* Standalone Dedicated Area Technician Page (isolated from MainLayout / HomePage) */}
+          <Route path="/pari-chowk-surajpur" element={<PariChowkSurajpurPage />} />
+          <Route path="/surajpur-pari-chowk" element={<Navigate to="/pari-chowk-surajpur" replace />} />
 
           {/* Standalone Admin Login Page */}
           <Route path="/admin/login" element={

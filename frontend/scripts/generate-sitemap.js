@@ -25,6 +25,7 @@ const staticRoutes = [
   '/anti-discrimination',
   '/emergency-electrician',
   '/we-serve',
+  '/pari-chowk-surajpur',
   '/book',
   '/shop'
 ];
