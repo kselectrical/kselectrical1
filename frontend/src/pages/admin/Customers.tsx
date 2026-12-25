@@ -231,7 +231,11 @@ export const Customers: React.FC<CustomersProps> = ({
                         <div className="flex items-center space-x-3">
                           <div className="w-10 h-10 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 select-none shadow-xs flex items-center justify-center font-black text-slate-700 text-sm">
                             {c.photoUrl && c.photoUrl !== '/profile.webp' ? (
-                              <img src={getAssetPath(c.photoUrl)} alt={c.name} className="w-full h-full object-cover" />
+                              <img src={getAssetPath(c.photoUrl)} alt={c.name} className="w-full h-full object-cover" 
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
                             ) : (
                               <span>{(c.name || 'C').charAt(0).toUpperCase()}</span>
                             )}
@@ -379,7 +383,7 @@ export const Customers: React.FC<CustomersProps> = ({
 
       {/* ── Detailed Customer History Modal ── */}
       {selectedCustomer && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 bg-black/60 md:backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-hidden flex flex-col shadow-2xl border border-slate-200 text-left">
             
             {/* Modal Header */}

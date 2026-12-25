@@ -68,7 +68,7 @@ export const PhoneRequiredModal: React.FC<PhoneRequiredModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+      className="fixed inset-0 bg-slate-950/75 md:backdrop-blur-sm flex items-center justify-center z-[100] p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="phone-required-title"
@@ -89,7 +89,11 @@ export const PhoneRequiredModal: React.FC<PhoneRequiredModalProps> = ({
         {/* Verified Google Identity Badge */}
         <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center gap-3">
           {photoUrl && photoUrl !== '/profile.webp' ? (
-            <img src={photoUrl} alt={name} className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />
+            <img src={photoUrl} alt={name} className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" 
+                  decoding="async"
+                  loading="lazy"
+                  width={96}
+                  height={96} />
           ) : (
             <div className="w-9 h-9 rounded-full bg-brand-blue text-white font-black text-sm flex items-center justify-center shrink-0 uppercase">
               {(name || 'C').charAt(0)}

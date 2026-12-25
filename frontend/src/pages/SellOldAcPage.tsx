@@ -294,11 +294,13 @@ export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) 
                   height={450}
                   onError={(e) => {
                     e.currentTarget.onerror = null;
-                    e.currentTarget.src = '/images/old-ac-scrap-buyer.jpg';
+                    e.currentTarget.src = '/hero_technician.webp';
                   }}
+                
+                  decoding="async"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
-                <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between bg-slate-900/90 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/15">
+                <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between bg-slate-900/90 md:backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/15">
                   <div className="flex items-center gap-2">
                     <MapPin size={16} className="text-red-400" />
                     <span className="text-xs font-bold text-white">Gaur City 1 &amp; 2, Greater Noida West</span>
@@ -618,7 +620,7 @@ export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) 
       </section>
 
       {/* STICKY BOTTOM ACTION BAR ON MOBILE */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-2xl p-2.5 px-3 flex items-center gap-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white/95 md:backdrop-blur-md border-t border-gray-200 shadow-2xl p-2.5 px-3 flex items-center gap-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <a 
           href={`tel:+91${primaryPhone}`}
           className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold py-3 px-2 rounded-xl shadow-sm text-xs sm:text-sm transition-all"

@@ -257,7 +257,9 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
                                 target.src = getAssetPath(getSmartServiceFallbackImage(service.name, service.category));
                               }}
                               className="w-full h-full object-cover group-hover/img:scale-110 transition-transform duration-300"
-                            />
+                            
+                  decoding="async"
+                />
                           </Link>
                           
                           {/* OVERLAY ADD BUTTON */}

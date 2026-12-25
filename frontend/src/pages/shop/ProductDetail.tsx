@@ -173,7 +173,11 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ isLoggedIn }) => {
                       src={activeImg} 
                       alt={product.name}
                       className="max-h-72 object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-105"
-                    />
+                    
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
                   </div>
 
                   {allImgs.length > 1 && (
@@ -189,7 +193,11 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ isLoggedIn }) => {
                               : 'border-gray-200 opacity-70 hover:opacity-100 hover:border-gray-400'
                           }`}
                         >
-                          <img src={img} alt="" className="w-full h-full object-contain rounded-lg" />
+                          <img src={img} alt="" className="w-full h-full object-contain rounded-lg" 
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
                         </button>
                       ))}
                     </div>

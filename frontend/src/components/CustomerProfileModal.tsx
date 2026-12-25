@@ -46,7 +46,7 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 bg-black/60 md:backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
       {/* Backdrop Close click */}
       <div className="absolute inset-0" onClick={onClose} />
 

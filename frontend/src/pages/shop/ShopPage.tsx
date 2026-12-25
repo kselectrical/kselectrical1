@@ -94,7 +94,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({ isLoggedIn }) => {
           </p>
           {/* Search */}
           <div className="mt-5 max-w-xl">
-            <div className="flex bg-white/15 backdrop-blur border border-white/20 rounded-xl overflow-hidden focus-within:border-white/40 transition-all">
+            <div className="flex bg-white/15 md:backdrop-blur border border-white/20 rounded-xl overflow-hidden focus-within:border-white/40 transition-all">
               <div className="flex items-center px-3 text-white/60">
                 <Search size={17} />
               </div>
@@ -221,7 +221,10 @@ const ProductCard: React.FC<{
             alt={product.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             loading="lazy"
-          />
+          
+                  decoding="async"
+                  width={400}
+                  height={300} />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-4xl">📦</div>
         )}

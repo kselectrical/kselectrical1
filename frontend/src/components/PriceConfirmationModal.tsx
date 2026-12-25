@@ -15,7 +15,7 @@ export const PriceConfirmationModal: React.FC<PriceConfirmationModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 md:backdrop-blur-sm animate-in fade-in duration-200">
       <div
         className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-amber-200 overflow-hidden transform animate-in zoom-in-95 duration-200 text-left font-sans"
         onClick={(e) => e.stopPropagation()}

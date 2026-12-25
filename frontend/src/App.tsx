@@ -994,7 +994,11 @@ const App: React.FC = () => {
           <div class="header-bar" style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #2563eb; padding-bottom: 12px; margin-bottom: 15px; position: relative;">
             <div style="display: flex; gap: 14px; text-align: left; max-width: 65%;">
               <div style="width: 52px; height: 52px; border-radius: 50%; overflow: hidden; border: 1.5px solid #2563eb; display: flex; align-items: center; justify-content: center; background: #f9fafb; flex-shrink: 0; margin-top: 2px;">
-                <img src="${getAssetPath(businessConfigState.logoUrl)}" alt="${escapeHtml(businessConfigState.name)} Logo" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; var s=document.createElement('span'); s.innerText='KS'; s.style.fontWeight='900'; s.style.color='#2563eb'; s.style.fontSize='16px'; this.parentElement.appendChild(s);" />
+                <img src="${getAssetPath(businessConfigState.logoUrl)}" alt="${escapeHtml(businessConfigState.name)} Logo" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; var s=document.createElement('span'); s.innerText='KS'; s.style.fontWeight='900'; s.style.color='#2563eb'; s.style.fontSize='16px'; this.parentElement.appendChild(s);" 
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
               </div>
               <div>
                 <div style="font-size: 20px; font-weight: 900; color: #1e3a8a; letter-spacing: -0.025em; line-height: 1.1;">${escapeHtml(businessConfigState.name)}</div>

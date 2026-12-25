@@ -186,13 +186,17 @@ export const CustomerLoginPage: React.FC<CustomerLoginPageProps> = ({
       <div className="w-full max-w-md relative z-10">
         {/* Logo & Brand */}
         <div className="text-center mb-8">
-          <img src="/log.webp" alt="KS Electrical" className="h-12 mx-auto mb-4 drop-shadow-lg" />
+          <img src="/log.webp" alt="KS Electrical" className="h-12 mx-auto mb-4 drop-shadow-lg" 
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
           <h1 className="text-2xl font-black text-white tracking-tight">KS Electrical &amp; AC Services</h1>
           <p className="text-blue-300 text-sm mt-1">Customer Portal — Verified Google Sign-In</p>
         </div>
 
         {/* Login Card */}
-        <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 shadow-2xl">
+        <div className="bg-white/10 md:backdrop-blur-md border border-white/20 rounded-2xl p-6 shadow-2xl">
           {/* Trust Badges */}
           <div className="flex justify-center gap-4 mb-6">
             <div className="flex items-center gap-1 text-green-400 text-xs font-semibold">

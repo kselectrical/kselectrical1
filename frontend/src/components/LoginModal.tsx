@@ -196,7 +196,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 bg-black/60 md:backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
     >

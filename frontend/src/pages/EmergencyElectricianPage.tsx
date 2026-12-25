@@ -658,7 +658,7 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
       </section>
 
       {/* BOTTOM FLOATING SOS CALL BAR */}
-      <div className="sticky bottom-0 z-50 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 p-3.5 px-4 shadow-2xl">
+      <div className="sticky bottom-0 z-50 bg-slate-900/95 md:backdrop-blur-md border-t border-slate-800 p-3.5 px-4 shadow-2xl">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
           <div className="hidden sm:flex items-center gap-2.5 text-xs">
             <span className="w-3 h-3 rounded-full bg-red-500 animate-ping" />

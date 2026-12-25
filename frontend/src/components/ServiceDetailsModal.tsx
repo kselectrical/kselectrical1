@@ -60,7 +60,7 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
   if (!isOpen || !service) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 bg-black/60 md:backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
       
       {/* Background click to close */}
       <div className="absolute inset-0" onClick={onClose} />
@@ -204,7 +204,10 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
                 alt="Verified Technician" 
                 loading="lazy"
                 className="w-full h-full object-cover"
-              />
+              
+                  decoding="async"
+                  width={400}
+                  height={300} />
             </div>
           </div>
 

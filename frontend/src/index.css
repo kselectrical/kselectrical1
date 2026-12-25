@@ -77,7 +77,7 @@
 
 @layer components {
   .ui-card {
-    @apply rounded-lg border border-[#e2e8f0] bg-white backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300;
+    @apply rounded-lg border border-[#e2e8f0] bg-white md:backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300;
   }
 
   .ui-card-hover {
@@ -180,7 +180,7 @@
   }
 
   .ui-surface {
-    @apply border border-[#e2e8f0] bg-white/90 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300;
+    @apply border border-[#e2e8f0] bg-white/95 md:bg-white/90 md:backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300;
   }
 
   .ui-link {

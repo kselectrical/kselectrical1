@@ -20,13 +20,26 @@
       });
     </script>
 
-    <!-- Microsoft Clarity -->
+    <!-- Microsoft Clarity (Deferred until load+2.5s or first interaction to protect LCP/INP) -->
     <script type="text/javascript">
-      (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-      })(window, document, "clarity", "script", "ycyiblzsd2");
+      (function () {
+        var clarityLoaded = false;
+        function loadClarity() {
+          if (clarityLoaded) return;
+          clarityLoaded = true;
+          (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "ycyiblzsd2");
+        }
+        window.addEventListener('load', function () {
+          setTimeout(loadClarity, 2500);
+        }, { once: true });
+        ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
+          window.addEventListener(evt, loadClarity, { once: true, passive: true });
+        });
+      })();
     </script>
     
     <!-- Prevent Stale HTML Caching (Fixes Blank Page Issues) -->
@@ -254,27 +267,14 @@
         "serviceArea": [
           { "@type": "AdministrativeArea", "name": "Gaur City 1" },
           { "@type": "AdministrativeArea", "name": "Gaur City 2" },
-          { "@type": "AdministrativeArea", "name": "Char Murti Chowk / Gaur Chowk" },
-          { "@type": "AdministrativeArea", "name": "Ek Murti Chowk / Buddha Chowk" },
-          { "@type": "AdministrativeArea", "name": "Noida Extension" },
           { "@type": "AdministrativeArea", "name": "Greater Noida West" },
-          { "@type": "AdministrativeArea", "name": "Supertech Eco Village 1, 2, 3" },
-          { "@type": "AdministrativeArea", "name": "Panchsheel Greens 1 & 2" },
-          { "@type": "AdministrativeArea", "name": "Cherry County" },
-          { "@type": "AdministrativeArea", "name": "Ace City & Ace Divino" },
-          { "@type": "AdministrativeArea", "name": "Arihant Arden & Ambar" },
-          { "@type": "AdministrativeArea", "name": "Nirala Estate & Nirala Aspire" },
-          { "@type": "AdministrativeArea", "name": "Mahagun Mywoods" },
-          { "@type": "AdministrativeArea", "name": "Gaur Saundaryam" },
-          { "@type": "AdministrativeArea", "name": "Stellar Jeevan" },
-          { "@type": "AdministrativeArea", "name": "Trident Embassy" },
-          { "@type": "AdministrativeArea", "name": "Hawelia Valencia Homes" },
+          { "@type": "AdministrativeArea", "name": "Noida Extension" },
+          { "@type": "AdministrativeArea", "name": "Char Murti" },
+          { "@type": "AdministrativeArea", "name": "Ek Murti" },
           { "@type": "AdministrativeArea", "name": "Crossings Republik" },
-          { "@type": "AdministrativeArea", "name": "Ghaziabad" },
-          { "@type": "AdministrativeArea", "name": "Indirapuram" },
-          { "@type": "AdministrativeArea", "name": "Vasundhara" },
-          { "@type": "AdministrativeArea", "name": "Vaishali" },
-          { "@type": "AdministrativeArea", "name": "Raj Nagar Extension" }
+          { "@type": "AdministrativeArea", "name": "Eco Village" },
+          { "@type": "AdministrativeArea", "name": "Panchsheel Greens" },
+          { "@type": "AdministrativeArea", "name": "Ghaziabad" }
         ],
         "aggregateRating": {
           "@type": "AggregateRating",

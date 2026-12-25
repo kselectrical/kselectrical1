@@ -66,7 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       {/* Desktop and Mobile Navigation - Slim & Compact Single Row */}
-      <nav className="fixed top-0 left-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-neutral-200/70 shadow-xs transition-all duration-200">
+      <nav className="fixed top-0 left-0 z-50 w-full bg-white/95 md:backdrop-blur-md border-b border-neutral-200/70 shadow-xs transition-all duration-200">
         <div className="px-3 sm:px-5 lg:px-6 mx-auto max-w-7xl">
           <div className="flex items-center justify-between h-14 gap-2 sm:gap-4">
             
@@ -93,6 +93,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     target.onerror = null;
                     target.src = '/log.png';
                   }}
+                
+                  decoding="async"
                 />
               </div>
 
@@ -281,7 +283,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* MOBILE SLIDE-DOWN MENU DRAWER */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed top-[56px] left-0 right-0 bottom-16 bg-white/98 backdrop-blur-xl p-5 z-40 overflow-y-auto shadow-2xl border-b border-neutral-200/80 transition-all duration-300">
+        <div className="lg:hidden fixed top-[56px] left-0 right-0 bottom-16 bg-white/98 md:backdrop-blur-xl p-5 z-40 overflow-y-auto shadow-2xl border-b border-neutral-200/80 transition-all duration-300">
           <div className="space-y-4">
             <div className="border-b pb-4">
               <div className="flex items-center justify-between mb-2">
@@ -409,7 +411,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* MOBILE STICKY BOTTOM NAVIGATION BAR */}
       {!location.pathname.startsWith('/blog/') && !location.pathname.startsWith('/sell-old-ac') && !location.pathname.startsWith('/ac-on-rent') && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-md border-t border-slate-200/50 px-4 py-3 z-50">
+        <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 md:backdrop-blur-md border-t border-slate-200/50 px-4 py-3 z-50">
           <div className="flex justify-around">
             <Link
               to="/"

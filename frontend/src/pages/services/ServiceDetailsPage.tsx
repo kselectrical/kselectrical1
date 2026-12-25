@@ -198,6 +198,10 @@ export const ServiceDetailsPage: React.FC<ServiceDetailsPageProps> = ({
                     }
                   }}
                   className="w-full h-full object-cover"
+                
+                  decoding="async"
+                  width={400}
+                  height={300}
                 />
               ) : null}
               <div 

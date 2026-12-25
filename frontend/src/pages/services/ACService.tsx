@@ -491,7 +491,7 @@ export const ACService: React.FC<ACServiceProps> = ({
       </section>
 
       {/* PART 1: Sub-category Quick Jump Links */}
-      <div className="sticky top-14 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 font-sans">
+      <div className="sticky top-14 z-30 bg-white/95 md:backdrop-blur-md border-b border-slate-200 px-4 py-3 font-sans">
         <div className="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar">
           <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 shrink-0 mr-1 hidden sm:inline">
             Jump to:

@@ -45,7 +45,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       {/* Mobile Sidebar Overlay Backdrop with Blur */}
       {isSidebarOpen && (
         <div 
-          className="fixed inset-0 bg-slate-950/45 backdrop-blur-xs z-45 md:hidden transition-opacity duration-250"
+          className="fixed inset-0 bg-slate-950/75 md:bg-slate-950/45 md:backdrop-blur-xs z-45 md:hidden transition-opacity duration-250"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}

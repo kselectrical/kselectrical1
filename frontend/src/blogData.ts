@@ -144,19 +144,19 @@ const staticBlogPosts: BlogPost[] = [
     <span>🛡️ KS Electrical विश्वसनीयता एवं त्वरित सेवा गारंटी</span>
   </div>
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-    <div class="flex items-center gap-2.5 bg-white/10 backdrop-blur-sm p-3 rounded-xl border border-white/10">
+    <div class="flex items-center gap-2.5 bg-white/10 md:backdrop-blur-sm p-3 rounded-xl border border-white/10">
       <span class="text-emerald-400 text-base font-black shrink-0">✓</span>
       <span class="text-xs font-bold text-gray-100 leading-snug">
         Gaur City & Noida Extension में <strong class="text-emerald-300">45 मिनट</strong> के भीतर डोरस्टेप सर्विस
       </span>
     </div>
-    <div class="flex items-center gap-2.5 bg-white/10 backdrop-blur-sm p-3 rounded-xl border border-white/10">
+    <div class="flex items-center gap-2.5 bg-white/10 md:backdrop-blur-sm p-3 rounded-xl border border-white/10">
       <span class="text-emerald-400 text-base font-black shrink-0">✓</span>
       <span class="text-xs font-bold text-gray-100 leading-snug">
         <strong class="text-emerald-300">30 दिन</strong> की सर्विस वारंटी और ओरिजिनल स्पेयर पार्ट्स
       </span>
     </div>
-    <div class="flex items-center gap-2.5 bg-white/10 backdrop-blur-sm p-3 rounded-xl border border-white/10">
+    <div class="flex items-center gap-2.5 bg-white/10 md:backdrop-blur-sm p-3 rounded-xl border border-white/10">
       <span class="text-amber-400 text-base font-black shrink-0">✓</span>
       <span class="text-xs font-bold text-gray-100 leading-snug">
         Google पर <strong class="text-amber-300">4.8★</strong> प्रमाणित रेटिंग
@@ -234,19 +234,19 @@ const staticBlogPosts: BlogPost[] = [
     <span>🛡️ KS Electrical विश्वसनीयता एवं त्वरित सेवा गारंटी</span>
   </div>
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-    <div class="flex items-center gap-2.5 bg-white/10 backdrop-blur-sm p-3 rounded-xl border border-white/10">
+    <div class="flex items-center gap-2.5 bg-white/10 md:backdrop-blur-sm p-3 rounded-xl border border-white/10">
       <span class="text-emerald-400 text-base font-black shrink-0">✓</span>
       <span class="text-xs font-bold text-gray-100 leading-snug">
         Gaur City & Noida Extension में <strong class="text-emerald-300">45 मिनट</strong> के भीतर डोरस्टेप सर्विस
       </span>
     </div>
-    <div class="flex items-center gap-2.5 bg-white/10 backdrop-blur-sm p-3 rounded-xl border border-white/10">
+    <div class="flex items-center gap-2.5 bg-white/10 md:backdrop-blur-sm p-3 rounded-xl border border-white/10">
       <span class="text-emerald-400 text-base font-black shrink-0">✓</span>
       <span class="text-xs font-bold text-gray-100 leading-snug">
         <strong class="text-emerald-300">30 दिन</strong> की सर्विस वारंटी और ओरिजिनल स्पेयर पार्ट्स
       </span>
     </div>
-    <div class="flex items-center gap-2.5 bg-white/10 backdrop-blur-sm p-3 rounded-xl border border-white/10">
+    <div class="flex items-center gap-2.5 bg-white/10 md:backdrop-blur-sm p-3 rounded-xl border border-white/10">
       <span class="text-amber-400 text-base font-black shrink-0">✓</span>
       <span class="text-xs font-bold text-gray-100 leading-snug">
         Google पर <strong class="text-amber-300">4.8★</strong> प्रमाणित रेटिंग

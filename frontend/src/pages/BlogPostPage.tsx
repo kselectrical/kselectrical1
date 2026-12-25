@@ -125,7 +125,10 @@ export const BlogPostPage: React.FC = () => {
             alt={post.title} 
             loading="lazy"
             className="w-full h-full object-cover"
-          />
+          
+                  decoding="async"
+                  width={400}
+                  height={300} />
         </div>
 
         {/* Main Content Layout with Sidebar */}
@@ -182,7 +185,7 @@ export const BlogPostPage: React.FC = () => {
 
       {/* FLOATING MOBILE BOTTOM BAR (Sticky Bottom Action Bar) */}
       {(post.showStickyMobileBar || post.slug === 'why-ac-cooling-drops') && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-2xl p-2.5 px-3 flex items-center gap-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white/95 md:backdrop-blur-md border-t border-gray-200 shadow-2xl p-2.5 px-3 flex items-center gap-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
           <a 
             href={`tel:+91${phone}`}
             className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold py-3 px-2 rounded-xl shadow-sm text-xs sm:text-sm transition-all"

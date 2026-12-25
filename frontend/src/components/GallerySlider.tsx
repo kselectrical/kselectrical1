@@ -157,7 +157,8 @@ export const GallerySlider: React.FC = () => {
                 width={960}
                 height={540}
                 className="w-full h-full object-cover brightness-[0.7]"
-              />
+              
+                  decoding="async" />
               
               {/* Bottom Caption Overlay */}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6 sm:p-8 text-left z-20 flex flex-col justify-end">
@@ -179,7 +180,7 @@ export const GallerySlider: React.FC = () => {
         <button
           type="button"
           onClick={handlePrev}
-          className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/40 text-white p-2 rounded-full backdrop-blur-xs transition z-30 opacity-0 group-hover:opacity-100 hidden md:block"
+          className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/40 text-white p-2 rounded-full md:backdrop-blur-xs transition z-30 opacity-0 group-hover:opacity-100 hidden md:block"
           aria-label="Previous Slide"
         >
           <ChevronLeft size={24} />
@@ -187,7 +188,7 @@ export const GallerySlider: React.FC = () => {
         <button
           type="button"
           onClick={handleNext}
-          className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/40 text-white p-2 rounded-full backdrop-blur-xs transition z-30 opacity-0 group-hover:opacity-100 hidden md:block"
+          className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/40 text-white p-2 rounded-full md:backdrop-blur-xs transition z-30 opacity-0 group-hover:opacity-100 hidden md:block"
           aria-label="Next Slide"
         >
           <ChevronRight size={24} />

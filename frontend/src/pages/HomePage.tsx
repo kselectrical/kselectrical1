@@ -381,9 +381,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                 width={672}
                 height={378}
                 onError={(e) => { e.currentTarget.style.display = 'none'; }}
-              />
+              
+                  decoding="async"
+                />
               <div className="absolute inset-0 bg-gradient-to-t from-gray-50/80 via-transparent pointer-events-none" />
-              <div className="absolute bottom-4 left-4 z-10 flex items-center gap-2 bg-white/80 backdrop-blur rounded-lg px-3 py-1.5 shadow-sm">
+              <div className="absolute bottom-4 left-4 z-10 flex items-center gap-2 bg-white/95 md:bg-white/80 md:backdrop-blur rounded-lg px-3 py-1.5 shadow-sm">
                 <MapPin size={16} className="text-red-500" />
                 <span className="text-sm font-medium text-gray-800">Serving Gaur City &amp; Noida Extension</span>
               </div>
@@ -483,7 +485,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = getAssetPath('/log.webp');
                       }}
-                    />
+                    
+                  decoding="async"
+                />
                   </div>
                   <div className="absolute -bottom-1 -right-1 bg-emerald-500 text-white rounded-full p-1 border-2 border-slate-950 shadow-md" title="Verified Owner">
                     <CheckCircle2 size={14} className="fill-emerald-500 text-white" />
@@ -745,7 +749,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-orange-600 via-amber-600 to-red-600 text-white p-6 sm:p-8 shadow-xl border border-orange-400/30 mb-10">
                 <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
                   <div className="space-y-3 text-left">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-black uppercase tracking-wider">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 md:backdrop-blur-md text-white text-xs font-black uppercase tracking-wider">
                       <span>Winter Special 2026-27</span>
                       <span className="bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full text-[10px] font-black">30-MIN ARRIVAL</span>
                     </div>
@@ -772,7 +776,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     </a>
                     <Link 
                       to="/services/geyser-service"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-slate-950/40 hover:bg-slate-950/60 border border-white/30 text-white font-black rounded-2xl text-xs sm:text-sm backdrop-blur-md transition-all"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-slate-950/90 md:bg-slate-950/40 hover:bg-slate-950/60 border border-white/30 text-white font-black rounded-2xl text-xs sm:text-sm md:backdrop-blur-md transition-all"
                     >
                       <span>Book Geyser Service →</span>
                     </Link>
@@ -817,7 +821,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                               e.currentTarget.onerror = null;
                               e.currentTarget.src = getAssetPath('/hero_technician.webp');
                             }}
-                          />
+                          
+                  decoding="async"
+                />
                         </div>
                         <span className="text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 border border-blue-100 select-none">
                           {card.responseTime} Dispatch
@@ -871,9 +877,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                         height={300}
                         onError={(e) => {
                           e.currentTarget.onerror = null;
-                          e.currentTarget.src = '/images/old-ac-scrap-buyer.jpg';
+                          e.currentTarget.src = '/hero_technician.webp';
                         }}
-                      />
+                      
+                  decoding="async"
+                />
                     </div>
                     <div className="absolute top-3 left-3 bg-amber-400 text-slate-950 text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow">
                       Best Rate Guarantee
@@ -971,7 +979,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 width={576}
                 height={360}
                 className="absolute inset-0 w-full h-full object-cover select-none"
-              />
+              
+                  decoding="async" />
 
               {/* After Image */}
               <div
@@ -986,7 +995,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                   height={360}
                   className="absolute inset-0 w-full h-full object-cover select-none"
                   style={{ width: '100%', maxWidth: 'none', transform: `translateX(-${sliderPosition}%)` }}
-                />
+                
+                  decoding="async" />
               </div>
 
               {/* Slider Line */}
@@ -1028,7 +1038,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('Hello KS Electrical, I want to book the Annual AC + RO Maintenance Contract (AMC @ ₹1499/yr) for my flat in Gaur City / Noida Extension.')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="block bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
+              className="block bg-white/5 border border-white/10 rounded-2xl p-6 md:backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
             >
               <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-black">
                 ❄️
@@ -1048,7 +1058,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('Hello KS Electrical, I want to book the Annual AC + RO Maintenance Contract (AMC @ ₹1499/yr) for my flat in Gaur City / Noida Extension.')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="block bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
+              className="block bg-white/5 border border-white/10 rounded-2xl p-6 md:backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
             >
               <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-black">
                 💧
@@ -1068,7 +1078,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('Hello KS Electrical, I want to book the Annual AC + RO Maintenance Contract (AMC @ ₹1499/yr) for my flat in Gaur City / Noida Extension.')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="block bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
+              className="block bg-white/5 border border-white/10 rounded-2xl p-6 md:backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
             >
               <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-black">
                 ⚡

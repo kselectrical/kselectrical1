@@ -206,7 +206,9 @@ export const VideosPage: React.FC = () => {
                             target.src = fallback;
                           }
                         }}
-                      />
+                      
+                  decoding="async"
+                />
                       <div className="absolute inset-0 bg-slate-950/15 group-hover:bg-slate-950/30 transition-colors flex items-center justify-center">
                         <span className="w-12 h-12 rounded-full bg-red-600/95 group-hover:bg-red-700 text-white flex items-center justify-center shadow-lg transition-transform duration-200 group-hover:scale-110">
                           <Play size={22} className="fill-white ml-0.5" />
@@ -263,7 +265,7 @@ export const VideosPage: React.FC = () => {
       {/* Inline Video Player Modal */}
       {activeVideo && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/80 md:backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label={activeVideo.title}

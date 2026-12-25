@@ -319,7 +319,11 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
                     <span className="text-[9px] font-black text-slate-500 uppercase tracking-wider">Before Service</span>
                     <div className="aspect-square bg-slate-50 border border-dashed border-slate-250 rounded-2xl overflow-hidden flex flex-col items-center justify-center relative select-none">
                       {activeWorkflow.beforePhoto ? (
-                        <img src={activeWorkflow.beforePhoto} className="w-full h-full object-cover" alt="Before" />
+                        <img src={activeWorkflow.beforePhoto} className="w-full h-full object-cover" alt="Before" 
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
                       ) : (
                         <label className="text-[10px] text-blue-600 font-black cursor-pointer uppercase flex flex-col items-center space-y-1">
                           <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => handlePhotoFileChange(e, 'before')} />
@@ -335,7 +339,11 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
                     <span className="text-[9px] font-black text-slate-500 uppercase tracking-wider">After Service</span>
                     <div className="aspect-square bg-slate-50 border border-dashed border-slate-250 rounded-2xl overflow-hidden flex flex-col items-center justify-center relative select-none">
                       {activeWorkflow.afterPhoto ? (
-                        <img src={activeWorkflow.afterPhoto} className="w-full h-full object-cover" alt="After" />
+                        <img src={activeWorkflow.afterPhoto} className="w-full h-full object-cover" alt="After" 
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
                       ) : (
                         <label className={`text-[10px] font-black uppercase flex flex-col items-center space-y-1 ${
                           activeWorkflow.beforePhoto ? 'text-blue-600 cursor-pointer' : 'text-slate-400 cursor-not-allowed'
@@ -373,7 +381,11 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
                           src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=7895321472@paytm%26pn=KS%20Electrical%26am=${currentAmount}`} 
                           className="w-full h-full object-contain" 
                           alt="UPI QR Code" 
-                        />
+                        
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
                       </div>
                       <div className="text-center">
                         <span className="text-[10px] text-slate-450 font-bold uppercase">Scan dynamic QR to pay</span>

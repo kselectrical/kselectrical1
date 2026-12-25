@@ -46,7 +46,7 @@ export const BrandModal: React.FC<BrandModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/60 md:backdrop-blur-xs flex items-center justify-center z-50 p-4">
       {/* Modal Card */}
       <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-dropdown animate-in fade-in zoom-in duration-200 text-left font-sans">
         
@@ -116,7 +116,11 @@ export const BrandModal: React.FC<BrandModalProps> = ({
               src="https://images.unsplash.com/photo-1621905252507-b354bc25edac?auto=format&fit=crop&w=250&q=80" 
               alt="Technician Expert" 
               className="w-full h-full object-cover scale-102"
-            />
+            
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
           </div>
         </div>
 

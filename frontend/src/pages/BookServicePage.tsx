@@ -906,7 +906,11 @@ Please confirm technician dispatch. Thank you!`;
                         src={photoBase64}
                         alt="Problem Preview"
                         className="w-20 h-20 object-cover rounded-xl border border-emerald-200 shadow-sm shrink-0"
-                      />
+                      
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
                       <div className="flex-1 min-w-0">
                         <span className="inline-flex items-center gap-1 text-emerald-700 text-xs font-bold uppercase tracking-wider">
                           <CheckCircle2 size={14} /> Image Attached

@@ -346,7 +346,11 @@ export const AdminProducts: React.FC = () => {
                               src={product.imageUrl || '/log.webp'} 
                               alt={product.name} 
                               className="w-10 h-10 rounded-lg object-contain border border-gray-100 bg-gray-50 p-1" 
-                            />
+                            
+                  decoding="async"
+                  loading="lazy"
+                  width={64}
+                  height={64} />
                             <div>
                               <p className="font-bold text-gray-900">{product.name}</p>
                               {product.brand && <p className="text-[10px] text-gray-500">Brand: {product.brand}</p>}
@@ -482,7 +486,11 @@ export const AdminProducts: React.FC = () => {
                     {order.items.map((it, idx) => (
                       <div key={idx} className="flex items-center justify-between text-gray-800">
                         <div className="flex items-center gap-2">
-                          <img src={it.imageUrl || '/log.webp'} alt={it.productName} className="w-8 h-8 object-contain rounded bg-gray-50 border p-1" />
+                          <img src={it.imageUrl || '/log.webp'} alt={it.productName} className="w-8 h-8 object-contain rounded bg-gray-50 border p-1" 
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
                           <div>
                             <p className="font-bold">{it.productName}</p>
                             <p className="text-[10px] text-gray-400">Qty: {it.quantity} × ₹{it.price}</p>
@@ -552,7 +560,11 @@ export const AdminProducts: React.FC = () => {
                             src={order.screenshotUrl} 
                             alt="Payment Proof" 
                             className="w-11 h-11 object-cover rounded-lg border border-blue-300 group-hover:scale-105 transition-transform bg-white" 
-                          />
+                          
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
                           <div className="text-left pr-2">
                             <span className="text-[11px] font-black text-blue-900 block leading-tight">
                               📸 पेमेंट स्क्रीनशॉट प्रमाण
@@ -601,7 +613,7 @@ export const AdminProducts: React.FC = () => {
 
       {/* Add/Edit Form Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/50 md:backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-5 border-b border-gray-100">
               <h2 className="font-black text-gray-900 text-sm">
@@ -767,7 +779,11 @@ export const AdminProducts: React.FC = () => {
                             src={form.images[idx]} 
                             alt={`Preview ${idx+1}`} 
                             className="w-12 h-12 object-contain bg-white rounded-md border border-gray-200 p-0.5" 
-                          />
+                          
+                  decoding="async"
+                  loading="lazy"
+                  width={64}
+                  height={64} />
                           <span className="text-[10px] text-emerald-600 font-bold">✓ इमेज लोड हो गई</span>
                         </div>
                       )}
@@ -845,7 +861,7 @@ export const AdminProducts: React.FC = () => {
       {/* Fullscreen Payment Screenshot Lightbox Modal */}
       {viewingScreenshot && (
         <div 
-          className="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 cursor-pointer animate-fade-in"
+          className="fixed inset-0 bg-black/80 md:backdrop-blur-xs z-50 flex items-center justify-center p-4 cursor-pointer animate-fade-in"
           onClick={() => setViewingScreenshot(null)}
         >
           <div 
@@ -869,7 +885,11 @@ export const AdminProducts: React.FC = () => {
                 src={viewingScreenshot} 
                 alt="Payment Proof Fullscreen" 
                 className="max-w-full max-h-[65vh] object-contain rounded-xl shadow-md bg-white" 
-              />
+              
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
             </div>
 
             <div className="flex items-center justify-center gap-3 pt-1">

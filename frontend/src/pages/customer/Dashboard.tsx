@@ -441,7 +441,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                         {order.items.map((it, idx) => (
                           <div key={idx} className="pt-2 flex items-center justify-between text-slate-800">
                             <div className="flex items-center gap-2">
-                              <img src={it.imageUrl || '/log.webp'} alt={it.productName} className="w-8 h-8 object-contain rounded bg-slate-50 border p-1" />
+                              <img src={it.imageUrl || '/log.webp'} alt={it.productName} className="w-8 h-8 object-contain rounded bg-slate-50 border p-1" 
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
                               <div>
                                 <p className="font-bold">{it.productName}</p>
                                 <p className="text-[10px] text-slate-400">Qty: {it.quantity} × ₹{it.price}</p>
@@ -506,7 +510,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                                 src={order.screenshotUrl} 
                                 alt="Payment Proof" 
                                 className="w-11 h-11 object-cover rounded-lg border border-blue-300 group-hover:scale-105 transition-transform bg-white" 
-                              />
+                              
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
                               <div className="text-left pr-2">
                                 <span className="text-[11px] font-black text-blue-900 block leading-tight">
                                   Payment Screenshot Proof
@@ -726,7 +734,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
       {/* Fullscreen Payment Screenshot Lightbox Modal */}
       {viewingScreenshot && (
         <div 
-          className="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 cursor-pointer animate-fade-in"
+          className="fixed inset-0 bg-black/80 md:backdrop-blur-xs z-50 flex items-center justify-center p-4 cursor-pointer animate-fade-in"
           onClick={() => setViewingScreenshot(null)}
         >
           <div 
@@ -750,7 +758,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                 src={viewingScreenshot} 
                 alt="Payment Proof Fullscreen" 
                 className="max-w-full max-h-[65vh] object-contain rounded-xl shadow-md bg-white" 
-              />
+              
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
             </div>
 
             <div className="flex items-center justify-center gap-3 pt-1">

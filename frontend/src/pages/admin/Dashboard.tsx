@@ -543,7 +543,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       {/* Add Review Modal */}
       {showAddReviewModal && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-slate-900/50 md:backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-xl">
             <div className="flex justify-between items-center">
               <h3 className="text-sm font-black text-slate-900 uppercase">Log Offline Review</h3>

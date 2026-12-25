@@ -482,7 +482,11 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
                         src={item.product.imageUrl || '/log.webp'} 
                         alt={item.product.name}
                         className="w-10 h-10 object-contain rounded-md bg-gray-50 border border-gray-100 p-1" 
-                      />
+                      
+                  decoding="async"
+                  loading="lazy"
+                  width={64}
+                  height={64} />
                       <div>
                         <p className="font-bold text-gray-900 line-clamp-1">{item.product.name}</p>
                         <p className="text-[10px] text-gray-500">Qty: {item.qty} × ₹{item.product.salePrice ?? item.product.price}</p>
@@ -549,7 +553,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
 
       {/* Interactive High-Res UPI Payment Modal Popup */}
       {showUpiModal && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 bg-black/75 md:backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 border border-slate-200 relative animate-scale-up my-6 max-h-[90vh] overflow-y-auto">
             
             {/* Close Button */}
@@ -613,7 +617,12 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
                     alt="Scan High-Res UPI QR Code" 
                     onError={(e) => { (e.target as HTMLImageElement).src = '/upi_qr_poster.jpeg?v=ks2026'; }}
                     className="w-72 h-72 sm:w-80 sm:h-80 object-contain rounded-xl bg-white" 
-                  />
+                  
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300}
+                />
                   
                   {/* Click to Zoom Overlay Button */}
                   <button
@@ -661,7 +670,11 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
                       src={screenshotPreview} 
                       alt="Payment Proof Preview" 
                       className="w-36 h-36 object-contain mx-auto rounded-lg border border-slate-300 shadow-xs bg-white" 
-                    />
+                    
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300} />
                     <span className="text-[11px] text-emerald-700 font-black mt-1 block">Screenshot attached</span>
                   </div>
                 )}
@@ -725,7 +738,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
       {/* Fullscreen Zoomed HD QR Code Modal */}
       {showZoomQr && (
         <div 
-          className="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 cursor-pointer"
+          className="fixed inset-0 bg-black/90 md:backdrop-blur-md z-50 flex items-center justify-center p-4 cursor-pointer"
           onClick={() => setShowZoomQr(false)}
         >
           <div className="bg-white p-6 rounded-3xl max-w-md w-full text-center space-y-4 shadow-2xl relative" onClick={e => e.stopPropagation()}>
@@ -745,7 +758,12 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
                 alt="Zoomed Scan QR Code" 
                 onError={(e) => { (e.target as HTMLImageElement).src = '/upi_qr_poster.jpeg?v=ks2026'; }}
                 className="w-72 h-72 sm:w-96 sm:h-96 object-contain mx-auto rounded-xl bg-white" 
-              />
+              
+                  decoding="async"
+                  loading="lazy"
+                  width={400}
+                  height={300}
+                />
             </div>
 
             <p className="text-xs font-mono font-bold text-blue-700">UPI ID: 7895321472@paytm</p>

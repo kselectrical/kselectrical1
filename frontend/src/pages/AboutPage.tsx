@@ -164,7 +164,7 @@ export const AboutPage: React.FC = () => {
             </div>
             <div className="lg:col-span-5 grid grid-cols-2 gap-4">
               {stats.map((stat, idx) => (
-                <div key={idx} className="bg-white/5 backdrop-blur-md border border-white/10 p-6 rounded-2xl text-center space-y-2">
+                <div key={idx} className="bg-white/5 md:backdrop-blur-md border border-white/10 p-6 rounded-2xl text-center space-y-2">
                   <span className="text-2xl sm:text-3xl font-black text-brand-orange block">{stat.value}</span>
                   <span className="text-[10px] sm:text-xs text-slate-400 font-bold uppercase tracking-wider block leading-tight">{stat.label}</span>
                 </div>
