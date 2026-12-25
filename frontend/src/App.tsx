@@ -1454,14 +1454,14 @@ const App: React.FC = () => {
             {/* Local Areas Directory Page */}
             <Route path="/local-landing" element={<LocalDirectoryPage />} />
 
+            {/* Dedicated Area Technician Page (uses site Header/Footer & SEO; not linked from HomePage) */}
+            <Route path="/pari-chowk-surajpur" element={<PariChowkSurajpurPage />} />
+            <Route path="/surajpur-pari-chowk" element={<Navigate to="/pari-chowk-surajpur" replace />} />
+
             {/* Custom 404 Route */}
             <Route path="/404" element={<NotFound />} />
             <Route path="*" element={<NotFound />} />
           </Route>
-
-          {/* Standalone Dedicated Area Technician Page (isolated from MainLayout / HomePage) */}
-          <Route path="/pari-chowk-surajpur" element={<PariChowkSurajpurPage />} />
-          <Route path="/surajpur-pari-chowk" element={<Navigate to="/pari-chowk-surajpur" replace />} />
 
           {/* Standalone Admin Login Page */}
           <Route path="/admin/login" element={

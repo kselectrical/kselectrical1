@@ -328,20 +328,17 @@ const ROUTES = [
     route: '/pari-chowk-surajpur',
     title: 'AC Service, Gas Charging & RO Repair in Pari Chowk & Surajpur | KS Electrical & AC Services',
     description:
-      'KS Electrical & AC Services in Pari Chowk & Surajpur, Greater Noida. Contact active technician Imran Khan (14 yrs exp) at +91 9762952956 for AC service, repair, installation, R32/R22/R410A gas charging & RO purifier service.',
+      'KS Electrical & AC Services in Pari Chowk & Surajpur, Greater Noida. Dedicated active technician Imran Khan (14 yrs exp) at +91 9762952956 for AC service, repair, installation, R32/R22/R410A gas charging & RO repair. Main Helpline: +91 7500012911.',
     h1: 'AC Service, Gas Charging & RO Repair in Pari Chowk & Surajpur',
     intro:
-      'Doorstep AC service, repair, installation, R32/R22/R410A gas charging, and RO water purifier service in Pari Chowk and Surajpur, Greater Noida. Direct contact: Imran Khan (+91 9762952956).',
+      'Doorstep AC service, repair, installation, R32/R22/R410A gas charging, and RO water purifier service in Pari Chowk and Surajpur, Greater Noida by KS Electrical & AC Services. Dedicated Technician: Imran Khan (+91 9762952956).',
     highlights: [
-      'Dedicated Active Technician: Imran Khan (14 Years Experience, 10th Pass)',
+      'Dedicated Active Technician: Imran Khan (+91 9762952956, 14 Years Experience, 10th Pass)',
       'AC सर्विस / रिपेयर / इंस्टॉलेशन (AC Service / Repair / Installation)',
       'AC गैस चार्जिंग (R32 / R22 / R410A)',
       'RO वॉटर प्यूरीफायर सर्विस / रिपेयर (RO Water Purifier Service / Repair)',
       'Service Locations: Pari Chowk & Surajpur, Greater Noida',
     ],
-    phoneDisplay: '+91 9762952956',
-    phoneTel: '+919762952956',
-    standaloneFooter: true,
   },
 ];
 
@@ -369,15 +366,6 @@ function buildRootFallbackHtml(page) {
   const itemsHtml = page.highlights
     .map((item) => `        <li>${escapeHtml(item)}</li>`)
     .join('\n');
-  const displayPhone = page.phoneDisplay || PHONE_DISPLAY;
-  const telPhone = page.phoneTel || PHONE_TEL;
-  const extraLinks = page.standaloneFooter
-    ? ''
-    : `
-          &nbsp;|&nbsp;
-          <a href="/book" style="color:#1d4ed8;text-decoration:none;">Book Online</a>
-          &nbsp;|&nbsp;
-          <a href="/services" style="color:#1d4ed8;text-decoration:none;">All Services</a>`;
 
   return `<div id="root">
       <div style="font-family:Poppins,Inter,system-ui,-apple-system,sans-serif;background:#f8fafc;color:#0f172a;padding:5.5rem 1.25rem 3rem;max-width:56rem;margin:0 auto;">
@@ -388,7 +376,11 @@ function buildRootFallbackHtml(page) {
 ${itemsHtml}
         </ul>
         <p style="margin:0;font-size:0.9rem;font-weight:700;color:#0f172a;">
-          Call Helpline: <a href="tel:${escapeAttr(telPhone)}" style="color:#ea580c;text-decoration:none;">${escapeHtml(displayPhone)}</a>${extraLinks}
+          Call Helpline: <a href="tel:${PHONE_TEL}" style="color:#ea580c;text-decoration:none;">${PHONE_DISPLAY}</a>
+          &nbsp;|&nbsp;
+          <a href="/book" style="color:#1d4ed8;text-decoration:none;">Book Online</a>
+          &nbsp;|&nbsp;
+          <a href="/services" style="color:#1d4ed8;text-decoration:none;">All Services</a>
         </p>
       </div>
     </div>`;
@@ -459,15 +451,6 @@ function prerenderSeoRoutes() {
       /<div\s+id="root">\s*<\/div>/i,
       buildRootFallbackHtml(page)
     );
-
-    // Ensure standalone dedicated-area pages do not expose the main site helpline in static JSON-LD
-    if (page.phoneTel && page.phoneDisplay) {
-      const formattedHyphen = page.phoneDisplay.replace(/\s+/g, '-');
-      html = html
-        .replaceAll('+91-7500012911', formattedHyphen)
-        .replaceAll('+91 7500012911', page.phoneDisplay)
-        .replaceAll('+917500012911', page.phoneTel);
-    }
 
     const outDir = path.join(distDir, page.route.replace(/^\/+/, ''));
     fs.mkdirSync(outDir, { recursive: true });
