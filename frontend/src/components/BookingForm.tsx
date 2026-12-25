@@ -267,33 +267,8 @@ Please dispatch a technician. Thank you!`;
         items: submittedItems,
         subtotal: finalCalculatedPrice
       });
-      console.log('✅ Booking saved to Firestore (BookingForm).');
 
-      // ── 2. Mirror booking to PHP/MySQL backend (best-effort, non-blocking) ─
-      const bookingParams = new URLSearchParams();
-      bookingParams.append('customer_name', formData.name);
-      bookingParams.append('phone', formData.phone);
-      bookingParams.append('address', formData.address);
-      bookingParams.append('area', selectedLocation);
-      bookingParams.append('location', selectedLocation);
-      bookingParams.append('service_type', cartItems.map(i => `${i.serviceName} x${i.quantity}`).join(', '));
-      bookingParams.append('services', cartItems.map(i => `${i.serviceName} x${i.quantity}`).join(', '));
-      bookingParams.append('preferred_date', formData.date);
-      bookingParams.append('preferred_time', formData.timeSlot);
-      bookingParams.append('subtotal', String(finalCalculatedPrice));
-      bookingParams.append('total_amount', String(finalCalculatedPrice));
-      bookingParams.append('date_time', formattedSlot);
-      bookingParams.append('urgency', formData.urgency);
-      bookingParams.append('items_json', JSON.stringify(cartItems));
-
-      fetch('/backend/submit_booking.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: bookingParams.toString(),
-        keepalive: true,
-      }).catch(() => {});
-
-      // ── 3. Show on-site confirmation screen (NO auto WhatsApp redirect) ────
+      // ── 2. Show on-site confirmation screen (NO auto WhatsApp redirect) ────
       const finalId = (saved && saved.id) ? saved.id : `BK-${Date.now().toString().slice(-6)}`;
       setDispatchId(finalId);
       setConfirmedDetails({
@@ -351,7 +326,6 @@ Please dispatch a technician. Thank you!`;
         })),
         subtotal: finalCalculatedPrice
       });
-      console.log('✅ Quick booking saved to Firestore.');
 
       const finalId = (saved && saved.id) ? saved.id : `BK-${Date.now().toString().slice(-6)}`;
       setDispatchId(finalId);

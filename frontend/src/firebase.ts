@@ -3,7 +3,7 @@ import {
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
-  collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch,
+  collection, doc, getDoc, getDocs, setDoc, deleteDoc,
   query, where
 } from 'firebase/firestore';
 import { 
@@ -242,14 +242,12 @@ if (isFirebaseConfigured) {
         tabManager: persistentMultipleTabManager()
       })
     });
-    console.log("🔥 Firebase Web Client initialized with Multi-Tab Offline Cache.");
   } catch (indexedDbError) {
     console.warn("⚠️ IndexedDB persistence unavailable (possibly corrupted). Falling back to in-memory Firestore.", indexedDbError);
     try {
       // Fallback: use getFirestore() without persistent cache (already imported above)
       const { getFirestore } = await import('firebase/firestore');
       db = getFirestore(app);
-      console.log("🔥 Firebase Web Client initialized in In-Memory (no persistence) mode.");
     } catch (fallbackError) {
       console.error("❌ Firebase Firestore failed to initialize:", fallbackError);
     }
@@ -266,7 +264,6 @@ export const signOutUser = async (): Promise<void> => {
   if (isFirebaseConfigured && auth) {
     try {
       await signOut(auth);
-      console.log("☁️ User signed out from Firebase Auth.");
     } catch (e) {
       console.error("Firebase SignOut error:", e);
     }
@@ -302,7 +299,6 @@ export const isAdminEmail = async (email: string): Promise<boolean> => {
             role: 'admin',
             seededAt: new Date().toISOString()
           });
-          console.log(`🌱 Auto-seeded primary admin in Firestore: ${cleanEmail}`);
           return true;
         }
       }
@@ -344,77 +340,12 @@ const sanitizeBrandingContacts = (
   return mapped;
 };
 
-/**
- * Normalize BusinessConfig fetched from Firestore/localStorage so retired
- * contact numbers or broken legacy assets never overwrite current defaults.
- */
-const normalizeBusinessConfig = (raw: Partial<BusinessConfig>, fallback: BusinessConfig): BusinessConfig => {
-  const rawContacts = Array.isArray(raw.contacts) && raw.contacts.length > 0 ? raw.contacts : fallback.contacts;
-  const contacts = sanitizeBrandingContacts(rawContacts, fallback.contacts);
-
-  const reviewLink = !raw.reviewLink || raw.reviewLink.includes('reviewthis.biz')
-    ? fallback.reviewLink
-    : raw.reviewLink;
-
-  const profileUrl = !raw.profileUrl || raw.profileUrl === '/profile.png'
-    ? fallback.profileUrl
-    : raw.profileUrl;
-
-  return {
-    ...fallback,
-    ...raw,
-    contacts,
-    reviewLink,
-    profileUrl,
-    logoUrl: raw.logoUrl || fallback.logoUrl || '/log.png',
-    serviceAreas: Array.isArray(raw.serviceAreas) && raw.serviceAreas.length > 0
-      ? raw.serviceAreas
-      : fallback.serviceAreas,
-  };
-};
-
-export const loadBusinessConfigFromDb = async (fallback: BusinessConfig): Promise<BusinessConfig> => {
-  if (isFirebaseConfigured && db) {
-    try {
-      const docRef = doc(db, 'branding', 'current_branding');
-      const snap = await getDoc(docRef);
-      if (snap.exists()) {
-        const normalized = normalizeBusinessConfig(snap.data() as Partial<BusinessConfig>, fallback);
-        localStorage.setItem('ks_business_config', JSON.stringify(normalized));
-        return normalized;
-      }
-      
-      // Seed initial configs only when an authenticated admin session is present
-      if (auth?.currentUser) {
-        await setDoc(docRef, fallback);
-      }
-      return fallback;
-    } catch (e) {
-      console.error("Error loading branding from Firestore:", e);
-    }
-  }
-
-  // Local fallback
-  const local = localStorage.getItem('ks_business_config');
-  if (local) {
-    try {
-      const normalized = normalizeBusinessConfig(JSON.parse(local) as Partial<BusinessConfig>, fallback);
-      localStorage.setItem('ks_business_config', JSON.stringify(normalized));
-      return normalized;
-    } catch (err) {
-      console.error(err);
-    }
-  }
-  return fallback;
-};
-
 export const saveBusinessConfigToDb = async (config: BusinessConfig): Promise<void> => {
   localStorage.setItem('ks_business_config', JSON.stringify(config));
 
   if (isFirebaseConfigured && db) {
     try {
       await setDoc(doc(db, 'branding', 'current_branding'), config);
-      console.log("☁️ Branding synced to Firestore.");
 
       // Log to audit_logs
       const activeEmail = auth?.currentUser?.email || 'system';
@@ -501,114 +432,6 @@ export const getSmartServiceFallbackImage = (serviceName: string = '', category:
   return '/images/services/ac-service-gaur-city.webp';
 };
 
-export const loadServicesFromDb = async (initialServices: TechnicalService[]): Promise<TechnicalService[]> => {
-  const initialMap = new Map(initialServices.map(s => [s.id, s]));
-  const nameMap = new Map(initialServices.map(s => [s.name?.toLowerCase(), s]));
-  const knownValidUrls = new Set(initialServices.map(s => s.imageUrl).filter(Boolean));
-  const getSmartFallbackImage = getSmartServiceFallbackImage;
-
-  if (isFirebaseConfigured && db) {
-    try {
-      const snap = await getDocs(collection(db, 'services'));
-      if (!snap.empty) {
-        const loaded: TechnicalService[] = [];
-        snap.forEach(doc => {
-          const s = doc.data() as TechnicalService;
-          const fallback = initialMap.get(s.id) || nameMap.get(s.name?.toLowerCase());
-          const hasValidKnownUrl =
-            Boolean(s.imageUrl) &&
-            (knownValidUrls.has(s.imageUrl) || s.imageUrl.startsWith('https://'));
-
-          if (fallback) {
-            if (!s.imageUrl || !hasValidKnownUrl) s.imageUrl = fallback.imageUrl;
-            if (!s.code) s.code = fallback.code;
-          } else if (!hasValidKnownUrl) {
-            s.imageUrl = getSmartFallbackImage(s.name, s.category);
-          }
-          loaded.push(s);
-        });
-        // Sort by code safely (handle missing code field)
-        return loaded.sort((a, b) => (a.code || a.id).localeCompare(b.code || b.id));
-      }
-      
-      // Auto-seed collection if empty (only when authenticated admin is present)
-      if (auth?.currentUser) {
-        console.log("🌱 Seeding default services in Firestore via writeBatch...");
-        const BATCH_LIMIT = 500;
-        const _db = db!;
-        for (let i = 0; i < initialServices.length; i += BATCH_LIMIT) {
-          const batch = writeBatch(_db);
-          const chunk = initialServices.slice(i, i + BATCH_LIMIT);
-          chunk.forEach(service => {
-            batch.set(doc(_db, 'services', service.id), service);
-          });
-          await batch.commit();
-        }
-      }
-      return initialServices;
-    } catch (e) {
-      console.error("Error loading services from Firestore:", e);
-    }
-  }
-
-  // Local fallback
-  const local = localStorage.getItem('ks_services');
-  if (local) {
-    try {
-      const parsed = JSON.parse(local) as TechnicalService[];
-      return parsed.map(s => {
-        const fallback = initialMap.get(s.id) || nameMap.get(s.name?.toLowerCase());
-        if (fallback) {
-          s.imageUrl = fallback.imageUrl;
-        } else if (!s.imageUrl || !s.imageUrl.startsWith('/images/services/')) {
-          s.imageUrl = getSmartFallbackImage(s.name, s.category);
-        }
-        return s;
-      });
-    } catch (err) {
-      console.error(err);
-    }
-  }
-  return initialServices;
-};
-
-export const loadCategoriesFromDb = async (): Promise<CategoryData[]> => {
-  const defaultCats: CategoryData[] = [
-    { id: 'AC Services', name: 'AC Services', desc: 'Gas leaks, jet cleaning & install', img: '/ac_service.webp', label: 'AC Services' },
-    { id: 'Electrician Services', name: 'Electrician Services', desc: 'Wiring, MCBs, lighting fitting', img: '/electrical_safety_service.webp', label: 'Electrician Services' },
-    { id: 'Appliance Repair', name: 'RO & Appliance Repair', desc: 'RO servicing, fridges & geysers', img: '/refrigerator_service.webp', label: 'RO & Appliance Repair' },
-    { id: 'Home Installations', name: 'Home Installations', desc: 'Chimney wash, balcony nets, locks', img: '/geyser_service.webp', label: 'Home Installations' }
-  ];
-
-  if (isFirebaseConfigured && db) {
-    try {
-      const snap = await getDocs(collection(db, 'categories'));
-      if (!snap.empty) {
-        const loaded: CategoryData[] = [];
-        snap.forEach(doc => {
-          loaded.push(doc.data() as CategoryData);
-        });
-        return loaded;
-      }
-      
-      // Auto-seed categories — single atomic writeBatch commit (authenticated admin only)
-      if (auth?.currentUser) {
-        console.log("🌱 Seeding default categories in Firestore via writeBatch...");
-        const _catDb = db!;
-        const catBatch = writeBatch(_catDb);
-        defaultCats.forEach(cat => {
-          catBatch.set(doc(_catDb, 'categories', cat.id), cat);
-        });
-        await catBatch.commit();
-      }
-      return defaultCats;
-    } catch (e) {
-      console.error("Error loading categories from Firestore:", e);
-    }
-  }
-  return defaultCats;
-};
-
 /**
  * Updates services catalog and logs changes in the 'price_history' and 'audit_logs' collections.
  */
@@ -663,7 +486,6 @@ export const saveServicesToDb = async (services: TechnicalService[]): Promise<vo
               changedBy: activeEmail,
               timestamp: new Date().toISOString()
             });
-            console.log(`📝 Price history & audit logged: ${newSrv.name} (₹${oldSrv.price} -> ₹${newSrv.price})`);
           } else if (JSON.stringify(oldSrv) !== JSON.stringify(newSrv)) {
             // Log general edit in audit_logs collection
             const auditRef = doc(collection(db, 'audit_logs'));
@@ -696,7 +518,6 @@ export const saveServicesToDb = async (services: TechnicalService[]): Promise<vo
             changedBy: activeEmail,
             timestamp: new Date().toISOString()
           });
-          console.log(`🗑️ Removed deleted service ${oldId} from Firestore.`);
         }
       }
       return;
@@ -751,7 +572,6 @@ export const saveBookingToCloud = async (booking: Omit<BookingData, 'id' | 'crea
   try {
     // 1. Save booking to 'bookings' collection
     await setDoc(doc(db, 'bookings', newBooking.id), sanitizeForFirestore(newBooking));
-    console.log(`☁️ Booking ${newBooking.id} saved to Firestore (Online Request).`);
 
     // 1b. Fire-and-forget Telegram alert via Google Apps Script Web App (never blocks customer UI)
     sendTelegramBookingAlert({
@@ -823,7 +643,6 @@ export const saveBookingToCloud = async (booking: Omit<BookingData, 'id' | 'crea
           };
 
           await setDoc(custRef, sanitizeForFirestore(fullCustomer), { merge: true });
-          console.log(`☁️ Customer directory record synced for phone: ${phoneKey} (Booking Request)`);
         }
       } catch (custErr) {
         console.warn("Customer directory record sync skipped/failed (booking itself saved):", custErr);
@@ -846,7 +665,6 @@ export const updateBookingStatusInCloud = async (bookingId: string, newStatus: '
       const bookingSnap = await getDoc(bookingRef);
       if (bookingSnap.exists()) {
         await setDoc(bookingRef, { status: newStatus }, { merge: true });
-        console.log(`☁️ Booking ${bookingId} status updated to ${newStatus} in Firestore.`);
         
         // Log to audit
         const auditRef = doc(collection(db, 'audit_logs'));
@@ -864,7 +682,6 @@ export const updateBookingStatusInCloud = async (bookingId: string, newStatus: '
       const invoiceSnap = await getDoc(invoiceRef);
       if (invoiceSnap.exists()) {
         await setDoc(invoiceRef, { status: newStatus }, { merge: true });
-        console.log(`☁️ Invoice ${bookingId} status updated to ${newStatus} in Firestore.`);
         
         // Log to audit
         const auditRef = doc(collection(db, 'audit_logs'));
@@ -1040,7 +857,6 @@ export const saveInvoiceToCloud = async (invoice: BookingData): Promise<void> =>
     try {
       // 1. Save to 'invoices'
       await setDoc(doc(db, 'invoices', taggedInvoice.id), sanitizeForFirestore(taggedInvoice));
-      console.log(`☁️ Manual Invoice ${taggedInvoice.id} saved to Firestore.`);
 
       const activeEmail = auth?.currentUser?.email || 'system';
 
@@ -1064,7 +880,6 @@ export const saveInvoiceToCloud = async (invoice: BookingData): Promise<void> =>
         }
       };
       await setDoc(historyRef, historyRecord);
-      console.log(`☁️ Invoice history record created: ${historyRef.id}`);
 
       // 3. Create/Update Customer Record in 'Customers' collection
       const phoneKey = normalizePhone(taggedInvoice.phone);
@@ -1109,7 +924,6 @@ export const saveInvoiceToCloud = async (invoice: BookingData): Promise<void> =>
           };
 
           await setDoc(custRef, sanitizeForFirestore(fullCustomer), { merge: true });
-          console.log(`☁️ Customer record updated via invoice for phone: ${phoneKey} (Tax Invoice)`);
         } catch (custErr) {
           console.error("Critical: Could not sync customer directory record via invoice:", custErr);
         }
@@ -1150,7 +964,6 @@ export const updateInvoiceInCloud = async (invoice: BookingData): Promise<void> 
 
       // Overwrite the invoice doc (keeping same ID)
       await setDoc(doc(db, 'invoices', taggedInvoice.id), sanitizeForFirestore(taggedInvoice));
-      console.log(`☁️ Invoice ${taggedInvoice.id} updated in Firestore.`);
 
       // Audit log
       const auditRef = doc(collection(db, 'audit_logs'));
@@ -1362,7 +1175,6 @@ export const saveCustomerToCloud = async (user: {
       };
 
       await setDoc(docRef, sanitizeForFirestore(fullCustomer), { merge: true });
-      console.log(`☁️ Customer ${phoneKey} synced in Firestore Customers collection.`);
       return fullCustomer;
     } catch (e) {
       console.error("Error saving customer to Firestore:", e);
@@ -1467,7 +1279,6 @@ export const saveAdminLogToCloud = async (adminEmail: string, action: 'admin_log
     try {
       const logRef = doc(collection(db, 'admin_logs'));
       await setDoc(logRef, { ...logRecord, id: logRef.id });
-      console.log(`☁️ Admin log created: ${action} for ${adminEmail}`);
     } catch (e) {
       console.error("Error saving admin log to Firestore:", e);
     }
@@ -1569,7 +1380,6 @@ export const runMigrationToFirestore = async (): Promise<{ success: boolean; mig
     return { success: true, migratedCount: 0 };
   }
 
-  console.log("🚀 Starting LocalStorage to Firestore data migration...");
   let count = 0;
 
   try {
@@ -1585,7 +1395,6 @@ export const runMigrationToFirestore = async (): Promise<{ success: boolean; mig
         }
         await setDoc(brandingRef, parsed);
         count++;
-        console.log("✅ Config migrated.");
       }
     }
 
@@ -1597,7 +1406,6 @@ export const runMigrationToFirestore = async (): Promise<{ success: boolean; mig
         await setDoc(doc(db, 'services', service.id), service);
         count++;
       }
-      console.log(`✅ ${parsed.length} services migrated.`);
     }
 
     // 3. Migrate Bookings & populate customers
@@ -1640,7 +1448,6 @@ export const runMigrationToFirestore = async (): Promise<{ success: boolean; mig
           }
         }
       }
-      console.log(`✅ ${parsed.length} bookings migrated.`);
     }
 
     // 4. Migrate Invoices
@@ -1673,7 +1480,6 @@ export const runMigrationToFirestore = async (): Promise<{ success: boolean; mig
         await setDoc(historyRef, historyRecord);
         count++;
       }
-      console.log(`✅ ${parsed.length} invoices migrated.`);
     }
 
     // 5. Migrate Registered Customers
@@ -1701,7 +1507,6 @@ export const runMigrationToFirestore = async (): Promise<{ success: boolean; mig
           }
         }
       }
-      console.log(`✅ ${parsed.length} customers migrated.`);
     }
 
     // 6. Migrate Audit Logs
@@ -1719,12 +1524,10 @@ export const runMigrationToFirestore = async (): Promise<{ success: boolean; mig
         });
         count++;
       }
-      console.log(`✅ ${parsed.length} audit logs migrated.`);
     }
 
     // Set migration complete
     localStorage.setItem('ks_migration_completed', 'true');
-    console.log("🎉 Migration completed successfully!");
 
     // Clean up old items to stop using localStorage permanently
     localStorage.removeItem('ks_business_config');
@@ -1802,7 +1605,6 @@ export const saveProductToDb = async (product: Product): Promise<boolean> => {
     try {
       await setDoc(doc(db, 'products', product.id), updatedProduct);
       cloudSaved = true;
-      console.log(`☁️ Product ${product.id} saved in Firestore.`);
     } catch (e) {
       console.error('saveProductToDb Firestore error:', e);
     }
@@ -1819,7 +1621,6 @@ export const saveProductToDb = async (product: Product): Promise<boolean> => {
       existingList.push(updatedProduct);
     }
     localStorage.setItem('ks_products_catalog', JSON.stringify(existingList));
-    console.log(`💾 Product ${product.id} saved in LocalStorage.`);
     return true; // Always successful if saved locally or in cloud
   } catch (err) {
     console.error('LocalStorage save error:', err);

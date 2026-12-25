@@ -142,13 +142,17 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
   const { areaSlug } = useParams<{ areaSlug?: string }>();
   const navigate = useNavigate();
 
-  // Find active area if slug provided
-  const currentArea = areaSlug 
-    ? AREA_LIST.find(a => a.slug === areaSlug.toLowerCase())
+  // Find active area if slug provided (alias crossings-republik -> crossing-republik)
+  const rawSlug = areaSlug?.toLowerCase();
+  const normalizedAreaSlug = rawSlug === 'crossings-republik' ? 'crossing-republik' : rawSlug;
+  const currentArea = normalizedAreaSlug
+    ? AREA_LIST.find(a => a.slug === normalizedAreaSlug)
     : null;
 
   // Render Individual Area Landing Page
   if (areaSlug && currentArea) {
+    const canonicalSlug = currentArea.slug === 'crossing-republik' ? 'crossings-republik' : currentArea.slug;
+    const isCrossingsHub = canonicalSlug === 'crossings-republik';
     // Filter relevant residential societies for this area
     const matchingSocieties = GREATER_NOIDA_WEST_SOCIETIES.filter(s => {
       if (currentArea.slug === 'greater-noida-west' || currentArea.slug === 'noida-extension') return true;
@@ -169,14 +173,14 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
             name="description"
             content={`Fast 15-30 min doorstep electrician, AC repair, RO service, and appliance repair in ${currentArea.name} (${currentArea.tagline}). Verified local technicians with 30-day warranty.`}
           />
-          {matchingSocieties.length === 0 && (
+          {matchingSocieties.length === 0 && !isCrossingsHub && (
             <meta name="robots" content="noindex, follow" />
           )}
           <meta 
             name="keywords" 
             content={`AC service ${currentArea.name}, electrician ${currentArea.name}, AC repair Gaur City 1, AC service Gaur City 2, electrician Char Murti, AC mechanic Ek Murti, ${currentArea.landmarks.slice(0, 5).join(', ')}`} 
           />
-          <link rel="canonical" href={`https://www.kselectrical.in/we-serve/${currentArea.slug}`} />
+          <link rel="canonical" href={`https://www.kselectrical.in/we-serve/${canonicalSlug}`} />
         </Helmet>
         
         {/* Dynamic SEO JSON-LD Schema */}
@@ -189,7 +193,7 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
               "name": `KS Electrical & AC Services - ${currentArea.name}`,
               "description": `Certified doorstep electrician, AC repair, RO service, and appliance repair in ${currentArea.name}. Under 30-minute dispatch guaranteed.`,
               "telephone": `+91-${businessConfig.contacts[0]}`,
-              "url": `https://www.kselectrical.in/we-serve/${currentArea.slug}`,
+              "url": `https://www.kselectrical.in/we-serve/${canonicalSlug}`,
               "areaServed": {
                 "@type": "AdministrativeArea",
                 "name": currentArea.name

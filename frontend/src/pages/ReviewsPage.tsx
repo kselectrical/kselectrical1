@@ -304,23 +304,6 @@ export const ReviewsPage: React.FC = () => {
         });
       }
 
-      // 2. Mirror to PHP backend if reachable
-      try {
-        const body = new URLSearchParams();
-        body.append('customer_name', newRev.name);
-        body.append('rating', String(newRev.rating));
-        body.append('review_text', newRev.comment);
-        body.append('service_used', newRev.service);
-        fetch('/backend/submit_review.php', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: body.toString()
-        }).catch(() => {});
-      } catch (err) {
-        // Fallback or offline ignore
-        void err;
-      }
-
       setReviewsList(prev => [newRev, ...prev]);
       setSubmitSuccess(true);
       setTimeout(() => {

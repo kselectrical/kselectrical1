@@ -215,7 +215,6 @@ Please dispatch a technician. Thank you!`;
         items: bookingItems,
         subtotal: totalVal
       });
-      console.log('✅ Booking saved to Firestore successfully.');
 
       // 4. Fire GA4 lead event
       trackLeadEvent({

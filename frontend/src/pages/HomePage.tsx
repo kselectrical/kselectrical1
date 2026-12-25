@@ -745,7 +745,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           ) : (
             <>
-              {/* ❄️ URBAN COMPANY STYLE WINTER HEATING & GEYSER CARE BANNER ❄️ */}
+              {/* ❄️ WINTER HEATING & GEYSER CARE BANNER ❄️ */}
               <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-orange-600 via-amber-600 to-red-600 text-white p-6 sm:p-8 shadow-xl border border-orange-400/30 mb-10">
                 <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
                   <div className="space-y-3 text-left">

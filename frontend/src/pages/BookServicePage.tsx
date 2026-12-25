@@ -363,33 +363,7 @@ Please confirm technician dispatch. Thank you!`;
         address: address.trim()
       }));
 
-      // 2. Sync to PHP server background endpoint if reachable
-      try {
-        const params = new URLSearchParams();
-        params.append('customer_name', name.trim());
-        params.append('phone', phone.trim());
-        params.append('address', address.trim());
-        params.append('area', location);
-        params.append('service_type', chosenServiceNames.join(', '));
-        params.append('preferred_date', date);
-        params.append('preferred_time', timeSlot);
-        params.append('subtotal', String(calculatedSubtotal));
-        params.append('problem_description', problemDescription.trim());
-        params.append('items_json', JSON.stringify(itemsForBooking));
-        if (photoBase64) {
-          params.append('photo_attached', '1');
-        }
-
-        fetch('/backend/submit_booking.php', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: params
-        }).catch(() => {/* silent failover */});
-      } catch (e) {
-        console.warn("PHP sync skipped", e);
-      }
-
-      // 3. Build WhatsApp text link
+      // 2. Build WhatsApp text link
       const waUrl = buildWhatsappUrl(savedResult.id);
       setWhatsappLink(waUrl);
 

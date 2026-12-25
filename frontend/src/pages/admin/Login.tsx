@@ -43,7 +43,6 @@ export const Login: React.FC<LoginProps> = ({ isLoggedIn, userRole, onLoginSucce
           // Double check if the email is registered in admins collection
           const isAdmin = await isAdminEmail(user.email || '');
           if (isAdmin) {
-            console.log("☁️ Authenticated with Firebase Auth as Admin.");
             onLoginSuccess('admin', {
               name: user.displayName || 'Administrator',
               email: user.email || cleanUsername,
