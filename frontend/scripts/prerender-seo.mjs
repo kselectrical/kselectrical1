@@ -333,7 +333,7 @@ const ROUTES = [
     intro:
       'Doorstep AC service, repair, installation, R32/R22/R410A gas charging, and RO water purifier service in Pari Chowk and Surajpur, Greater Noida by KS Electrical & AC Services. Dedicated Technician: Imran Khan (+91 9762952956).',
     highlights: [
-      'Dedicated Active Technician: Imran Khan (+91 9762952956, 14 Years Experience, 10th Pass)',
+      'Dedicated Active Technician: Imran Khan (+91 9762952956, 14 Years Experience)',
       'AC सर्विस / रिपेयर / इंस्टॉलेशन (AC Service / Repair / Installation)',
       'AC गैस चार्जिंग (R32 / R22 / R410A)',
       'RO वॉटर प्यूरीफायर सर्विस / रिपेयर (RO Water Purifier Service / Repair)',

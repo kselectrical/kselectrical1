@@ -10,7 +10,6 @@ import {
   Droplets,
   ShieldCheck,
   Clock,
-  GraduationCap,
   Briefcase,
   CheckCircle2,
   UserCheck,
@@ -324,25 +323,14 @@ export const PariChowkSurajpurPage: React.FC = () => {
                     </a>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div className="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-3">
-                      <span className="flex items-center gap-1 text-[10px] font-black text-slate-500 uppercase">
-                        <Briefcase size={12} className="text-amber-600" />
-                        <span>Experience</span>
-                      </span>
-                      <span className="block text-sm font-black text-slate-900 mt-0.5">
-                        14 Years
-                      </span>
-                    </div>
-                    <div className="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-3">
-                      <span className="flex items-center gap-1 text-[10px] font-black text-slate-500 uppercase">
-                        <GraduationCap size={12} className="text-indigo-600" />
-                        <span>Qualification</span>
-                      </span>
-                      <span className="block text-sm font-black text-slate-900 mt-0.5">
-                        10वीं पास (10th)
-                      </span>
-                    </div>
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-2 text-slate-600">
+                      <Briefcase size={15} className="text-amber-600 shrink-0" />
+                      <span>Field Experience</span>
+                    </span>
+                    <span className="text-sm font-black text-slate-900">
+                      14 Years
+                    </span>
                   </div>
 
                   <div className="space-y-1.5 pt-1">
