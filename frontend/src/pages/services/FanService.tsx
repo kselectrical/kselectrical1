@@ -76,9 +76,9 @@ export const FanService: React.FC<FanServiceProps> = (props) => {
 
   /** Point 4: Related services for cross-linking — shown below the FAQ section */
   const relatedServices = [
-    { label: 'Ceiling Fan Installation', path: '/services/fan-service', icon: '🔧', price: '₹249' },
-    { label: 'Electrician & Wiring Service', path: '/services/electrician-service', icon: '⚡', price: '₹49' },
-    { label: 'Light Fitting & LED Repair', path: '/services/light-service', icon: '💡', price: '₹99' },
+    { label: 'Ceiling Fan Installation', path: '/services/fan-service', icon: '🔧', price: '₹99' },
+    { label: 'Electrician & Wiring Service', path: '/services/electrician-service', icon: '⚡', price: '₹79' },
+    { label: 'Light Fitting & LED Repair', path: '/services/light-service', icon: '💡', price: '₹79' },
     { label: 'Home Installations & Nets', path: '/services/home-installations', icon: '🏠', price: '₹199' }
   ];
 

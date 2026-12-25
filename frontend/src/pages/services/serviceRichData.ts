@@ -31,6 +31,12 @@ export interface ServiceBenefit {
   desc: string;
 }
 
+export interface SparePartRate {
+  item: string;
+  rate: string;
+  note: string;
+}
+
 export interface RichServiceData {
   slug: string;
   seoTitle: string;
@@ -44,6 +50,9 @@ export interface RichServiceData {
   whyChooseUs: { title: string; desc: string }[];
   workProcess: WorkProcessStep[];
   benefits: ServiceBenefit[];
+  sparePartsRates?: SparePartRate[];
+  inclusions?: string[];
+  exclusions?: string[];
   faqs: ServiceFAQ[];
   reviews: ServiceReview[];
   relatedSlugs: string[];
@@ -253,14 +262,36 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
       { title: '30-Min Rapid Doorstep Dispatch', desc: 'Electrician arrives quickly in Gaur City and Noida Extension.' }
     ],
     workProcess: [
-      { stepNumber: 1, title: 'Voltage & Switchboard Regulator Test', description: 'Testing input voltage and regulator output signal.' },
-      { stepNumber: 2, title: 'Fan Dismount & Winding/Capacitor Inspection', description: 'Testing capacitor MFD value and motor winding resistance.' },
-      { stepNumber: 3, title: 'Fault Fix & Part Replacement', description: 'Replacing capacitor, bearing, or rewiring stator coils.' },
-      { stepNumber: 4, title: 'Re-hanging & High-Speed Test', description: 'Secure mounting with safety pin and speed check.' }
+      { stepNumber: 1, title: 'Voltage & Switchboard Pre-Check', description: 'Testing power supply, regulator output, and ceiling hook safety before opening the fan.' },
+      { stepNumber: 2, title: 'Genuine Capacitor & Bearing Inspection', description: 'Checking capacitor MFD rating, shaft bearings, winding health, and BLDC receiver with multimeter.' },
+      { stepNumber: 3, title: 'Fault Repair & Part Replacement', description: 'Replacing faulty capacitor, regulator, bearing, or receiver only after your approval.' },
+      { stepNumber: 4, title: 'High-Speed Testing & Balance Check', description: 'Re-mounting securely with safety pin and verifying silent, wobble-free RPM across all speeds.' },
+      { stepNumber: 5, title: 'Area Cleanup & 30-Day Warranty', description: 'Wiping dust from the work area and sharing a digital bill with 30-day service warranty.' }
     ],
     benefits: [
       { title: 'Silent High-Speed Air Delivery', desc: 'Restores original RPM without noise.' },
       { title: 'Enhanced Electrical Safety', desc: 'Secure ceiling hook pin prevents fan drop hazards.' }
+    ],
+    sparePartsRates: [
+      { item: 'Ceiling Fan Capacitor (2.25 / 2.5 MFD)', rate: '₹120 – ₹180', note: 'Genuine brand capacitor; approval before replacing' },
+      { item: 'Modular Fan Regulator (Step Type)', rate: '₹220 – ₹380', note: 'Depends on brand & wattage; approval before replacing' },
+      { item: 'Ball Bearing Pair (6201 / 6202)', rate: '₹280 – ₹450', note: 'Pair incl. greasing; approval before replacing' },
+      { item: 'Downrod / Shackle Clamp / Safety Pin', rate: '₹120 – ₹220', note: 'Heavy-duty steel hardware; approval before replacing' },
+      { item: 'Upper & Lower Canopy Set', rate: '₹99 – ₹180', note: 'Standard matching set; approval before replacing' },
+      { item: 'BLDC Remote / Receiver Module', rate: '₹499 – ₹950', note: 'Brand-specific module; approval before replacing' },
+      { item: 'Fan Motor Winding / Rewinding', rate: '₹450 – ₹750', note: 'Copper winding estimate; approval before work' }
+    ],
+    inclusions: [
+      'Voltage, switch & regulator pre-check',
+      'Basic fan repair labour (₹149) or install labour (₹99)',
+      'Ceiling hook safety pin & blade alignment check',
+      'Post-work speed & vibration testing',
+      'Work area cleanup & 30-day service warranty'
+    ],
+    exclusions: [
+      'Capacitor, regulator, bearing, or BLDC receiver cost',
+      'Copper motor winding or coil replacement',
+      'Extra ceiling wiring or ladder for double-height ceilings'
     ],
     faqs: [
       { q: 'Can you repair BLDC smart fans at home?', a: 'Yes, our electricians repair BLDC motor drives, PCB cards, and remote sensors for Atomberg, Havells, Crompton, and Orient BLDC fans.' },
@@ -292,14 +323,38 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
       { title: 'Complete Load Balancing', desc: 'Equal phase distribution across all apartment rooms.' }
     ],
     workProcess: [
-      { stepNumber: 1, title: 'Main Supply Shutdown & Safety Isolation', description: 'Testing main line voltage and isolating load.' },
-      { stepNumber: 2, title: 'Short Circuit & Earth Fault Scan', description: 'Using megger and multimeter to locate hidden line faults.' },
-      { stepNumber: 3, title: 'Old MCB Dismantling & Rail Mounting', description: 'Mounting new MCB/RCCB on DIN rail with busbar connections.' },
-      { stepNumber: 4, title: 'Load Test & Shock Protection Verification', description: 'Testing trip button mechanism and room-by-room load test.' }
+      { stepNumber: 1, title: 'Safety Isolation & Pre-Check', description: 'Switching off main supply, checking phase voltage, and inspecting switchboard or DB terminals.' },
+      { stepNumber: 2, title: 'Genuine IS-Mark Part Recommendation', description: 'Explaining the exact fault and sharing quotes for genuine switches, MCBs, RCCBs, or copper wire before work.' },
+      { stepNumber: 3, title: 'Precision Repair, Mounting or Wiring', description: 'Tightening terminals, replacing burnt breakers/sockets, or laying neat conduit wiring.' },
+      { stepNumber: 4, title: 'Post-Work Load & Trip Testing', description: 'Testing earth leakage trip button, load balance, and individual room circuits safely.' },
+      { stepNumber: 5, title: 'Area Cleanup & 30-Day Warranty', description: 'Clearing wire trimmings, confirming all appliances work, and providing 30-day service warranty.' }
     ],
     benefits: [
       { title: 'Total Fire Hazard Protection', desc: 'Prevents electrical fires caused by short circuit sparks.' },
       { title: 'Human Shock Safety', desc: 'RCCB trips within 30 milliseconds if shock occurs.' }
+    ],
+    sparePartsRates: [
+      { item: 'Modular Switch (6A / 16A)', rate: '₹60 – ₹180', note: 'IS-mark branded unit; approval before replacing' },
+      { item: 'Modular Socket (6A / 16A Power)', rate: '₹110 – ₹280', note: 'Depends on brand & rating; approval before replacing' },
+      { item: 'Modular Cover Plate (2M – 12M)', rate: '₹120 – ₹350', note: 'Matches existing series; approval before replacing' },
+      { item: 'Single-Pole MCB (6A – 32A)', rate: '₹220 – ₹390', note: 'Genuine B/C curve breaker; approval before replacing' },
+      { item: 'Double-Pole MCB / Isolator (40A – 63A)', rate: '₹490 – ₹850', note: 'For main supply/heavy loads; approval before replacing' },
+      { item: 'RCCB / ELCB (40A, 30mA)', rate: '₹1,450 – ₹2,400', note: 'Shock-protection breaker; approval before replacing' },
+      { item: 'Metal DB Box (4-Way to 12-Way)', rate: '₹750 – ₹2,200', note: 'Powder-coated enclosure; approval before replacing' },
+      { item: 'House Wiring Labour', rate: 'Starts at ₹149 / 5m', note: 'Labour only; wire & conduit billed separately' },
+      { item: 'PVC Wall Conduit / Casing Pipe', rate: '₹45 – ₹95 / m', note: 'Measured on site; approval before work' }
+    ],
+    inclusions: [
+      'Power shutdown, voltage & earthing pre-check',
+      'Standard labour (Switch ₹79, MCB ₹169, Main Board ₹299)',
+      'Terminal tightening & post-work load/trip test',
+      'Wire scrap & dust cleanup around work zone',
+      '30-day service warranty on labour & fitted work'
+    ],
+    exclusions: [
+      'Switches, sockets, plates, MCBs, RCCBs & DB boxes',
+      'Copper electrical wires, PVC conduit/casing & wall boxes',
+      'Wall chiseling, plaster patching & paint touch-up'
     ],
     faqs: [
       { q: 'What is the difference between MCB and RCCB?', a: 'MCB protects equipment from overloads and short circuits. RCCB protects human beings from electric shocks and earth leakage.' },
@@ -332,14 +387,38 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
       { title: 'All Brands Covered', desc: 'Kent, Aquaguard, Pureit, Livpure, Havells, LG, Blue Star, and custom RO units.' }
     ],
     workProcess: [
-      { stepNumber: 1, title: 'Input Water TDS & Pressure Check', description: 'Measuring raw water TDS and inlet water pressure.' },
-      { stepNumber: 2, title: 'Filter Housing Dismantling & Sanitization', description: 'Opening filter chambers and flushing out accumulated sludge.' },
-      { stepNumber: 3, title: 'New Filter & Membrane Installation', description: 'Installing fresh sediment, carbon, and RO membrane elements.' },
-      { stepNumber: 4, title: 'Final TDS Calibration & Leak Testing', description: 'Testing purified water TDS and checking high-pressure tube fittings.' }
+      { stepNumber: 1, title: 'Raw Water TDS & Leak Pre-Check', description: 'Checking input water TDS, inlet valve pressure, power adapter, and filter housing condition.' },
+      { stepNumber: 2, title: 'Genuine Filter & Spare Quote', description: 'Sharing exact prices for sediment, carbon, membrane, or pump replacements before fitting any part.' },
+      { stepNumber: 3, title: 'Housing Sanitization & Service', description: 'Cleaning internal tank/bowls, flushing lines, and installing approved NSF-grade filters.' },
+      { stepNumber: 4, title: 'Final TDS Calibration & Leak Test', description: 'Adjusting output TDS to 50–120 ppm and running pressurized leak checks on every elbow joint.' },
+      { stepNumber: 5, title: 'Area Cleanup & 30-Day Warranty', description: 'Wiping under-sink/wall area clean and issuing digital bill with 30-day service warranty.' }
     ],
     benefits: [
       { title: 'Safe & Pure Drinking Water', desc: 'Removes 99.9% heavy metals, fluoride, and bacteria.' },
       { title: 'Sweet Natural Taste', desc: 'Activated carbon restores pleasant natural taste.' }
+    ],
+    sparePartsRates: [
+      { item: 'Spun / PP Sediment Pre-Filter Cartridge', rate: '₹199 – ₹299', note: 'Recommended every 4–6 months; approval before replacing' },
+      { item: 'Inline Sediment + Pre-Carbon Filter Pair', rate: '₹699 – ₹999', note: 'Standard RO filter set; approval before replacing' },
+      { item: 'Post-Carbon / Mineral / Alkaline Cartridge', rate: '₹450 – ₹799', note: 'Improves taste & pH balance; approval before replacing' },
+      { item: 'RO Membrane (80 / 100 GPD)', rate: '₹1,299 – ₹1,899', note: 'High-TDS grade membrane; approval before replacing' },
+      { item: 'UV Lamp / Choke Assembly', rate: '₹399 – ₹799', note: 'Brand-compatible unit; approval before replacing' },
+      { item: 'RO Booster Pump (24V DC)', rate: '₹1,399 – ₹1,899', note: 'Includes pressure check; approval before replacing' },
+      { item: 'SMPS Power Adapter (24V)', rate: '₹450 – ₹699', note: 'Genuine copper-wound adapter; approval before replacing' },
+      { item: 'Solenoid Valve / Diverter / Float Switch', rate: '₹249 – ₹499', note: 'Per unit estimate; approval before replacing' },
+      { item: 'Food-Grade Push-Fit Pipe (Per Meter)', rate: '₹50 – ₹75 / m', note: 'Measured on site; approval before work' }
+    ],
+    inclusions: [
+      'Raw & purified water TDS digital check',
+      'Inspection fee (₹299) adjusted if repair availed',
+      'Housing/tank rinse & elbow leak inspection',
+      'Post-service flow, taste & TDS calibration',
+      'Kitchen counter cleanup & 30-day service warranty'
+    ],
+    exclusions: [
+      'Sediment, carbon, alkaline, UV & RO membrane cartridges',
+      'Booster pump, SMPS adapter, solenoid valve & float switch',
+      'External pre-filter bowl, extra diverter valve or pipe'
     ],
     faqs: [
       { q: 'How often should RO filters be replaced in Greater Noida West?', a: 'Due to high TDS water in Noida Extension, sediment & carbon filters should be replaced every 6 to 8 months, and RO membrane every 12 to 18 months.' },
@@ -372,14 +451,37 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
       { title: 'Single-Visit Doorstep Service', desc: '90% of repairs completed in one visit at your flat.' }
     ],
     workProcess: [
-      { stepNumber: 1, title: 'Error Code & Cycle Diagnostics', description: 'Testing water intake, agitation, drain, and high-speed spin cycle.' },
-      { stepNumber: 2, title: 'Part Inspection & Price Quote', description: 'Inspecting belt tension, motor brushes, pump, and control board.' },
-      { stepNumber: 3, title: 'Component Replacement & Scaling Clear', description: 'Fitting new OEM spare part and descaling drum chamber.' },
-      { stepNumber: 4, title: 'Full Load Test & Vibration Calibration', description: 'Running test wash cycle to verify smooth operation.' }
+      { stepNumber: 1, title: 'Error Code & Cycle Pre-Check', description: 'Testing power input, water intake, drain flow, spin balance, and error code history.' },
+      { stepNumber: 2, title: 'Genuine Spare Part Quote', description: 'Inspecting pump, belt, valve, shockers, or PCB and confirming exact quote before replacement.' },
+      { stepNumber: 3, title: 'Repair, Descaling or Part Fitting', description: 'Replacing approved OEM-grade parts and clearing coin trap / lint filter debris.' },
+      { stepNumber: 4, title: 'Post-Work Spin & Leak Testing', description: 'Running wash, drain, and high-speed spin test to verify smooth, vibration-free performance.' },
+      { stepNumber: 5, title: 'Area Cleanup & 30-Day Warranty', description: 'Wiping wet spills around the machine and activating 30-day doorstep service warranty.' }
     ],
     benefits: [
       { title: 'Sparkling Clean Laundry', desc: 'Restores powerful wash agitation and spin drying.' },
       { title: 'Quiet Vibration-Free Operation', desc: 'New suspension rods eliminate thumping sounds.' }
+    ],
+    sparePartsRates: [
+      { item: 'Drain Pump Motor (Top / Front Load)', rate: '₹699 – ₹1,299', note: 'Model-specific pump; approval before replacing' },
+      { item: 'Water Inlet Valve (Single / Dual)', rate: '₹499 – ₹899', note: 'Genuine solenoid valve; approval before replacing' },
+      { item: 'Drive Belt (Rubber V-Belt)', rate: '₹299 – ₹499', note: 'OEM size belt; approval before replacing' },
+      { item: 'Suspension Rod / Shock Damper Set', rate: '₹899 – ₹1,699', note: 'Full balanced set; approval before replacing' },
+      { item: 'Door Lock / Safety Micro-Switch', rate: '₹599 – ₹1,199', note: 'Front/Top load sensor; approval before replacing' },
+      { item: 'Drain Hose / Outlet Pipe', rate: '₹199 – ₹349', note: 'Flexible leak-proof hose; approval before work' },
+      { item: 'Spin / Wash Motor Capacitor', rate: '₹249 – ₹399', note: 'Semi/Top load units; approval before replacing' },
+      { item: 'Control PCB Repair (Estimate)', rate: '₹1,199 – ₹2,499', note: 'Depends on fault & model; approval before work' }
+    ],
+    inclusions: [
+      'Complete error code, motor, drain & spin pre-check',
+      'Inspection fee (₹249) adjusted if repair availed',
+      'Coin trap / lint filter debris clearing during check',
+      'Post-repair water leak & spin balance test run',
+      'Laundry area cleanup & 30-day service warranty'
+    ],
+    exclusions: [
+      'Drain pump, inlet valve, belt, dampers & door lock',
+      'Drum bearing, spider arm, motor winding or PCB repair',
+      'Extra inlet/drain plumbing hoses or anti-vibration stand'
     ],
     faqs: [
       { q: 'Do you repair Bosch and IFB Front Load washing machines?', a: 'Yes, we specialize in Bosch, IFB, LG, and Samsung front load models including inverter motor diagnostics.' },
@@ -398,7 +500,7 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
     h1: 'Kitchen Chimney Deep Cleaning & Motor Repair in Greater Noida West',
     simpleExplanation: 'Sticky oil, grease, and soot accumulate inside kitchen chimneys, reducing suction power and creating fire hazards. We provide deep caustic chemical degreasing, baffle filter cleaning, suction motor servicing, and duct pipe repair for Faber, Glen, Hindware, Elica, and Kaff chimneys.',
     detailedOverview: 'Indian cooking involving oil and spices clogs baffle filters and oil collectors within 3 to 6 months. When grease coats the internal blower fan, motor RPM drops, noise increases, and smoke fills the kitchen. Our chimney deep cleaning service disassembles the chimney, washes filters in hot degreasing tanks, and inspects motor bearings.',
-    startingPrice: 599,
+    startingPrice: 199,
     warrantyPeriod: '30 Days Performance Warranty',
     commonProblems: [
       { title: 'Low Suction Power / Smoke in Kitchen', symptom: 'Smoke does not get sucked out while cooking.', solution: 'Deep degreasing of baffle filters, blower wheel, and duct pipe clearance.' },
@@ -410,14 +512,36 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
       { title: 'All Brands Covered', desc: 'Faber, Elica, Hindware, Glen, Kaff, Sunflame, and Prestige.' }
     ],
     workProcess: [
-      { stepNumber: 1, title: 'Suction Test & Disassembly', description: 'Measuring suction speed and removing filters, oil cup, and outer cover.' },
-      { stepNumber: 2, title: 'Hot Degreasing Tank Soak', description: 'Soaking baffle/mesh filters in heavy-duty oil remover solution.' },
-      { stepNumber: 3, title: 'Blower & Motor Cleaning', description: 'Washing internal housing, motor fan, and checking duct hose.' },
-      { stepNumber: 4, title: 'Reassembly & Air Suction Test', description: 'Re-assembling clean parts and verifying powerful smoke extraction.' }
+      { stepNumber: 1, title: 'Suction & Motor Pre-Check', description: 'Checking airflow suction, switch/touch panel, motor noise, and duct bend layout.' },
+      { stepNumber: 2, title: 'Genuine Spare Part Quote (If Needed)', description: 'Sharing exact charges for any worn motor, capacitor, switch panel, or duct pipe before work.' },
+      { stepNumber: 3, title: 'Deep Degreasing & Service', description: 'Soaking baffle/mesh filters, scrubbing blower housing, and emptying oil collector tray.' },
+      { stepNumber: 4, title: 'Post-Work Suction & Mount Testing', description: 'Re-assembling securely and verifying vibration-free suction at every speed level.' },
+      { stepNumber: 5, title: 'Stove Area Cleanup & 30-Day Warranty', description: 'Wiping countertop splashes clean and providing 30-day service warranty.' }
     ],
     benefits: [
       { title: '100% Smoke & Odor-Free Kitchen', desc: 'Extremely clean cooking environment.' },
       { title: 'Fire Hazard Elimination', desc: 'Removes flammable grease from near gas stove.' }
+    ],
+    sparePartsRates: [
+      { item: 'Chimney Blower Motor Assembly', rate: '₹1,499 – ₹2,699', note: 'Model-specific wattage; approval before replacing' },
+      { item: 'Motor Capacitor', rate: '₹199 – ₹349', note: 'Fixes weak/slow blower; approval before replacing' },
+      { item: 'Stainless Steel Baffle Filter (Pair)', rate: '₹799 – ₹1,499', note: 'Depends on 60/90 cm size; approval before replacing' },
+      { item: 'Push-Button / Touch Switch Panel', rate: '₹499 – ₹1,199', note: 'Brand-compatible panel; approval before replacing' },
+      { item: 'Flexible Aluminium Duct Pipe', rate: '₹180 – ₹280 / ft', note: '4–6 inch diameter; measured on site' },
+      { item: 'Oil Collector Tray / Cup', rate: '₹299 – ₹599', note: 'Auto-clean & baffle models; approval before replacing' },
+      { item: 'Chimney PCB Repair (Estimate)', rate: '₹999 – ₹1,899', note: 'Depends on touch/gesture board; approval before work' }
+    ],
+    inclusions: [
+      'Suction speed, motor & switch pre-check',
+      'Inspection fee (₹199) adjusted if repair availed',
+      'Baffle/mesh filter degreasing & outer wipe (in cleaning)',
+      'Post-work suction & noise testing',
+      'Kitchen platform cleanup & 30-day service warranty'
+    ],
+    exclusions: [
+      'Blower motor, capacitor, switch panel & PCB parts',
+      'Replacement baffle filters, oil tray & aluminium duct pipe',
+      'Wall core cutting for new exhaust vent outlet'
     ],
     faqs: [
       { q: 'How often should a kitchen chimney be deep cleaned?', a: 'We recommend deep cleaning every 4 to 6 months to maintain optimal suction power.' }
@@ -447,14 +571,36 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
       { title: 'Genuine R600a / R134a Gas', desc: 'High-purity eco-friendly refrigerants.' }
     ],
     workProcess: [
-      { stepNumber: 1, title: 'Temperature & Relay Check', description: 'Testing compressor coil resistance and relay voltage.' },
-      { stepNumber: 2, title: 'Gas Pressure & Heater Scan', description: 'Checking suction pressure and defrost heater circuit.' },
-      { stepNumber: 3, title: 'Part Replacement or Gas Charging', description: 'Installing new OLP/Relay or vacuum gas charging.' },
-      { stepNumber: 4, title: 'Temperature Drop Verification', description: 'Monitoring freezer cooling down to sub-zero temperature.' }
+      { stepNumber: 1, title: 'Cooling & Electrical Pre-Check', description: 'Checking freezer vs. fridge cooling, relay/OLP continuity, thermostat, and door gasket seal.' },
+      { stepNumber: 2, title: 'Gas Pressure & Genuine Part Quote', description: 'Sharing exact upfront quote for relay, thermostat, fan motor, PCB, or gas charging before work.' },
+      { stepNumber: 3, title: 'Fault Repair or Vacuum Gas Charging', description: 'Installing OEM-grade parts or performing leak sealing, vacuuming, and pure gas refill.' },
+      { stepNumber: 4, title: 'Post-Work Temperature Testing', description: 'Monitoring compressor amps, air circulation, and cooling drop in both compartments.' },
+      { stepNumber: 5, title: 'Area Cleanup & 30-Day Warranty', description: 'Leaving the kitchen tidy with digital invoice (30-day repair / 60-day gas warranty).' }
     ],
     benefits: [
       { title: 'Prevents Food & Milk Spoilage', desc: 'Restores freezing and fresh food preservation.' },
       { title: 'Energy-Efficient Operation', desc: 'Proper cooling cuts continuous compressor running.' }
+    ],
+    sparePartsRates: [
+      { item: 'Thermostat Control Switch', rate: '₹450 – ₹799', note: 'Single/Double door; approval before replacing' },
+      { item: 'PTC Relay & Overload Protector (OLP)', rate: '₹399 – ₹699', note: 'Set replacement; approval before replacing' },
+      { item: 'Single-Door Gas Charging (R134a/R600a)', rate: '₹999', note: 'Standard refill incl. vacuum; brazing extra if needed' },
+      { item: 'Double-Door Gas Charging (Frost-Free)', rate: '₹1,499', note: 'Standard refill incl. vacuum; brazing extra if needed' },
+      { item: 'Evaporator / Condenser Fan Motor', rate: '₹799 – ₹1,499', note: 'Frost-free models; approval before replacing' },
+      { item: 'Defrost Heater & Bi-Metal Sensor', rate: '₹599 – ₹1,199', note: 'Solves frost buildup; approval before replacing' },
+      { item: 'Inverter / Main PCB Repair (Estimate)', rate: '₹1,499 – ₹2,899', note: 'Model-dependent bench repair; approval before work' }
+    ],
+    inclusions: [
+      'Cooling, compressor amp, gasket & relay pre-check',
+      'Inspection fee (₹249) adjusted if repair availed',
+      'Vacuuming before gas charging (on gas refill bookings)',
+      'Post-work cooling & frost-flow verification',
+      'Kitchen cleanup & 30-day repair / 60-day gas warranty'
+    ],
+    exclusions: [
+      'Refrigerant gas refill (₹999 single / ₹1,499 double door)',
+      'Thermostat, relay/OLP, fan motor, heater & PCB parts',
+      'Major copper coil brazing or compressor replacement'
     ],
     faqs: [
       { q: 'Why is my fridge freezer cold but bottom cabinet warm?', a: 'This is caused by a failed defrost timer, burnt defrost heater, or blocked air damper duct.' }
@@ -484,14 +630,36 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
       { title: 'Deep Tank Calcium Descaling', desc: 'Removes thick hard water scale to restore fast heating.' }
     ],
     workProcess: [
-      { stepNumber: 1, title: 'Electric Shock & Continuity Check', description: 'Testing for current leakage to tank body using multimeter.' },
-      { stepNumber: 2, title: 'Tank Flush & Element Removal', description: 'Draining water, removing flange plate, and flushing out calcium scale.' },
-      { stepNumber: 3, title: 'New Element & Thermostat Fitment', description: 'Installing fresh heating coil, dual thermostat, and gasket seal.' },
-      { stepNumber: 4, title: 'Pressure & Water Heating Verification', description: 'Filling water tank, checking for leaks, and testing water temperature.' }
+      { stepNumber: 1, title: 'Shock Safety & Heating Pre-Check', description: 'Checking 16A socket load, earthing, current leakage, thermostat, and tank seams.' },
+      { stepNumber: 2, title: 'Genuine Spare Part Quote', description: 'Explaining scale damage or faulty components and confirming exact quote before replacement.' },
+      { stepNumber: 3, title: 'Descaling, Drain Flush or Part Fitting', description: 'Removing hard-water calcium flakes and fitting approved element, thermostat, or valve.' },
+      { stepNumber: 4, title: 'Post-Work Leak & Heating Test', description: 'Refilling tank, checking joints for drips, and testing hot water cut-off temperature.' },
+      { stepNumber: 5, title: 'Bathroom Cleanup & 30-Day Warranty', description: 'Clearing drained sediment/scale and sharing 30-day service warranty.' }
     ],
     benefits: [
       { title: 'Steaming Hot Water in Minutes', desc: 'Restores rapid heating performance.' },
       { title: '100% Electric Shock Safety', desc: 'Proper grounding and shock-proof element installation.' }
+    ],
+    sparePartsRates: [
+      { item: 'Heating Element (2000W / 3000W Copper)', rate: '₹699 – ₹1,199', note: 'ISI-marked element; approval before replacing' },
+      { item: 'Thermostat (Stem / Capillary)', rate: '₹399 – ₹699', note: 'Brand-compatible part; approval before replacing' },
+      { item: 'Thermal Cut-Out (Safety Switch)', rate: '₹349 – ₹599', note: 'Overheat protection; approval before replacing' },
+      { item: 'Pressure Release Valve (PRV / NRV)', rate: '₹299 – ₹550', note: 'High-rise safe valve; approval before replacing' },
+      { item: 'Magnesium Anode Rod', rate: '₹399 – ₹650', note: 'Prevents tank rust; approval before replacing' },
+      { item: 'Braided Hot/Cold Connection Pipes (Pair)', rate: '₹349 – ₹599', note: 'SS braided pipes; approval before replacing' },
+      { item: 'Tank Flange Gasket & Seal Ring', rate: '₹149 – ₹249', note: 'Stops bottom drips; approval before replacing' }
+    ],
+    inclusions: [
+      'Current leakage, 16A socket & thermostat pre-check',
+      'Inspection fee (₹249) adjusted if repair availed',
+      'Tank draining, element flush & joint check (in service)',
+      'Post-work leak, earthing & auto-cutoff testing',
+      'Bathroom cleanup & 30-day service warranty'
+    ],
+    exclusions: [
+      'Heating element, thermostat, cut-out & anode rod',
+      'PRV/NRV safety valve, braided pipes & gasket ring',
+      'Extra CPVC plumbing, 16A plug top or heavy fasteners'
     ],
     faqs: [
       { q: 'Why is my geyser tripping the MCB breaker?', a: 'MCB trips when the heating element cracks open, allowing water to touch the electric coil wire directly.' }
@@ -521,12 +689,34 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
       { title: 'Safety Driver Matching', desc: 'Correct wattage matching to prevent LED burnout.' }
     ],
     workProcess: [
-      { stepNumber: 1, title: 'Ceiling Wiring & Driver Test', description: 'Checking line voltage and driver output.' },
-      { stepNumber: 2, title: 'Hole Cutting & Mounting', description: 'Cutting clean circular holes or fixing anchor bracket.' },
-      { stepNumber: 3, title: 'Wiring & Testing', description: 'Connecting wires with insulated wire nuts and testing light.' }
+      { stepNumber: 1, title: 'Ceiling Wiring & Voltage Pre-Check', description: 'Testing switchboard line, earthing, false-ceiling strength, and existing fixture health.' },
+      { stepNumber: 2, title: 'Transparent Fitting & Part Quote', description: 'Confirming exact prices for LED drivers, holders, anchor bolts, or extra wire before starting.' },
+      { stepNumber: 3, title: 'Level Mounting & Safe Wiring', description: 'Installing panel lights, battens, sconces, or chandeliers neatly with insulated connectors.' },
+      { stepNumber: 4, title: 'Post-Work Flicker & Load Testing', description: 'Checking illumination stability, switch control, and secure ceiling anchoring.' },
+      { stepNumber: 5, title: 'Area Cleanup & 30-Day Warranty', description: 'Cleaning drilling dust from the room and providing 30-day workmanship warranty.' }
     ],
     benefits: [
       { title: 'Stunning Interior Ambience', desc: 'Enhances room decor with warm/cool LED illumination.' }
+    ],
+    sparePartsRates: [
+      { item: 'LED Panel / COB Driver (6W – 24W)', rate: '₹149 – ₹349', note: 'Surge-safe replacement driver; approval before replacing' },
+      { item: 'B22 / E27 Bulb Holder (Heavy-Duty)', rate: '₹50 – ₹120', note: 'Polycarbonate/ceramic unit; approval before replacing' },
+      { item: 'Wall Sconce Anchor & Fastener Kit', rate: '₹40 – ₹90', note: 'Nylon plugs & SS screws; approval before work' },
+      { item: 'Panel Light Spring Clip Pair', rate: '₹40 – ₹80', note: 'Flush ceiling fitment; approval before work' },
+      { item: 'Chandelier Heavy Slab Anchor Bolt', rate: '₹150 – ₹350', note: 'Concrete roof mount hardware; approval before work' },
+      { item: 'Concealed / Surface Wiring Extension', rate: '₹60 – ₹120 / m', note: 'Wire & sleeve extra; approval before work' }
+    ],
+    inclusions: [
+      'Line voltage, neutral & earthing pre-check',
+      'Standard mounting labour (Holder ₹79, Panel ₹129, Chandelier ₹749)',
+      'Spirit-level alignment & insulated wiring',
+      'Post-work flicker & illumination testing',
+      'Drilling dust cleanup & 30-day workmanship warranty'
+    ],
+    exclusions: [
+      'LED light fixtures, chandeliers, battens & strip lights',
+      'Replacement LED drivers, bulb holders & heavy bolts',
+      'POP false-ceiling cutting patchwork, paint or scaffolding'
     ],
     faqs: [
       { q: 'Can you install heavy chandeliers on false ceilings?', a: 'Yes, we anchor heavy chandeliers directly into the main concrete roof slab above false ceilings for complete safety.' }

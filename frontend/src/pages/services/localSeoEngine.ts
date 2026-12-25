@@ -652,7 +652,7 @@ export const generateLocalSchemas = (
     ],
     "aggregateRating": {
       "@type": "AggregateRating",
-      "ratingValue": 4.9,
+      "ratingValue": 4.8,
       "reviewCount": 1250
     },
     "review": [

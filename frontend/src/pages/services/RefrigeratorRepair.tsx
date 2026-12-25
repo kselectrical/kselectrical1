@@ -37,7 +37,7 @@ export const RefrigeratorRepair: React.FC<RefrigeratorRepairProps> = (props) => 
     },
     {
       q: "Do you offer warranty on gas charging?",
-      a: "Yes, we offer an official 90-Day warranty cover on refrigerator gas charging and leak seal repairs."
+      a: "Yes, we offer an official 60-Day warranty cover on refrigerator gas charging and leak seal repairs."
     }
   ];
 

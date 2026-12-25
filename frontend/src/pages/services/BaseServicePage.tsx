@@ -1,13 +1,83 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate, Link } from 'react-router-dom';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { ServiceGrid } from '../../components/ServiceGrid';
-import { HelpCircle, ChevronDown, ChevronUp, CheckCircle, ArrowRight, Shield, MessageCircle, PhoneCall } from 'lucide-react';
+import {
+  HelpCircle,
+  ChevronDown,
+  ChevronUp,
+  Check,
+  CheckCircle,
+  CheckCircle2,
+  ArrowRight,
+  Shield,
+  ShieldCheck,
+  MessageCircle,
+  PhoneCall,
+  Wrench,
+  X,
+} from 'lucide-react';
 import type { TechnicalService, CartItem } from '../../types';
 import type { BusinessConfig } from '../../data';
 import { generateLocalContent, generateLocalSchemas } from './localSeoEngine';
 import { RICH_SERVICES_MAP } from './serviceRichData';
+
+const COMPARISON_ROWS = [
+  {
+    feature: 'Upfront Rate Card',
+    ks: 'Fixed standard rates shown online before booking',
+    local: 'Verbal estimates that often change after starting work',
+  },
+  {
+    feature: 'Inspection Fee Policy',
+    ks: 'Check-up fee adjusted in final bill if repair is availed',
+    local: 'Visit charges rarely adjusted or vary per technician',
+  },
+  {
+    feature: 'Spare Parts & Approval',
+    ks: 'Exact quote & customer approval before replacing any part',
+    local: 'Unbranded parts fitted without clear itemized billing',
+  },
+  {
+    feature: 'Workmanship & Cleanup',
+    ks: 'Post-work testing, safety checks & clean work area',
+    local: 'Minimal testing and mess left behind after repair',
+  },
+  {
+    feature: 'Post-Service Warranty',
+    ks: '30-day doorstep warranty on eligible repairs & service',
+    local: 'No receipt or follow-up guarantee once payment is done',
+  },
+  {
+    feature: 'Technician Accountability',
+    ks: 'Verified local team with direct phone & WhatsApp support',
+    local: 'Unverified freelancer with no central support desk',
+  },
+];
+
+const getLocalSeoFaqs = (serviceName: string, locationLabel: string, lowestPrice: number): FAQ[] => [
+  {
+    q: `Which areas do you cover for doorstep ${serviceName.toLowerCase()}?`,
+    a: `We provide same-day ${serviceName.toLowerCase()} across ${locationLabel}, including Gaur City 1 & 2, Noida Extension, Greater Noida West, Char Murti, Ek Murti, Crossings Republik, and nearby Ghaziabad societies.`,
+  },
+  {
+    q: `Is the inspection fee adjusted if I proceed with ${serviceName.toLowerCase()}?`,
+    a: `Yes. The inspection/check-up charge (starting ₹${lowestPrice} depending on the task) is adjusted in your final bill if you avail the repair on the same visit. Spare parts are charged extra only after your prior approval.`,
+  },
+  {
+    q: `How quickly can a technician reach Gaur City 1 & 2, Char Murti, or Ek Murti?`,
+    a: `Our local field technicians operate around Greater Noida West and Noida Extension, so typical doorstep arrival in Gaur City 1 & 2, Char Murti, Ek Murti, and Crossings Republik is 30–60 minutes based on slot availability.`,
+  },
+  {
+    q: `Do you share spare part prices before replacing anything?`,
+    a: `Yes. Our spare parts rate table above shows estimated ranges upfront. The technician inspects the appliance, shares the exact quote, and replaces parts only after your confirmation.`,
+  },
+  {
+    q: `Do I get a warranty on ${serviceName.toLowerCase()} repairs in Noida Extension & Ghaziabad?`,
+    a: `Yes. Eligible repairs and workmanship carry a 30-day doorstep service warranty (and 60-day warranty on eligible refrigerator/AC gas charging) with digital invoice support.`,
+  },
+];
 
 interface SEOOverride {
   title: string;
@@ -271,6 +341,8 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
   const navigate = useNavigate();
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [openSymptomIdx, setOpenSymptomIdx] = useState<number | null>(null);
+  const [openRateTable, setOpenRateTable] = useState<boolean>(true);
+  const [activeJumpKey, setActiveJumpKey] = useState<string>('');
 
   // Filter services belonging to this category and optional subcategory
   const activeCategoryServices = services.filter(s => {
@@ -285,21 +357,76 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
   });
 
   const displayCity = cityName || '';
+  const locationLabel = displayCity || 'Gaur City 1 & 2, Noida Extension, Greater Noida West & Ghaziabad';
   const canonicalServiceSlug = resolveCanonicalServiceSlug(serviceSlug);
   const locationSlug = cityName ? resolveCanonicalLocationSlug(cityName) : '';
 
-  // Connect existing rich category content on primary category pages (without overriding local city pages)
-  const exactRichData = !cityName ? RICH_SERVICES_MAP[canonicalServiceSlug] : undefined;
-  const supplementalRichKey = !cityName
-    ? canonicalServiceSlug === 'ac-service'
+  const lowestPrice = activeCategoryServices.length > 0
+    ? Math.min(...activeCategoryServices.map(s => s.price))
+    : 199;
+  const highestPrice = activeCategoryServices.length > 0
+    ? Math.max(...activeCategoryServices.map(s => s.price))
+    : 1499;
+
+  // Universal rich data source for spare parts rate table, step-by-step process & inclusions
+  const universalSupplementalKey =
+    canonicalServiceSlug === 'ac-service'
       ? 'ac-repair'
       : canonicalServiceSlug === 'fan-service'
       ? 'fan-repair'
       : canonicalServiceSlug === 'electrician-service'
       ? 'mcb-upgrade'
-      : undefined
-    : undefined;
+      : undefined;
+  const partsSource =
+    RICH_SERVICES_MAP[canonicalServiceSlug] ||
+    (universalSupplementalKey ? RICH_SERVICES_MAP[universalSupplementalKey] : undefined);
+
+  // Connect existing rich category content on primary category pages (without overriding local city pages)
+  const exactRichData = !cityName ? RICH_SERVICES_MAP[canonicalServiceSlug] : undefined;
+  const supplementalRichKey = !cityName ? universalSupplementalKey : undefined;
   const richContent = exactRichData || (supplementalRichKey ? RICH_SERVICES_MAP[supplementalRichKey] : undefined);
+
+  // Build sub-category quick jump chips matching ServiceGrid section IDs
+  const quickJumpChips = useMemo(() => {
+    const uniqueSubcats = Array.from(new Set(activeCategoryServices.map(s => s.subcategory)));
+    if (uniqueSubcats.length > 1) {
+      return uniqueSubcats.map(sub => ({
+        key: sub,
+        label: sub,
+        targetId: `sec-${sub.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()}`,
+      }));
+    }
+
+    const baseTargetId = uniqueSubcats[0]
+      ? `sec-${uniqueSubcats[0].replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()}`
+      : 'pricing';
+    const namesLower = activeCategoryServices.map(s => s.name.toLowerCase());
+    const smartChips: { key: string; label: string; targetId: string }[] = [];
+
+    if (namesLower.some(n => n.includes('service') || n.includes('clean') || n.includes('descal') || n.includes('wash'))) {
+      smartChips.push({ key: 'service', label: 'Service & Cleaning', targetId: baseTargetId });
+    }
+    if (namesLower.some(n => n.includes('repair') || n.includes('check-up') || n.includes('diagnostic'))) {
+      smartChips.push({ key: 'repair', label: 'Repair & Check-up', targetId: baseTargetId });
+    }
+    if (namesLower.some(n => n.includes('install') || n.includes('uninstall'))) {
+      smartChips.push({ key: 'install', label: 'Install / Uninstall', targetId: baseTargetId });
+    }
+    if (smartChips.length === 0) {
+      smartChips.push({ key: 'rates', label: 'All Services', targetId: 'pricing' });
+    }
+    return smartChips;
+  }, [activeCategoryServices]);
+
+  const scrollToSectionId = (targetId: string, key?: string) => {
+    if (key) setActiveJumpKey(key);
+    const el = document.getElementById(targetId);
+    if (el) {
+      const offset = window.innerWidth < 768 ? 140 : 120;
+      const top = el.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  };
 
   // Local SEO Combinatorial Content Engine integration
   const localSEO = cityName ? generateLocalContent(serviceSlug, locationSlug, businessConfig) : null;
@@ -331,9 +458,55 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
     ? localSEO.processSteps.map(p => `${p.title}: ${p.desc}`) 
     : processSteps;
 
-  const activeFaqs = localSEO 
-    ? localSEO.faqs 
-    : faqs;
+  const structuredSteps = partsSource?.workProcess?.length
+    ? partsSource.workProcess
+    : activeSteps.map((raw, idx) => {
+        const sepIdx = raw.indexOf(':');
+        return {
+          stepNumber: idx + 1,
+          title: sepIdx > -1 ? raw.slice(0, sepIdx).trim() : `Step ${idx + 1}`,
+          description: sepIdx > -1 ? raw.slice(sepIdx + 1).trim() : raw.trim(),
+        };
+      });
+
+  const activeInclusions = partsSource?.inclusions?.length
+    ? partsSource.inclusions
+    : [
+        'Pre-service safety & fault diagnosis check',
+        'Inspection fee adjusted in final bill if repair availed',
+        'Post-work testing & basic cleanup',
+        '30-day doorstep service warranty on eligible work',
+      ];
+
+  const activeExclusions = partsSource?.exclusions?.length
+    ? partsSource.exclusions
+    : [
+        'Spare parts & consumables (billed after prior approval)',
+        'Additional wiring, piping, or hardware materials',
+        'Masonry, plastering, or false-ceiling patchwork',
+      ];
+
+  // Combine base/local FAQs with deduplicated local SEO FAQs for Gaur City & NCR coverage
+  const finalActiveFaqs = useMemo(() => {
+    const baseFaqs = localSEO ? localSEO.faqs : faqs;
+    const localExtraFaqs = getLocalSeoFaqs(serviceName, locationLabel, lowestPrice);
+    const seen = new Set(baseFaqs.map(f => f.q.toLowerCase().trim()));
+    const merged = [...baseFaqs];
+    for (const item of localExtraFaqs) {
+      const normalized = item.q.toLowerCase().trim();
+      const isAreaDup =
+        normalized.includes('which areas') &&
+        Array.from(seen).some(q => q.includes('which areas') || q.includes('areas do you cover'));
+      const isFeeDup =
+        normalized.includes('inspection fee') &&
+        Array.from(seen).some(q => q.includes('inspection fee') || q.includes('adjusted'));
+      if (!seen.has(normalized) && !isAreaDup && !isFeeDup && merged.length < 6) {
+        merged.push(item);
+        seen.add(normalized);
+      }
+    }
+    return merged;
+  }, [localSEO, faqs, serviceName, locationLabel, lowestPrice]);
 
   const siteDomain = businessConfig.website.startsWith('http') ? businessConfig.website : `https://${businessConfig.website}`;
   const canonicalUrl = `${siteDomain}${window.location.pathname.replace(/\/+$/, '')}`;
@@ -355,23 +528,10 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
     "offers": {
       "@type": "AggregateOffer",
       "priceCurrency": "INR",
-      "lowPrice": activeCategoryServices.length > 0 ? Math.min(...activeCategoryServices.map(s => s.price)) : 199,
-      "highPrice": activeCategoryServices.length > 0 ? Math.max(...activeCategoryServices.map(s => s.price)) : 1499,
+      "lowPrice": lowestPrice,
+      "highPrice": highestPrice,
       "offerCount": activeCategoryServices.length
     }
-  };
-
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": activeFaqs.map(f => ({
-      "@type": "Question",
-      "name": f.q,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": f.a
-      }
-    }))
   };
 
   const localBusinessSchema = {
@@ -394,8 +554,15 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
       "latitude": 28.5997,
       "longitude": 77.4526
     },
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": 4.8,
+      "reviewCount": 185,
+      "bestRating": 5,
+      "worstRating": 1
+    },
     "url": siteDomain,
-    "priceRange": "₹99 - ₹4999",
+    "priceRange": `₹${lowestPrice} - ₹${highestPrice}`,
     "areaServed": displayCity ? [displayCity] : businessConfig.serviceAreas
   };
 
@@ -435,7 +602,18 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
     : null;
 
   const finalServiceSchema = schemasObj ? schemasObj.serviceSchema : serviceSchema;
-  const finalFaqSchema = schemasObj ? schemasObj.faqSchema : faqSchema;
+  const finalFaqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": finalActiveFaqs.map(f => ({
+      "@type": "Question",
+      "name": f.q,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": f.a
+      }
+    }))
+  };
   const finalLocalBusinessSchema = schemasObj ? schemasObj.localBusinessSchema : localBusinessSchema;
   const finalBreadcrumbSchema = schemasObj ? schemasObj.breadcrumbSchema : breadcrumbSchema;
 
@@ -569,15 +747,74 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
         </div>
       </div>
 
-      {/* Main Content Layout */}
-      <div className="bg-slate-50 py-16 border-b border-slate-200" id="pricing">
-        <div className="max-w-5xl mx-auto px-6 text-center space-y-6">
-          <div className="text-left">
+      {/* PART 1: Sticky Sub-category Quick Jump Chips */}
+      <div className="sticky top-14 z-30 bg-white/95 md:backdrop-blur-md border-b border-slate-200 px-4 py-3 font-sans">
+        <div className="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 shrink-0 mr-1 hidden sm:inline">
+            Jump to:
+          </span>
+          {quickJumpChips.map((chip, idx) => {
+            const isActive = activeJumpKey ? activeJumpKey === chip.key : idx === 0;
+            return (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={() => scrollToSectionId(chip.targetId, chip.key)}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold whitespace-nowrap border transition-all cursor-pointer shrink-0 ${
+                  isActive
+                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-orange-50 hover:border-brand-orange/40 hover:text-brand-orange'
+                }`}
+              >
+                <span>{chip.label}</span>
+              </button>
+            );
+          })}
+          {partsSource?.sparePartsRates && partsSource.sparePartsRates.length > 0 && (
+            <button
+              type="button"
+              onClick={() => scrollToSectionId('spare-parts-rate-card', 'parts-table')}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold whitespace-nowrap border border-blue-200 bg-blue-50 text-brand-blue hover:bg-blue-100 transition-colors shrink-0 ml-auto cursor-pointer"
+            >
+              <Wrench size={12} />
+              <span>Parts Rate Table</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => scrollToSectionId('how-it-works', 'how-it-works')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors shrink-0 cursor-pointer ${
+              partsSource?.sparePartsRates?.length ? '' : 'ml-auto'
+            }`}
+          >
+            <span>How It Works</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSectionId('service-faqs', 'faqs')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors shrink-0 cursor-pointer"
+          >
+            <span>FAQs</span>
+          </button>
+        </div>
+      </div>
+
+      {/* PART 2: Clean Service Cards (Real Rates from data.ts) */}
+      <div className="bg-slate-50 py-14 border-b border-slate-200 scroll-mt-24" id="pricing">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-5">
+          <div className="text-left space-y-1">
             <h2 className="text-gray-900 font-black text-2xl tracking-tight leading-none">
-              Affordable {serviceName} Rates {displayCity ? `in ${displayCity}` : 'in Greater Noida, Gaur City & Noida Extension'}
+              Transparent {serviceName} Rates {displayCity ? `in ${displayCity}` : 'in Greater Noida, Gaur City & Noida Extension'}
             </h2>
-            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mt-1">
-              Select specific tasks to add to your service booking card
+            <p className="text-xs text-gray-500 font-semibold mt-1">
+              Select the exact task below to add it to your booking card — no fake discounts or hidden fees.
+            </p>
+          </div>
+
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex items-start gap-2.5 text-left">
+            <ShieldCheck size={17} className="text-amber-700 shrink-0 mt-0.5" />
+            <p className="text-xs sm:text-sm text-amber-900 font-semibold leading-relaxed">
+              Inspection fee is adjusted in final bill if repair is availed. Spare parts extra with prior approval.
             </p>
           </div>
 
@@ -592,48 +829,166 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
         </div>
       </div>
 
-      {/* Narrative Info Sections */}
-      <div className="bg-white py-16 border-b border-gray-150 text-left font-sans">
-        <div className="max-w-4xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-12">
-          
-          {/* Benefits */}
-          <div className="space-y-6">
-            <h2 className="text-gray-900 font-black text-2xl tracking-tight leading-none border-b border-gray-100 pb-3">
-              Why Choose KS Electrical {displayCity ? `in ${displayCity}` : 'in Greater Noida, Gaur City & Noida Extension'}?
+      {/* PART 3: Transparent Spare Parts & Standard Rate Table */}
+      {partsSource?.sparePartsRates && partsSource.sparePartsRates.length > 0 && (
+        <section
+          id="spare-parts-rate-card"
+          className="bg-white py-14 px-4 sm:px-6 border-b border-slate-200 text-left font-sans scroll-mt-24"
+        >
+          <div className="max-w-5xl mx-auto space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="space-y-1">
+                <span className="text-[10px] font-black uppercase tracking-wider text-brand-blue bg-blue-50 border border-blue-200 px-3 py-1 rounded-full inline-block">
+                  Transparent Billing
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight pt-1">
+                  Standard {serviceName} Spare Parts &amp; Rate Table
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 font-semibold">
+                  Estimated rates — technician shares exact quote &amp; takes your approval before replacing any part.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpenRateTable(prev => !prev)}
+                aria-expanded={openRateTable}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black shrink-0 cursor-pointer transition-colors"
+              >
+                <span>{openRateTable ? 'Hide Rate Table' : 'Show Rate Table'}</span>
+                {openRateTable ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+            </div>
+
+            {openRateTable && (
+              <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                <div className="bg-slate-900 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider">
+                    Common Spare Parts &amp; Material Charges
+                  </h3>
+                  <span className="text-[10px] font-bold text-slate-300">
+                    Prior customer approval required
+                  </span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase tracking-wider text-slate-500">
+                        <th className="px-5 py-3">Spare Part / Item</th>
+                        <th className="px-5 py-3 whitespace-nowrap">Estimated Rate</th>
+                        <th className="px-5 py-3">Billing Note</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
+                      {partsSource.sparePartsRates.map(row => (
+                        <tr key={row.item} className="hover:bg-slate-50/70">
+                          <td className="px-5 py-3.5 font-bold text-slate-900">{row.item}</td>
+                          <td className="px-5 py-3.5 font-black text-brand-orange whitespace-nowrap">
+                            {row.rate}
+                          </td>
+                          <td className="px-5 py-3.5 text-xs text-slate-500 font-medium">
+                            {row.note}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
+              * Estimated prices may vary slightly based on appliance brand, model, or capacity. Exact quote is shared before any part is replaced.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {/* PART 4: How Our Service Works (Step-by-Step) & Inclusions */}
+      <section
+        id="how-it-works"
+        className="bg-slate-50 py-14 px-4 sm:px-6 border-b border-slate-200 text-left font-sans scroll-mt-24"
+      >
+        <div className="max-w-5xl mx-auto space-y-10">
+          <div className="space-y-1">
+            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full inline-block">
+              Step-by-Step Process
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight pt-1">
+              How Our {serviceName} Works &amp; What&apos;s Included
             </h2>
-            <div className="space-y-4">
-              {activeBenefits.map((benefit, idx) => (
-                <div key={idx} className="flex items-start space-x-3">
-                  <CheckCircle size={18} className="text-emerald-500 shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="font-extrabold text-sm text-gray-900">{benefit.split(':')[0]}</h3>
-                    <p className="text-[11px] text-gray-500 font-medium leading-relaxed">{benefit.split(':')[1]}</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-7 space-y-4">
+              {structuredSteps.map(item => (
+                <div
+                  key={item.stepNumber}
+                  className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex items-start gap-4 shadow-xs"
+                >
+                  <span className="w-8 h-8 rounded-xl bg-slate-900 text-white text-xs font-black flex items-center justify-center shrink-0">
+                    {item.stepNumber}
+                  </span>
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-extrabold text-slate-900">{item.title}</h3>
+                    <p className="text-xs text-slate-600 font-medium leading-relaxed">{item.description}</p>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
 
-          {/* Process steps */}
-          <div className="space-y-6">
-            <h2 className="text-gray-900 font-black text-2xl tracking-tight leading-none border-b border-gray-100 pb-3">
-              Our {serviceName} Service Process {displayCity ? `in ${displayCity}` : 'in Greater Noida'}
-            </h2>
-            <div className="space-y-5 relative pl-6 border-l-2 border-gray-150">
-              {activeSteps.map((step, idx) => (
-                <div key={idx} className="relative space-y-1">
-                  <div className="absolute -left-[33px] top-0.5 w-5 h-5 rounded-full bg-blue-600 text-white font-extrabold text-[10px] flex items-center justify-center border-2 border-white select-none">
-                    {idx + 1}
-                  </div>
-                  <h3 className="font-extrabold text-sm text-gray-900">{step.split(':')[0]}</h3>
-                  <p className="text-[11px] text-gray-500 font-medium leading-relaxed">{step.split(':')[1]}</p>
-                </div>
-              ))}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="bg-white border border-emerald-200 rounded-2xl p-5 space-y-3 shadow-xs">
+                <h3 className="text-sm font-black text-emerald-800 uppercase tracking-wider flex items-center gap-2">
+                  <CheckCircle2 size={16} />
+                  <span>Included in Standard Visit</span>
+                </h3>
+                <ul className="space-y-2 text-xs font-semibold text-slate-700">
+                  {activeInclusions.map(point => (
+                    <li key={point} className="flex items-start gap-2">
+                      <Check size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3 shadow-xs">
+                <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                  <X size={16} className="text-rose-500" />
+                  <span>Charged Extra (Only If Approved)</span>
+                </h3>
+                <ul className="space-y-2 text-xs font-semibold text-slate-600">
+                  {activeExclusions.map(point => (
+                    <li key={point} className="flex items-start gap-2">
+                      <span className="text-rose-500 font-black mt-0.5">•</span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
 
+          {activeBenefits.length > 0 && (
+            <div className="pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {activeBenefits.slice(0, 3).map((benefit, idx) => {
+                const sepIdx = benefit.indexOf(':');
+                const title = sepIdx > -1 ? benefit.slice(0, sepIdx).trim() : benefit;
+                const desc = sepIdx > -1 ? benefit.slice(sepIdx + 1).trim() : '';
+                return (
+                  <div key={idx} className="bg-white border border-slate-200 rounded-2xl p-4 flex items-start gap-3">
+                    <CheckCircle size={18} className="text-emerald-500 shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <h3 className="font-extrabold text-xs sm:text-sm text-gray-900">{title}</h3>
+                      {desc && <p className="text-[11px] text-gray-500 font-medium leading-relaxed">{desc}</p>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
-      </div>
+      </section>
 
       {/* Rich Category Knowledge & Common Problems (from serviceRichData.ts on category pages) */}
       {!cityName && richContent && (
@@ -777,47 +1132,103 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
         </div>
       )}
 
-      {/* FAQs Segment */}
+      {/* PART 5: KS Electrical vs. Local Unorganized Mechanics + Local SEO FAQs */}
+      <section className="bg-white py-14 px-4 sm:px-6 border-b border-slate-200 text-left font-sans">
+        <div className="max-w-5xl mx-auto space-y-12">
+          {/* Comparison Table */}
+          <div className="space-y-5">
+            <div className="space-y-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-brand-orange bg-orange-50 border border-orange-200 px-3 py-1 rounded-full inline-block">
+                Why Homeowners Trust Us
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight pt-1">
+                KS Electrical vs. Local Unorganized Mechanics
+              </h2>
+            </div>
 
-      <div className="bg-gray-50 py-16 border-b border-gray-200 text-left font-sans">
-        <div className="max-w-3xl mx-auto px-6 space-y-8 select-none">
-          <div className="text-center sm:text-left">
-            <h2 className="text-gray-900 font-black text-2xl tracking-tight leading-none">
-              {serviceName} Service FAQs {displayCity ? `in ${displayCity}` : 'in Greater Noida'}
-            </h2>
-            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mt-1">
-              Common questions answered regarding {serviceName.toLowerCase()} repairs
-            </p>
+            <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-slate-900 text-white text-[11px] font-black uppercase tracking-wider">
+                      <th className="px-5 py-3.5">Comparison Point</th>
+                      <th className="px-5 py-3.5 text-emerald-300">KS Electrical &amp; AC Services</th>
+                      <th className="px-5 py-3.5 text-slate-300">Local Unorganized Mechanics</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
+                    {COMPARISON_ROWS.map(row => (
+                      <tr key={row.feature} className="hover:bg-slate-50/70">
+                        <td className="px-5 py-3.5 font-extrabold text-slate-900 whitespace-nowrap">
+                          {row.feature}
+                        </td>
+                        <td className="px-5 py-3.5 font-semibold text-emerald-800 bg-emerald-50/40">
+                          <span className="inline-flex items-start gap-2">
+                            <Check size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+                            <span>{row.ks}</span>
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 font-medium text-slate-500">
+                          <span className="inline-flex items-start gap-2">
+                            <X size={14} className="text-slate-400 shrink-0 mt-0.5" />
+                            <span>{row.local}</span>
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
 
-          <div className="space-y-3">
-            {activeFaqs.map((faq, idx) => {
-              const isOpen = openFaqIdx === idx;
-              
-              return (
-                <div key={idx} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:border-brand-orange/20 transition-all duration-200">
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    className="w-full flex items-center justify-between px-5 py-4 font-bold text-gray-900 text-xs sm:text-sm hover:bg-gray-50/50 transition-colors text-left cursor-pointer"
+          {/* Local SEO FAQs */}
+          <div id="service-faqs" className="space-y-5 max-w-4xl scroll-mt-24">
+            <div className="space-y-1">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                {serviceName} Service FAQs {displayCity ? `in ${displayCity}` : 'in Greater Noida West'}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 font-medium">
+                Helpful answers for homeowners in Gaur City 1 &amp; 2, Noida Extension, Greater Noida West, Char Murti, Ek Murti, Crossings Republik &amp; Ghaziabad.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              {finalActiveFaqs.map((faq, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div
+                    key={faq.q}
+                    className="bg-slate-50/60 border border-slate-200 rounded-2xl overflow-hidden transition-all duration-200"
                   >
-                    <div className="flex items-center space-x-3 pr-4">
-                      <HelpCircle size={16} className="text-brand-orange shrink-0" />
-                      <span>{faq.q}</span>
-                    </div>
-                    {isOpen ? <ChevronUp size={16} className="text-gray-400 shrink-0" /> : <ChevronDown size={16} className="text-gray-400 shrink-0" />}
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-gray-600 text-xs sm:text-sm leading-relaxed border-t border-gray-100 bg-gray-50/20 text-left animate-in fade-in slide-in-from-top-1 duration-150">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full flex items-center justify-between px-5 py-4 font-extrabold text-slate-900 text-xs sm:text-sm hover:bg-slate-50 transition-colors text-left cursor-pointer gap-4"
+                    >
+                      <span className="flex items-center gap-3">
+                        <HelpCircle size={16} className="text-brand-orange shrink-0" />
+                        <span>{faq.q}</span>
+                      </span>
+                      {isOpen ? (
+                        <ChevronUp size={16} className="text-slate-500 shrink-0" />
+                      ) : (
+                        <ChevronDown size={16} className="text-slate-400 shrink-0" />
+                      )}
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-4 pt-1 text-slate-600 text-xs sm:text-sm font-medium leading-relaxed border-t border-slate-200/70 bg-white">
+                        {faq.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Local Neighborhood Insights & Detailed Overview */}
       {cityName && localSEO && (
@@ -1087,8 +1498,8 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
             {[
               { label: 'AC Service & Gas', path: '/services/ac-service', price: '₹299', icon: '❄️' },
               { label: 'RO Filter Service', path: '/services/ro-service', price: '₹299', icon: '💧' },
-              { label: 'Certified Electrician', path: '/services/electrician-service', price: '₹49', icon: '⚡' },
-              { label: 'Washing Machine', path: '/services/washing-machine-repair', price: '₹199', icon: '🧺' }
+              { label: 'Certified Electrician', path: '/services/electrician-service', price: '₹79', icon: '⚡' },
+              { label: 'Washing Machine', path: '/services/washing-machine-repair', price: '₹249', icon: '🧺' }
             ].map((item, idx) => (
               <Link
                 key={idx}

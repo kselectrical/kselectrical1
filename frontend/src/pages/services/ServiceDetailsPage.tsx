@@ -179,7 +179,7 @@ export const ServiceDetailsPage: React.FC<ServiceDetailsPageProps> = ({
             <span>Go Back</span>
           </button>
 
-          {/* URBAN COMPANY STYLE HERO CARD */}
+          {/* HERO SERVICE CARD */}
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-lg grid grid-cols-1 md:grid-cols-3 gap-8 items-start relative overflow-hidden">
             
             {/* Image / Fallback Icon Box */}
@@ -241,7 +241,7 @@ export const ServiceDetailsPage: React.FC<ServiceDetailsPageProps> = ({
                 {richData?.simpleExplanation || service.description}
               </p>
 
-              {/* Urban Company Price & Guarantee Card */}
+              {/* Price & Guarantee Card */}
               <div className="grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
                 <div>
                   <span className="text-[10px] text-slate-400 font-extrabold uppercase block">Starting Price</span>
@@ -454,7 +454,7 @@ export const ServiceDetailsPage: React.FC<ServiceDetailsPageProps> = ({
                 <p className="text-xs text-slate-500">Real feedback from Gaur City & Noida Extension residents</p>
               </div>
               <span className="px-3 py-1 rounded-full bg-yellow-50 border border-yellow-200 text-yellow-800 font-extrabold text-xs">
-                4.9★ Rated
+                4.8★ Rated
               </span>
             </div>
 

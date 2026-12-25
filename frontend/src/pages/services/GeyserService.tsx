@@ -18,7 +18,7 @@ export const GeyserService: React.FC<GeyserServiceProps> = (props) => {
     "Safety Standards: Multi-point thermostat and auto-cutout calibration to prevent dry heating and electrical leakage shocks.",
     "Hard Water Scale Removal: Specialized food-grade chemical descaling for high-TDS water common in Gaur City high-rise societies.",
     "Leak-Proof CPVC Fittings: High-temperature CPVC thread sealing and pressure release valve checks to prevent water dripping.",
-    "Transparent Urban Company-Style Pricing: Fixed diagnostic fee, upfront quote before work begins, and 30-day post-service warranty."
+    "Transparent Upfront Pricing: Fixed diagnostic fee adjusted on repair, upfront quote before work begins, and 30-day post-service warranty."
   ];
 
   const processSteps = [
