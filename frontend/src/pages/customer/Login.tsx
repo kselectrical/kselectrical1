@@ -201,7 +201,7 @@ export const CustomerLoginPage: React.FC<CustomerLoginPageProps> = ({
             </div>
             <div className="flex items-center gap-1 text-yellow-400 text-xs font-semibold">
               <Star size={14} />
-              <span>4.9★ Rated</span>
+              <span>4.8★ Rated</span>
             </div>
             <div className="flex items-center gap-1 text-blue-300 text-xs font-semibold">
               <Wrench size={14} />

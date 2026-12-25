@@ -4,8 +4,8 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Play,
   Volume2,
+  VolumeX,
   X,
   ArrowRight,
   Video,
@@ -20,6 +20,8 @@ export const ShortsSlider: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const activeIframeRef = useRef<HTMLIFrameElement | null>(null);
+  const hoverTimerRef = useRef<number | null>(null);
 
   const [hasEnteredViewport, setHasEnteredViewport] = useState(false);
   const [isSectionVisible, setIsSectionVisible] = useState(false);
@@ -27,7 +29,11 @@ export const ShortsSlider: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isMuted, setIsMuted] = useState(true);
   const [modalVideo, setModalVideo] = useState<YouTubeVideoItem | null>(null);
+
+  const originParam =
+    typeof window !== 'undefined' ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
 
   // Lazy-load feed ONLY when user scrolls near this section via IntersectionObserver
   useEffect(() => {
@@ -68,11 +74,11 @@ export const ShortsSlider: React.FC = () => {
           setVideos([]);
           return;
         }
-        // Prefer Shorts first when present, otherwise show latest videos in 9:16 cards
         const shortsOnly = list.filter((v) => v.isShort);
         const ordered = shortsOnly.length >= 2 ? shortsOnly : list;
         setVideos(ordered.slice(0, 10));
         setActiveIndex(0);
+        setIsMuted(true);
       })
       .catch(() => {
         if (!active) return;
@@ -88,7 +94,21 @@ export const ShortsSlider: React.FC = () => {
     };
   }, [hasEnteredViewport]);
 
-  // Determine the center/active card on horizontal swipe/scroll
+  // Clear pending hover timer on unmount
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current !== null) {
+        window.clearTimeout(hoverTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Reset mute state whenever active video changes
+  useEffect(() => {
+    setIsMuted(true);
+  }, [activeIndex]);
+
+  // Mobile horizontal swipe center detection
   const updateActiveSlide = useCallback(() => {
     const track = trackRef.current;
     if (!track || videos.length === 0) return;
@@ -122,6 +142,52 @@ export const ShortsSlider: React.FC = () => {
     }
   };
 
+  // Desktop Hover-to-Play with ~150ms debounce
+  const handleCardMouseEnter = (idx: number) => {
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+    }
+    hoverTimerRef.current = window.setTimeout(() => {
+      setActiveIndex(idx);
+    }, 150);
+  };
+
+  const handleCardMouseLeave = () => {
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+  };
+
+  // Toggle sound directly inside the active card's YouTube iframe via postMessage
+  const handleToggleMute = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+
+    const win = activeIframeRef.current?.contentWindow;
+    if (!win) return;
+
+    win.postMessage(
+      JSON.stringify({
+        event: 'command',
+        func: nextMuted ? 'mute' : 'unMute',
+        args: [],
+      }),
+      '*'
+    );
+    if (!nextMuted) {
+      win.postMessage(
+        JSON.stringify({
+          event: 'command',
+          func: 'playVideo',
+          args: [],
+        }),
+        '*'
+      );
+    }
+  };
+
   useEffect(() => {
     if (!modalVideo) return;
     const onKey = (e: KeyboardEvent) => {
@@ -135,70 +201,65 @@ export const ShortsSlider: React.FC = () => {
     <section
       ref={sectionRef}
       id="shorts-gallery"
-      className="bg-slate-950 text-white py-14 px-4 sm:px-6 lg:px-8 border-y border-slate-800 font-sans overflow-hidden min-h-[520px]"
+      className="bg-slate-950 text-white py-8 sm:py-10 px-4 sm:px-6 lg:px-8 border-y border-slate-800 font-sans overflow-hidden min-h-[380px]"
     >
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* Section Heading */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-left">
-          <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600/20 border border-red-500/30 text-red-300 text-[10px] font-black uppercase tracking-wider">
-              <Video size={12} />
-              Live On-Site Shorts
+      <div className="max-w-7xl mx-auto space-y-5">
+        {/* Compact Heading Row with single View All Videos button */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 text-left">
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-600/20 border border-red-500/30 text-red-300 text-[10px] font-black uppercase tracking-wider">
+              <Video size={11} />
+              Live Shorts
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-              Watch Our Latest Service Shorts
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+              Latest Service Shorts
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 font-medium max-w-xl">
-              Swipe through real AC jet washes, electrical fixes &amp; appliance service clips. The
-              center video plays muted automatically.
-            </p>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {videos.length > 1 && (
-              <div className="hidden sm:flex items-center gap-1.5 mr-2">
+            {videos.length > 5 && (
+              <div className="hidden sm:flex items-center gap-1 mr-1">
                 <button
                   type="button"
                   onClick={() => scrollToSlide(activeIndex - 1)}
                   disabled={activeIndex === 0}
                   aria-label="Previous video"
-                  className="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 flex items-center justify-center cursor-pointer transition-colors"
+                  className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 flex items-center justify-center cursor-pointer transition-colors"
                 >
-                  <ChevronLeft size={18} />
+                  <ChevronLeft size={16} />
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollToSlide(activeIndex + 1)}
                   disabled={activeIndex >= videos.length - 1}
                   aria-label="Next video"
-                  className="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 flex items-center justify-center cursor-pointer transition-colors"
+                  className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 flex items-center justify-center cursor-pointer transition-colors"
                 >
-                  <ChevronRight size={18} />
+                  <ChevronRight size={16} />
                 </button>
               </div>
             )}
             <Link
               to="/videos"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black transition-colors"
             >
               <span>View All Videos</span>
-              <ArrowRight size={14} />
+              <ArrowRight size={13} />
             </Link>
           </div>
         </div>
 
-        {/* Loading / Initial Placeholder (Fixed height prevents CLS) */}
+        {/* Loading Placeholder (compact, prevents CLS) */}
         {(!hasEnteredViewport || loading) && (
-          <div className="flex gap-4 overflow-hidden">
-            {Array.from({ length: 4 }).map((_, idx) => (
+          <div className="flex gap-3.5 overflow-hidden">
+            {Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={idx}
-                className="w-[230px] sm:w-[250px] shrink-0 rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden animate-pulse"
+                className="w-[175px] sm:w-[185px] shrink-0 rounded-xl bg-slate-900 border border-slate-800 overflow-hidden animate-pulse"
               >
                 <div className="aspect-[9/16] bg-slate-800" />
-                <div className="p-3 space-y-2">
-                  <div className="h-3.5 bg-slate-800 rounded w-4/5" />
-                  <div className="h-8 bg-slate-800 rounded-xl w-full" />
+                <div className="p-2.5">
+                  <div className="h-3 bg-slate-800 rounded w-4/5" />
                 </div>
               </div>
             ))}
@@ -207,137 +268,114 @@ export const ShortsSlider: React.FC = () => {
 
         {/* Fallback Card on Feed Error */}
         {hasEnteredViewport && !loading && hasError && (
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center max-w-lg mx-auto space-y-4">
-            <h3 className="text-lg font-black text-white">Watch Service Reels on YouTube</h3>
-            <p className="text-xs text-slate-400 font-medium leading-relaxed">
-              Visit our official YouTube channel for real on-site AC service, repair &amp;
-              electrical demo videos.
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center max-w-md mx-auto space-y-3">
+            <h3 className="text-base font-black text-white">Watch Service Reels on YouTube</h3>
+            <p className="text-xs text-slate-400 font-medium">
+              Visit our official YouTube channel for real on-site service videos.
             </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <a
-                href={YOUTUBE_CHANNEL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black transition-colors"
-              >
-                <span>Open YouTube Channel</span>
-                <ExternalLink size={13} />
-              </a>
-              <Link
-                to="/videos"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors"
-              >
-                <span>View All Videos</span>
-                <ArrowRight size={13} />
-              </Link>
-            </div>
+            <a
+              href={YOUTUBE_CHANNEL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black transition-colors"
+            >
+              <span>Open YouTube Channel</span>
+              <ExternalLink size={12} />
+            </a>
           </div>
         )}
 
-        {/* 9:16 Swipeable Vertical Shorts Carousel */}
+        {/* Compact 9:16 Hover-to-Play / Swipe Carousel (5-6 cards per row on desktop) */}
         {hasEnteredViewport && !loading && !hasError && videos.length > 0 && (
-          <div className="space-y-5">
-            <div
-              ref={trackRef}
-              onScroll={updateActiveSlide}
-              className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 px-1 no-scrollbar"
-            >
-              {videos.map((video, idx) => {
-                const isActive = idx === activeIndex;
-                const shouldAutoplayMuted = isActive && isSectionVisible && !modalVideo;
+          <div
+            ref={trackRef}
+            onScroll={updateActiveSlide}
+            className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 px-0.5 no-scrollbar"
+          >
+            {videos.map((video, idx) => {
+              const isActive = idx === activeIndex;
+              const shouldAutoplayMuted = isActive && isSectionVisible && !modalVideo;
 
-                return (
-                  <div
-                    key={video.id}
-                    ref={(el) => {
-                      cardRefs.current[idx] = el;
-                    }}
-                    className={`w-[235px] sm:w-[260px] shrink-0 snap-center rounded-2xl overflow-hidden border transition-all duration-300 flex flex-col justify-between bg-slate-900 ${
-                      isActive
-                        ? 'border-red-500/80 shadow-lg shadow-red-950/50 scale-[1.01]'
-                        : 'border-slate-800 opacity-85'
-                    }`}
-                  >
-                    {/* 9:16 Vertical Frame — thumbnail & text never crop */}
-                    <div className="relative aspect-[9/16] w-full bg-slate-950 overflow-hidden">
-                      {shouldAutoplayMuted ? (
+              return (
+                <div
+                  key={video.id}
+                  ref={(el) => {
+                    cardRefs.current[idx] = el;
+                  }}
+                  onMouseEnter={() => handleCardMouseEnter(idx)}
+                  onMouseLeave={handleCardMouseLeave}
+                  className={`w-[175px] sm:w-[185px] shrink-0 snap-center rounded-xl overflow-hidden border transition-all duration-200 flex flex-col bg-slate-900 ${
+                    isActive
+                      ? 'border-red-500/70 shadow-md shadow-red-950/40'
+                      : 'border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  {/* Plain 9:16 Vertical Frame — zero black bars, zero clutter */}
+                  <div className="relative aspect-[9/16] w-full bg-slate-950 overflow-hidden">
+                    {shouldAutoplayMuted ? (
+                      <>
                         <iframe
+                          ref={activeIframeRef}
                           title={video.title}
-                          src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0&mute=1&autoplay=1&playsinline=1&controls=0&loop=1&playlist=${video.id}`}
+                          src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0&mute=1&autoplay=1&playsinline=1&controls=0&loop=1&playlist=${video.id}&enablejsapi=1${originParam}`}
                           className="w-full h-full border-0 pointer-events-none"
                           allow="autoplay; encrypted-media; picture-in-picture"
                           loading="lazy"
                           referrerPolicy="strict-origin-when-cross-origin"
                         />
-                      ) : (
+                        {/* Small clean Mute / Unmute corner icon */}
                         <button
                           type="button"
-                          onClick={() => scrollToSlide(idx)}
-                          aria-label={`Select video: ${video.title}`}
-                          className="w-full h-full relative block cursor-pointer bg-slate-900"
+                          onClick={handleToggleMute}
+                          aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+                          title={isMuted ? 'Unmute' : 'Mute'}
+                          className="absolute bottom-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-xs text-white flex items-center justify-center transition-colors cursor-pointer"
                         >
-                          <img
-                            src={video.thumbnail}
-                            alt={video.title}
-                            loading="lazy"
-                            width={260}
-                            height={462}
-                            className="w-full h-full object-contain bg-slate-900"
-                            onError={(e) => {
-                              const target = e.currentTarget;
-                              const fallback = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
-                              if (target.src !== fallback) target.src = fallback;
-                            }}
-                          />
-                          <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-                            <span className="w-12 h-12 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-lg">
-                              <Play size={20} className="fill-white ml-0.5" />
-                            </span>
-                          </div>
+                          {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
                         </button>
-                      )}
-
-                      {shouldAutoplayMuted && (
-                        <span className="absolute top-2.5 left-2.5 bg-black/65 backdrop-blur-xs text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full">
-                          Playing (Muted)
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Card Title & Sound/Full Watch CTA */}
-                    <div className="p-3.5 space-y-2.5 text-left">
-                      <h3 className="text-xs font-extrabold text-white leading-snug line-clamp-2 min-h-[2.4rem]">
-                        {video.title}
-                      </h3>
+                      </>
+                    ) : (
                       <button
                         type="button"
                         onClick={() => setModalVideo(video)}
-                        className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white hover:bg-amber-400 text-slate-950 text-[11px] font-black transition-colors cursor-pointer"
+                        aria-label={`Watch video: ${video.title}`}
+                        className="w-full h-full block overflow-hidden cursor-pointer bg-slate-900"
                       >
-                        <Volume2 size={13} />
-                        <span>Tap for Sound / Watch Full</span>
+                        <img
+                          src={video.thumbnail}
+                          alt={video.title}
+                          loading="lazy"
+                          width={185}
+                          height={329}
+                          className="w-full h-full object-cover object-center scale-[1.16] transition-transform duration-300"
+                          onError={(e) => {
+                            const target = e.currentTarget;
+                            const fallback = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+                            if (target.src !== fallback) target.src = fallback;
+                          }}
+                        />
                       </button>
-                    </div>
+                    )}
                   </div>
-                );
-              })}
-            </div>
 
-            {/* Bottom View All Link */}
-            <div className="flex items-center justify-center pt-1">
-              <Link
-                to="/videos"
-                className="inline-flex items-center gap-2 text-xs sm:text-sm font-black text-amber-400 hover:text-amber-300 transition-colors"
-              >
-                <span>View All Videos</span>
-                <ArrowRight size={15} />
-              </Link>
-            </div>
+                  {/* Minimal clickable title — opens full video popup */}
+                  <button
+                    type="button"
+                    onClick={() => setModalVideo(video)}
+                    className="p-2.5 text-left hover:bg-slate-800/70 transition-colors cursor-pointer"
+                  >
+                    <h3 className="text-[11px] font-bold text-slate-100 leading-snug line-clamp-2 min-h-[1.9rem]">
+                      {video.title}
+                    </h3>
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
 
-      {/* Sound / Full Video Popup Modal */}
+      {/* Full Video Popup Modal (with Sound) */}
       {modalVideo && (
         <div
           className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4"
@@ -347,7 +385,7 @@ export const ShortsSlider: React.FC = () => {
           onClick={() => setModalVideo(null)}
         >
           <div
-            className="bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden w-full max-w-md sm:max-w-lg shadow-2xl"
+            className="bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden w-full max-w-sm sm:max-w-md shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-800">

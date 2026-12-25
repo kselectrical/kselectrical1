@@ -853,7 +853,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
                     <span>Google Business Reviews ({cityName})</span>
                   </h4>
                   <span className="text-[10px] bg-green-50 text-green-700 font-black px-2 py-0.5 rounded uppercase">
-                    4.9/5 Rating
+                    4.8/5 Rating
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

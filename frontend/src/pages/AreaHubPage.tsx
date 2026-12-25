@@ -242,7 +242,7 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
                 <ShieldCheck size={13} className="text-emerald-400" /> 30-Day Money-Back Warranty
               </span>
               <span className="px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                <Star size={13} className="text-yellow-400 fill-yellow-400" /> 4.9★ Local Rating (1,200+ Reviews)
+                <Star size={13} className="text-yellow-400 fill-yellow-400" /> 4.8★ Local Rating (1,200+ Reviews)
               </span>
             </div>
 

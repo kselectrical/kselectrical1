@@ -23,7 +23,7 @@ export const AboutPage: React.FC = () => {
     { label: 'Happy Customers Serviced', value: '10,000+' },
     { label: 'Verified Service Pros', value: '100%' },
     { label: 'Completed Doorstep Jobs', value: '15,000+' },
-    { label: 'Average Customer Rating', value: '4.9 ★' },
+    { label: 'Average Customer Rating', value: '4.8 ★' },
   ];
 
   const valueCards = [
@@ -460,7 +460,7 @@ export const AboutPage: React.FC = () => {
                 <div className="bg-slate-50 border border-slate-200 p-8 rounded-3xl space-y-6 text-center shadow-sm">
                   <Star size={44} fill="#F97316" className="text-brand-orange mx-auto animate-pulse" />
                   <div className="space-y-2">
-                    <span className="text-2xl font-black text-slate-800">Average 4.9 Star Rating</span>
+                    <span className="text-2xl font-black text-slate-800">Average 4.8 Star Rating</span>
                     <p className="text-xs text-slate-500 font-medium leading-relaxed">
                       Reviewed by over 1,200 verified homeowners in Gaur City 1, Gaur City 2, Crossing Republik, and Noida Extension.
                     </p>

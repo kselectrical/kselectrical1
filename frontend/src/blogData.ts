@@ -159,7 +159,7 @@ const staticBlogPosts: BlogPost[] = [
     <div class="flex items-center gap-2.5 bg-white/10 backdrop-blur-sm p-3 rounded-xl border border-white/10">
       <span class="text-amber-400 text-base font-black shrink-0">✓</span>
       <span class="text-xs font-bold text-gray-100 leading-snug">
-        Google पर <strong class="text-amber-300">4.9★</strong> प्रमाणित रेटिंग
+        Google पर <strong class="text-amber-300">4.8★</strong> प्रमाणित रेटिंग
       </span>
     </div>
   </div>
@@ -249,7 +249,7 @@ const staticBlogPosts: BlogPost[] = [
     <div class="flex items-center gap-2.5 bg-white/10 backdrop-blur-sm p-3 rounded-xl border border-white/10">
       <span class="text-amber-400 text-base font-black shrink-0">✓</span>
       <span class="text-xs font-bold text-gray-100 leading-snug">
-        Google पर <strong class="text-amber-300">4.9★</strong> प्रमाणित रेटिंग
+        Google पर <strong class="text-amber-300">4.8★</strong> प्रमाणित रेटिंग
       </span>
     </div>
   </div>

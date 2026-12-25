@@ -145,7 +145,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       titleHindi: 'Laundry & Tub Deep Care',
       image: '/images/services/washing_machine.webp',
       path: '/services/washing-machine-repair',
-      startingPrice: '₹349',
+      startingPrice: '₹249',
       responseTime: '45 Min',
       desc: 'Expert diagnostics for drum spinning failure, extreme vibrations, drain blockages, and tub deep jet cleaning.'
     },
@@ -154,7 +154,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       titleHindi: 'Jet Wash & Cooling Care',
       image: '/images/services/ac_service.webp',
       path: '/services/ac-service',
-      startingPrice: '₹399',
+      startingPrice: '₹299',
       responseTime: '30 Min',
       desc: 'High-pressure AC jet wash, cooling diagnostics, gas leakage welding, and R32/R22 gas refilling.'
     },
@@ -163,7 +163,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       titleHindi: 'Compressor & Gas Charging',
       image: '/images/services/refrigerator.webp',
       path: '/services/refrigerator-repair',
-      startingPrice: '₹299',
+      startingPrice: '₹249',
       responseTime: '45 Min',
       desc: 'Single & double door fridge repairs, compressor relay replacement, gas charging, and sanitizing deep cleans.'
     },
@@ -172,7 +172,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       titleHindi: 'Suction & Degreasing Care',
       image: '/images/services/kitchen-chimney-repair-gaur-city.webp',
       path: '/services/chimney-service',
-      startingPrice: '₹499',
+      startingPrice: '₹199',
       responseTime: '60 Min',
       desc: 'Suction power restoration, motor bearing lubrication, and caustic soda chemical filter degreasing.'
     },
@@ -190,7 +190,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       titleHindi: 'Licensed Wiring & Repairs',
       image: '/images/services/electrician.webp',
       path: '/services/mcb-upgrade',
-      startingPrice: '₹49',
+      startingPrice: '₹79',
       responseTime: '25 Min',
       desc: 'Residential wiring tracing, short circuit repair, smart MCB & distribution box upgrade, and inverter service.'
     },
