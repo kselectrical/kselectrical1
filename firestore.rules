@@ -140,6 +140,7 @@ service cloud.firestore {
         request.resource.data.status == 'Pending' &&
         request.resource.data.customerName is string &&
         request.resource.data.customerName.size() > 0 &&
+        request.resource.data.customerName.size() <= 120 &&
         hasValidIndianPhone(request.resource.data.phone) &&
         request.resource.data.subtotal is number &&
         request.resource.data.subtotal >= 0 &&
@@ -263,42 +264,22 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    // ─── Job Applications (Verified Google login only; owner reads/edits own non-status fields; Admin full control)
+    // ─── Job Applications (Safe Guest create; read, update, delete strictly Admin-only)
     match /job_applications/{document} {
-      allow create: if isEmailVerified() &&
-        request.resource.data.keys().hasAll(['name', 'phone', 'role', 'ownerUid', 'email', 'status', 'services']) &&
-        request.resource.data.ownerUid == request.auth.uid &&
-        request.resource.data.email is string &&
-        request.resource.data.email.lower() == request.auth.token.email.lower() &&
+      allow create: if request.resource.data.keys().hasAll(['name', 'phone', 'role', 'status', 'services']) &&
         request.resource.data.status == 'Pending' &&
         request.resource.data.name is string &&
         request.resource.data.name.size() > 0 &&
+        request.resource.data.name.size() <= 120 &&
         hasValidIndianPhone(request.resource.data.phone) &&
         request.resource.data.role is string &&
         request.resource.data.role.size() > 0 &&
         request.resource.data.services is list &&
-        request.resource.data.services.size() > 0;
-      allow read: if isAdmin() || (
-        isAuthenticated() &&
-        'ownerUid' in resource.data &&
-        resource.data.ownerUid == request.auth.uid
-      );
-      allow update: if isAdmin() || (
-        isEmailVerified() &&
-        'ownerUid' in resource.data &&
-        resource.data.ownerUid == request.auth.uid &&
-        request.resource.data.ownerUid == resource.data.ownerUid &&
-        request.resource.data.email == resource.data.email &&
-        request.resource.data.status == resource.data.status &&
-        !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['status', 'ownerUid', 'email', 'reviewedAt', 'reviewedBy', 'technicianDocId']) &&
-        request.resource.data.name is string &&
-        request.resource.data.name.size() > 0 &&
-        hasValidIndianPhone(request.resource.data.phone) &&
-        request.resource.data.services is list &&
-        request.resource.data.services.size() > 0
-      );
-      allow delete: if isAdmin();
+        request.resource.data.services.size() > 0 &&
+        !('reviewedAt' in request.resource.data) &&
+        !('reviewedBy' in request.resource.data) &&
+        !('technicianDocId' in request.resource.data);
+      allow read, update, delete: if isAdmin();
     }
 
     // ─── Default Deny ────────────────────────────────────────────────────────

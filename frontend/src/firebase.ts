@@ -709,67 +709,6 @@ export const saveServicesToDb = async (services: TechnicalService[]): Promise<vo
   localStorage.setItem('ks_services', JSON.stringify(services));
 };
 
-/**
- * Replaces the Firestore `services` collection with the canonical default rate card from `data.ts`.
- * Removes obsolete legacy service records whose IDs are no longer present in `defaultServices`.
- * Admin-only (enforced by Firestore rules and UI guard).
- */
-export const syncDefaultRateCardToFirestore = async (
-  defaultServices: TechnicalService[]
-): Promise<{ updated: number; deleted: number }> => {
-  if (!isFirebaseConfigured || !db) {
-    throw new Error('Firebase is not configured.');
-  }
-  if (!auth?.currentUser) {
-    throw new Error('Admin login is required to sync the rate card.');
-  }
-
-  const snap = await getDocs(collection(db, 'services'));
-  const defaultIds = new Set(defaultServices.map(s => s.id));
-  const obsoleteIds: string[] = [];
-
-  snap.forEach(existingDoc => {
-    if (!defaultIds.has(existingDoc.id)) {
-      obsoleteIds.push(existingDoc.id);
-    }
-  });
-
-  const BATCH_LIMIT = 450;
-  const _db = db;
-
-  for (let i = 0; i < defaultServices.length; i += BATCH_LIMIT) {
-    const batch = writeBatch(_db);
-    defaultServices.slice(i, i + BATCH_LIMIT).forEach(service => {
-      batch.set(doc(_db, 'services', service.id), service);
-    });
-    await batch.commit();
-  }
-
-  for (let i = 0; i < obsoleteIds.length; i += BATCH_LIMIT) {
-    const batch = writeBatch(_db);
-    obsoleteIds.slice(i, i + BATCH_LIMIT).forEach(oldId => {
-      batch.delete(doc(_db, 'services', oldId));
-    });
-    await batch.commit();
-  }
-
-  try {
-    const auditRef = doc(collection(_db, 'audit_logs'));
-    await setDoc(auditRef, {
-      id: auditRef.id,
-      action: 'rate_card_synced',
-      details: `Synced default rate card (${defaultServices.length} services updated, ${obsoleteIds.length} obsolete removed).`,
-      changedBy: auth.currentUser.email || 'admin',
-      timestamp: new Date().toISOString()
-    });
-  } catch (err) {
-    console.warn('Audit log write skipped during rate card sync:', err);
-  }
-
-  localStorage.setItem('ks_services', JSON.stringify(defaultServices));
-  return { updated: defaultServices.length, deleted: obsoleteIds.length };
-};
-
 /* ==========================================
    4. BOOKINGS COLLECTION (Online Reservations)
    ========================================== */

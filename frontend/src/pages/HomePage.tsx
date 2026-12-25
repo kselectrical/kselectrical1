@@ -8,7 +8,8 @@ import {
   Phone, MessageSquare, Calendar, ArrowRight
 } from 'lucide-react';
 import { ServiceGrid } from '../components/ServiceGrid';
-import { servicesData } from '../data';
+import { InstantSearchBox } from '../components/InstantSearchBox';
+import { ShortsSlider } from '../components/ShortsSlider';
 import { getAssetPath } from '../firebase';
 import { GREATER_NOIDA_WEST_SOCIETIES } from '../societiesData';
 import type { TechnicalService, CartItem } from '../types';
@@ -77,6 +78,7 @@ const HERO_QUICK_SERVICES = [
 export const HomePage: React.FC<HomePageProps> = ({
   searchQuery,
   setSearchQuery,
+  onSearchSubmit,
   spellingCorrection,
   setSelectedCategory,
   filteredServices,
@@ -117,17 +119,6 @@ export const HomePage: React.FC<HomePageProps> = ({
     }, 4500);
     return () => clearInterval(timer);
   }, []);
-
-  // Matching live search results for autocomplete dropdown
-  const searchSuggestions = searchQuery.trim()
-    ? servicesData.filter(s =>
-        s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.category.toLowerCase().includes(searchQuery.toLowerCase())
-      ).slice(0, 4)
-    : [];
-
-  // suppress unused var — used in search dropdown if re-enabled
-  void searchSuggestions;
 
   const categoryCards = [
     {
@@ -287,9 +278,19 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* Subheadline */}
             <p className="text-lg text-gray-600 max-w-2xl">
-              Get verified technicians for AC repair, electrical work, appliance service & more.
-              Background-checked professionals with genuine parts & 30-day warranty.
+              Get verified technicians for AC repair, electrical work, appliance service &amp; more.
+              Background-checked professionals with genuine parts &amp; 30-day warranty.
             </p>
+
+            {/* Instant Service Search Dropdown */}
+            <div className="max-w-xl">
+              <InstantSearchBox
+                value={searchQuery}
+                onChange={setSearchQuery}
+                onSubmit={onSearchSubmit}
+                placeholder="Search any service (e.g. AC gas charging, fan repair, RO)..."
+              />
+            </div>
 
             {/* PROMINENT DIRECT CALL & BOOKING ACTION CARD */}
             <div className="space-y-4 pt-1 not-prose">
@@ -422,7 +423,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Customer Testimonial (Fixed min-height prevents CLS when review rotates) */}
             <Link
               to="/reviews"
-              className="w-full bg-white rounded-xl border border-gray-200 p-5 shadow-sm min-h-[148px] flex flex-col justify-between hover:border-blue-500/40 hover:shadow-md transition-all group text-left cursor-pointer"
+              className="w-full bg-white rounded-xl border border-gray-200 p-5 shadow-sm min-h-[172px] flex flex-col justify-between hover:border-blue-500/40 hover:shadow-md transition-all group text-left cursor-pointer"
             >
               <div>
                 <div className="flex items-center gap-3 mb-2.5">
@@ -470,13 +471,13 @@ export const HomePage: React.FC<HomePageProps> = ({
               {/* Left: Owner Profile Photo & Information */}
               <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5 shrink-0">
                 <div className="relative shrink-0">
-                  <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-full border-2 border-brand-orange p-0.5 shadow-lg bg-slate-800 overflow-hidden">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-brand-orange p-0.5 shadow-lg bg-slate-800 overflow-hidden">
                     <img
                       src={getAssetPath('/profile.webp')}
                       alt="Kaushindra Singh - Founder & Chief Technician KS Electrical"
                       className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform duration-500"
-                      width={88}
-                      height={88}
+                      width={96}
+                      height={96}
                       loading="lazy"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
@@ -1123,45 +1124,48 @@ export const HomePage: React.FC<HomePageProps> = ({
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs font-semibold text-slate-700">
                 <tr>
-                  <td className="py-3 px-4 font-bold text-slate-900">Doorstep Inspection / Diagnostic Visit</td>
+                  <td className="py-3 px-4 font-bold text-slate-900">AC Repair &amp; Diagnostic Check-up</td>
                   <td className="py-3 px-4 text-slate-500">Same Day</td>
-                  <td className="py-3 px-4 text-right font-black text-slate-950">₹199 <span className="text-[10px] text-emerald-600 font-bold block">(Adjusted in repair bill)</span></td>
+                  <td className="py-3 px-4 text-right font-black text-slate-950">₹299 <span className="text-[10px] text-emerald-600 font-bold block">(Adjusted in repair bill)</span></td>
                 </tr>
                 <tr>
-                  <td className="py-3 px-4 font-bold text-slate-900">Split AC Wet Pressure Jet Wash</td>
-                  <td className="py-3 px-4 text-slate-500">30 Days Cooling Cover</td>
-                  <td className="py-3 px-4 text-right font-black text-blue-600">₹499</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-bold text-slate-900">AC Complete Gas Refill (R32 / R410A)</td>
-                  <td className="py-3 px-4 text-slate-500">60 Days Leakage Warranty</td>
-                  <td className="py-3 px-4 text-right font-black text-blue-600">₹1,800</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-bold text-slate-900">Heavy AC Capacitor Replacement (45/50 MFD)</td>
-                  <td className="py-3 px-4 text-slate-500">90 Days Replacement</td>
-                  <td className="py-3 px-4 text-right font-black text-blue-600">₹450</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-bold text-slate-900">RO Purifier Complete Service &amp; TDS Check</td>
+                  <td className="py-3 px-4 font-bold text-slate-900">Split AC Jet Wash &amp; Service</td>
                   <td className="py-3 px-4 text-slate-500">30 Days Service Cover</td>
-                  <td className="py-3 px-4 text-right font-black text-blue-600">₹349</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-bold text-slate-900">Ceiling / BLDC Fan Installation or Repair</td>
-                  <td className="py-3 px-4 text-slate-500">30 Days Work Warranty</td>
-                  <td className="py-3 px-4 text-right font-black text-blue-600">₹199</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-bold text-slate-900">Kitchen Chimney High-Pressure Steam Degrease</td>
-                  <td className="py-3 px-4 text-slate-500">30 Days Suction Cover</td>
                   <td className="py-3 px-4 text-right font-black text-blue-600">₹499</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-bold text-slate-900">AC Complete Gas Refill (R32 / R22)</td>
+                  <td className="py-3 px-4 text-slate-500">60 Days Gas Warranty</td>
+                  <td className="py-3 px-4 text-right font-black text-blue-600">₹2,799</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-bold text-slate-900">Split AC Installation</td>
+                  <td className="py-3 px-4 text-slate-500">30 Days Install Cover</td>
+                  <td className="py-3 px-4 text-right font-black text-blue-600">₹1,299</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-bold text-slate-900">RO Purifier Repair / Filter Check-up</td>
+                  <td className="py-3 px-4 text-slate-500">30 Days Repair Cover</td>
+                  <td className="py-3 px-4 text-right font-black text-blue-600">₹299</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-bold text-slate-900">Basic Fan Install / Repair</td>
+                  <td className="py-3 px-4 text-slate-500">30 Days Labour Cover</td>
+                  <td className="py-3 px-4 text-right font-black text-blue-600">₹99 / ₹149</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-bold text-slate-900">Kitchen Chimney Deep Cleaning</td>
+                  <td className="py-3 px-4 text-slate-500">30 Days Service Cover</td>
+                  <td className="py-3 px-4 text-right font-black text-blue-600">₹1,199</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
+
+      {/* Lazy-Loaded 9:16 Swipeable YouTube Shorts Slider */}
+      <ShortsSlider />
 
       
       {/* =========================================================================

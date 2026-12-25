@@ -4,10 +4,10 @@ import { ShoppingCart, ArrowRight } from 'lucide-react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
 import { 
-  loadServicesFromDb, getBookingsFromCloud, saveBookingToCloud,
-  loadBusinessConfigFromDb, getCustomersFromFirestore,
+  getBookingsFromCloud, saveBookingToCloud,
+  getCustomersFromFirestore,
   getUserProfileFromFirestore, isValidIndianPhone, getInvoicesFromCloud, signOutUser, auth,
-  isFirebaseConfigured, isAdminEmail, isTechnicianUser, runMigrationToFirestore, loadCategoriesFromDb,
+  isFirebaseConfigured, isAdminEmail, isTechnicianUser,
   saveAdminLogToCloud, getAssetPath, db, getBookingsForCustomerFromCloud, getBookingsForTechnicianFromCloud
 } from './firebase';
 import { servicesData, businessConfig } from './data';
@@ -104,13 +104,11 @@ const Requests = lazyWithRetry(() => import('./pages/admin/Requests'), 'AdminReq
 const BillBook = lazyWithRetry(() => import('./pages/admin/BillBook'), 'AdminBillBook');
 const CreateManualInvoice = lazyWithRetry(() => import('./pages/admin/CreateManualInvoice'), 'CreateManualInvoice');
 const AdminProducts = lazyWithRetry(() => import('./pages/admin/Products'), 'AdminProducts');
+const AdminTechnicians = lazyWithRetry(() => import('./pages/admin/Technicians'), 'AdminTechnicians');
 const AddTechnician = lazyWithRetry(() => import('./pages/admin/AddTechnician'), 'AddTechnician');
 const ShopPage = lazyWithRetry(() => import('./pages/shop/ShopPage'), 'ShopPage');
 const ProductDetail = lazyWithRetry(() => import('./pages/shop/ProductDetail'), 'ProductDetail');
 const ShopCheckoutPage = lazyWithRetry(() => import('./pages/shop/ShopCheckoutPage'), 'ShopCheckoutPage');
-const AdminCatalog = lazyWithRetry(() => import('./pages/admin/Catalog').then(m => ({ default: m.Catalog })), 'AdminCatalog');
-const AdminCategories = lazyWithRetry(() => import('./pages/admin/Categories').then(m => ({ default: m.Categories })), 'AdminCategories');
-const AdminBranding = lazyWithRetry(() => import('./pages/admin/Branding').then(m => ({ default: m.Branding })), 'AdminBranding');
 
 // Ambient Loading Screen Placeholder
 // Ambient Isolated Sub-components for CPU-efficient DOM updates
@@ -362,14 +360,14 @@ const App: React.FC = () => {
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [phoneCheckDone, setPhoneCheckDone] = useState(false);
 
-  // Sync / Real-time Datastores State
-  const [services, setServices] = useState<TechnicalService[]>(servicesData);
+  // Service catalog & brand configuration come strictly from local code (data.ts & config/brand.ts)
+  const services: TechnicalService[] = servicesData;
+  const businessConfigState: BusinessConfig = businessConfig;
   const [customerRequests, setCustomerRequests] = useState<BookingData[]>([]);
   const [invoices, setInvoices] = useState<BookingData[]>([]);
   const [bookings, setBookings] = useState<BookingData[]>([]);
-  const [businessConfigState, setBusinessConfigState] = useState<BusinessConfig>(businessConfig);
   const [customers, setCustomers] = useState<CustomerUser[]>([]);
-  const [isDataLoading, setIsDataLoading] = useState(true);
+  const isDataLoading = false;
 
   const handleUpdateBookingStatus = async (bookingId: string, status: 'Pending' | 'Completed' | 'Cancelled') => {
     setCustomerRequests(prev => prev.map(b => b.id === bookingId ? { ...b, status } : b));
@@ -405,9 +403,10 @@ const App: React.FC = () => {
     ]);
   };
 
-  // Scroll to top automatically on route changes
+  // Scroll to top and clear search query automatically on route changes
   useEffect(() => {
     window.scrollTo(0, 0);
+    setSearchQuery('');
   }, [location.pathname]);
 
   // Dedicated redirect for billing subdomain to Staff Portal
@@ -417,37 +416,7 @@ const App: React.FC = () => {
     }
   }, [location.pathname, navigate]);
 
-  // Async load public data from Firestore database on mount
-  // PERF FIX: Migration runs in background (non-blocking); all Firestore
-  // reads are parallelised with Promise.all to reduce total round-trip time.
-  useEffect(() => {
-    const loadInitialData = async () => {
-      setIsDataLoading(true);
-      try {
-        // 1. Fire migration in the background — do NOT await on the critical path.
-        //    It exits instantly via localStorage flag for returning users.
-        runMigrationToFirestore().catch((e) =>
-          console.warn('Migration background task failed (non-critical):', e)
-        );
-
-        // 2. Parallelise all independent Firestore reads (saves 2-3 sequential RTTs).
-        const [srvs, config] = await Promise.all([
-          loadServicesFromDb(servicesData),
-          loadBusinessConfigFromDb(businessConfig),
-          loadCategoriesFromDb(),   // seeds/caches categories; result unused here
-        ]);
-
-        setServices(srvs);
-        setBusinessConfigState(config);
-      } catch (e) {
-        console.error("Error loading initial public data from Firestore:", e);
-      } finally {
-        setIsDataLoading(false);
-      }
-    };
-
-    loadInitialData();
-  }, []);
+  // Service catalog, categories, and brand config load synchronously from code (zero Firestore reads).
 
   // Async load authenticated data (bookings, invoices, customers) once auth resolves
   useEffect(() => {
@@ -750,14 +719,9 @@ const App: React.FC = () => {
     setCart({});
   };
 
-  // Auth Callbacks
+  // Guest Booking enabled: proceed directly to checkout without forcing Google Sign-In
   const handleProceedToCheckout = () => {
-    if (!isLoggedIn) {
-      setLoginTriggerSource('checkout');
-      setShowLoginModal(true);
-    } else {
-      navigate('/checkout');
-    }
+    navigate('/checkout');
   };
 
   const handleLoginSuccess = (
@@ -1511,16 +1475,9 @@ const App: React.FC = () => {
               />
             } />
 
-            {/* Redirect decommissioned admin routes to Dashboard */}
-            <Route path="/admin/catalog" element={
-              <AdminCatalog services={services} onUpdateServices={setServices} />
-            } />
-            <Route path="/admin/categories" element={
-              <AdminCategories services={services} onUpdateServices={setServices} />
-            } />
-            <Route path="/admin/branding" element={
-              <AdminBranding businessConfig={businessConfigState} onUpdateBusinessConfig={setBusinessConfigState} />
-            } />
+            <Route path="/admin/technicians" element={<AdminTechnicians />} />
+            <Route path="/admin/technicians/add" element={<AddTechnician />} />
+            <Route path="/admin/technicians/edit/:techId" element={<AddTechnician />} />
             <Route path="/admin/customers" element={
               <Customers 
                 customers={customers}
@@ -1561,8 +1518,6 @@ const App: React.FC = () => {
               />
             } />
             <Route path="/admin/products" element={<AdminProducts />} />
-            <Route path="/admin/technicians/add" element={<AddTechnician />} />
-            <Route path="/admin/technicians/edit/:techId" element={<AddTechnician />} />
           </Route>
         </Routes>
       </Suspense>

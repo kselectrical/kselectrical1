@@ -47,8 +47,8 @@ export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({
   return (
     <div
       className={`fixed ${
-        hasCartItems ? 'bottom-36' : 'bottom-20'
-      } right-4 md:bottom-6 md:right-6 z-40 font-sans select-none print:hidden transition-all duration-200`}
+        hasCartItems ? 'bottom-36' : 'bottom-[74px]'
+      } right-3 md:bottom-6 md:right-6 z-40 font-sans select-none print:hidden transition-all duration-200`}
     >
       {/* Quick Action Popup Modal */}
       {isOpen && (
@@ -116,14 +116,14 @@ export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({
         </div>
       )}
 
-      {/* Floating Action Button */}
+      {/* Floating Action Button (Compact on mobile so it never covers card links) */}
       <button
         onClick={() => setIsOpen(prev => !prev)}
         aria-label="Contact on WhatsApp"
-        className="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer relative group"
+        className="w-11 h-11 md:w-14 md:h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg md:shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer relative group"
       >
-        <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full"></span>
-        <MessageCircle size={28} className="text-white drop-shadow-sm" />
+        <span className="absolute -top-0.5 -right-0.5 w-3 h-3 md:w-3.5 md:h-3.5 bg-red-500 border-2 border-white rounded-full"></span>
+        <MessageCircle className="w-5 h-5 md:w-7 md:h-7 text-white drop-shadow-sm" />
       </button>
     </div>
   );

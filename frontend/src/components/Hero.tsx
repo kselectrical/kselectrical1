@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Star, ShieldCheck, Home, Users } from 'lucide-react';
 import { getAssetPath } from '../firebase';
+import { InstantSearchBox } from './InstantSearchBox';
 
 interface HeroProps {
   searchQuery: string;
@@ -10,6 +11,8 @@ interface HeroProps {
 }
 
 export const Hero: React.FC<HeroProps> = ({
+  searchQuery,
+  setSearchQuery,
   setSelectedCategory
 }) => {
   const handleCategoryClick = (category: string) => {
@@ -56,6 +59,13 @@ export const Hero: React.FC<HeroProps> = ({
               <p className="text-slate-400 text-sm sm:text-base max-w-xl font-medium leading-relaxed">
                 Same-Day Service • Verified Technicians • Transparent Pricing • Genuine Spare Parts
               </p>
+              <div className="max-w-lg pt-1">
+                <InstantSearchBox
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  placeholder="Search services (e.g. AC gas charging, fan repair, RO)..."
+                />
+              </div>
             </div>
 
             {/* Core Trust Indicators Grid - Glassmorphism style */}
@@ -65,7 +75,7 @@ export const Hero: React.FC<HeroProps> = ({
                   <Star size={16} fill="#F97316" className="text-brand-orange" />
                 </div>
                 <div>
-                  <span className="text-slate-100 font-extrabold text-sm block">4.9 Star Rating</span>
+                  <span className="text-slate-100 font-extrabold text-sm block">4.8 Star Rating</span>
                   <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Google Review</span>
                 </div>
               </div>
@@ -107,10 +117,12 @@ export const Hero: React.FC<HeroProps> = ({
           <div className="lg:col-span-5 flex flex-col gap-4">
             
             {/* Big Hero Image */}
-            <div className="relative rounded-2xl overflow-hidden shadow-xl border border-slate-800 h-48 sm:h-56 group">
+            <div className="relative rounded-2xl overflow-hidden shadow-xl border border-slate-800 aspect-[16/9] sm:h-56 sm:aspect-auto group">
               <img
                 src={getAssetPath('/hero_technician.webp')}
                 alt="KS Electrical professional technician servicing AC"
+                width={480}
+                height={270}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 fetchPriority="high"
                 loading="eager"
@@ -149,6 +161,8 @@ export const Hero: React.FC<HeroProps> = ({
                 <img 
                   src={getAssetPath('/electric_switch.webp')} 
                   alt="Repair illustration" 
+                  width={96}
+                  height={96}
                   className="w-full h-full object-cover rounded-tl-3xl border border-slate-800 shadow-md"
                 />
               </div>
@@ -175,6 +189,8 @@ export const Hero: React.FC<HeroProps> = ({
                 <img 
                   src={getAssetPath('/team_trust.webp')} 
                   alt="Verified technician team" 
+                  width={96}
+                  height={96}
                   className="w-full h-full object-cover rounded-tl-3xl border border-slate-800 shadow-md"
                 />
               </div>
@@ -211,6 +227,8 @@ export const Hero: React.FC<HeroProps> = ({
                   src={getAssetPath(cat.img)} 
                   alt={cat.name} 
                   loading="lazy"
+                  width={320}
+                  height={144}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 brightness-[0.55]"
                 />
                 {/* Category Dark overlay */}

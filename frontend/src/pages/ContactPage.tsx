@@ -6,6 +6,7 @@ import { db } from '../firebase';
 import { collection, addDoc } from 'firebase/firestore';
 import { trackLeadEvent } from '../utils/analytics';
 import type { BusinessConfig } from '../data';
+import { BRAND_CONFIG } from '../config/brand';
 
 interface ContactPageProps {
   businessConfig: BusinessConfig;
@@ -73,9 +74,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ businessConfig }) => {
     },
     "areaServed": businessConfig.serviceAreas,
     "sameAs": [
-      "https://maps.google.com/?cid=12154388435165985055",
-      "https://www.youtube.com/@kselectricalandacservices",
-      "https://www.facebook.com/share/1P3kESXTp8/"
+      BRAND_CONFIG.social.googleMaps,
+      BRAND_CONFIG.social.youtube,
+      BRAND_CONFIG.social.facebook
     ]
   };
 
@@ -177,7 +178,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ businessConfig }) => {
                 </span>
                 <div className="flex flex-wrap gap-2.5">
                   <a
-                    href="https://www.youtube.com/@kselectricalandacservices"
+                    href={BRAND_CONFIG.social.youtube}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-red-50 hover:bg-red-600 border border-red-200 text-red-700 hover:text-white text-xs font-bold transition-colors"
@@ -188,7 +189,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ businessConfig }) => {
                     <span>YouTube</span>
                   </a>
                   <a
-                    href="https://www.facebook.com/share/1P3kESXTp8/"
+                    href={BRAND_CONFIG.social.facebook}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-blue-50 hover:bg-blue-600 border border-blue-200 text-blue-700 hover:text-white text-xs font-bold transition-colors"

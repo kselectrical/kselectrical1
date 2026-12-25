@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Star, ShieldCheck, ShoppingBag, Wrench } from 'lucide-react';
 import { servicesData } from '../data';
 import type { BusinessConfig } from '../data';
+import { BRAND_CONFIG } from '../config/brand';
 import { getServiceSlugById } from '../serviceCatalog';
 
 interface FooterProps {
@@ -214,7 +215,7 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
             
             <div className="space-y-3 text-xs font-semibold">
               <a
-                href="https://maps.google.com/?cid=12154388435165985055"
+                href={BRAND_CONFIG.social.googleMaps}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center space-x-3 text-slate-400 hover:text-white group transition-colors"
@@ -252,14 +253,14 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
               </div>
 
               <a
-                href="mailto:kselectrical004@gmail.com"
+                href={`mailto:${businessConfig.email || BRAND_CONFIG.email}`}
                 className="flex items-center space-x-3 text-slate-400 hover:text-white group transition-colors"
               >
                 <span className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 group-hover:border-slate-500 flex items-center justify-center text-slate-300 shrink-0 transition-colors">
                   <Mail size={13} />
                 </span>
                 <span className="truncate group-hover:underline">
-                  kselectrical004@gmail.com
+                  {businessConfig.email || BRAND_CONFIG.email}
                 </span>
               </a>
             </div>
@@ -267,7 +268,7 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
             <div className="pt-3 border-t border-slate-800/60 text-left space-y-4">
               <div className="flex flex-col sm:flex-row gap-3">
                 <a 
-                  href={businessConfig.reviewLink || "https://maps.google.com/?cid=12154388435165985055"}
+                  href={businessConfig.reviewLink || BRAND_CONFIG.reviewLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center space-x-2 bg-yellow-500 hover:bg-yellow-600 text-slate-900 px-4 py-2.5 rounded-2xl text-xs font-semibold transition-all duration-200 shadow-button hover:shadow-card-hover active:scale-95 cursor-pointer w-full sm:w-auto"
@@ -292,7 +293,7 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
                   <a
-                    href="https://www.youtube.com/@kselectricalandacservices"
+                    href={BRAND_CONFIG.social.youtube}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="KS Electrical & AC Services on YouTube"
@@ -304,7 +305,7 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
                     <span>YouTube</span>
                   </a>
                   <a
-                    href="https://www.facebook.com/share/1P3kESXTp8/"
+                    href={BRAND_CONFIG.social.facebook}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="KS Electrical & AC Services on Facebook"

@@ -64,7 +64,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
       <main className="w-full pt-14 pb-16 md:pb-0 min-h-[calc(100vh-56px)]">
         <Outlet />
       </main>
-      <div className="reveal-section reveal-delay-6 pb-16 md:pb-0">
+      <div className="pb-16 md:pb-0">
         <Footer businessConfig={businessConfig} />
       </div>
     </div>

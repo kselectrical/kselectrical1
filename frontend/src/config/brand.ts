@@ -1,0 +1,25 @@
+export const BRAND_CONFIG = {
+  name: 'KS Electrical And AC Services',
+  tagline: 'Powering Your Home, Safely',
+  owner: 'Kaushindra Singh',
+  contacts: ['7500012911', '7895321472'] as string[],
+  email: 'kselectrical004@gmail.com',
+  website: 'www.kselectrical.in',
+  reviewLink: 'https://maps.google.com/?cid=12154388435165985055',
+  serviceAreas: [
+    'Gaur City 1',
+    'Gaur City 2',
+    'Char Murti',
+    'Ek Murti',
+    'Noida Extension',
+    'Greater Noida West',
+    'Ghaziabad',
+  ] as string[],
+  logoUrl: '/log.png',
+  profileUrl: '/profile.webp',
+  social: {
+    googleMaps: 'https://maps.google.com/?cid=12154388435165985055',
+    youtube: 'https://www.youtube.com/@kselectricalandacservices',
+    facebook: 'https://www.facebook.com/share/1P3kESXTp8/',
+  },
+} as const;

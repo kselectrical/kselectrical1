@@ -11,161 +11,12 @@ import {
   Video,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
-
-const YOUTUBE_FEED_URL =
-  'https://script.google.com/macros/s/AKfycbxBDHewoXBl5zNL2yv-HkorRyBMlh0WJOgXYCfWd0yFajrx9UQJcjErn2INArg5CDcVFQ/exec';
-const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@kselectricalandacservices';
-const MAX_VIDEOS = 15;
-
-interface YouTubeVideoItem {
-  id: string;
-  title: string;
-  thumbnail: string;
-  publishedAt: string;
-  url: string;
-}
-
-const VALID_VIDEO_ID = /^[A-Za-z0-9_-]{6,20}$/;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function getString(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
-function extractVideoIdFromUrl(rawUrl: string): string {
-  if (!rawUrl) return '';
-  try {
-    const parsed = new URL(rawUrl);
-    const vParam = parsed.searchParams.get('v');
-    if (vParam && VALID_VIDEO_ID.test(vParam)) return vParam;
-
-    const segments = parsed.pathname.split('/').filter(Boolean);
-    if (parsed.hostname.includes('youtu.be') && segments[0] && VALID_VIDEO_ID.test(segments[0])) {
-      return segments[0];
-    }
-    if (
-      segments.length >= 2 &&
-      (segments[0] === 'embed' || segments[0] === 'shorts' || segments[0] === 'live') &&
-      VALID_VIDEO_ID.test(segments[1])
-    ) {
-      return segments[1];
-    }
-  } catch {
-    const match = rawUrl.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
-    if (match && match[1]) return match[1];
-  }
-  return '';
-}
-
-function extractVideoId(item: Record<string, unknown>): string {
-  const directId = getString(item.videoId) || getString(item.ytVideoId) || getString(item.id);
-  if (directId && VALID_VIDEO_ID.test(directId)) return directId;
-
-  if (isRecord(item.id)) {
-    const nestedId = getString(item.id.videoId);
-    if (nestedId && VALID_VIDEO_ID.test(nestedId)) return nestedId;
-  }
-
-  const ytColonMatch = directId.match(/yt:video:([A-Za-z0-9_-]{6,20})/);
-  if (ytColonMatch && ytColonMatch[1]) return ytColonMatch[1];
-
-  const candidateUrl = getString(item.url) || getString(item.link) || getString(item.videoUrl);
-  if (candidateUrl) return extractVideoIdFromUrl(candidateUrl);
-
-  return '';
-}
-
-function resolveSafeHttpsUrl(rawUrl: string, fallback: string): string {
-  if (!rawUrl) return fallback;
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol === 'https:') return parsed.toString();
-  } catch {
-    // Ignore malformed URLs and use safe fallback
-  }
-  return fallback;
-}
-
-function normalizeVideos(payload: unknown): YouTubeVideoItem[] {
-  let rawList: unknown[] = [];
-
-  if (Array.isArray(payload)) {
-    rawList = payload;
-  } else if (isRecord(payload)) {
-    if (Array.isArray(payload.videos)) {
-      rawList = payload.videos;
-    } else if (Array.isArray(payload.items)) {
-      rawList = payload.items;
-    } else if (Array.isArray(payload.data)) {
-      rawList = payload.data;
-    } else if (Array.isArray(payload.entries)) {
-      rawList = payload.entries;
-    } else if (isRecord(payload.feed) && Array.isArray(payload.feed.entry)) {
-      rawList = payload.feed.entry;
-    }
-  }
-
-  const seenIds = new Set<string>();
-  const normalized: YouTubeVideoItem[] = [];
-
-  for (const entry of rawList) {
-    if (!isRecord(entry)) continue;
-    const id = extractVideoId(entry);
-    if (!id || seenIds.has(id)) continue;
-    seenIds.add(id);
-
-    const snippet = isRecord(entry.snippet) ? entry.snippet : null;
-    const thumbnails = snippet && isRecord(snippet.thumbnails) ? snippet.thumbnails : null;
-    const highThumb = thumbnails && isRecord(thumbnails.high) ? getString(thumbnails.high.url) : '';
-    const medThumb = thumbnails && isRecord(thumbnails.medium) ? getString(thumbnails.medium.url) : '';
-    const defaultThumb = thumbnails && isRecord(thumbnails.default) ? getString(thumbnails.default.url) : '';
-
-    const title =
-      getString(entry.title) ||
-      (snippet ? getString(snippet.title) : '') ||
-      'KS Electrical & AC Services Video';
-
-    const rawThumbnail =
-      getString(entry.thumbnail) ||
-      getString(entry.thumbnailUrl) ||
-      getString(entry.thumb) ||
-      highThumb ||
-      medThumb ||
-      defaultThumb;
-
-    const fallbackThumb = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-    const thumbnail = resolveSafeHttpsUrl(rawThumbnail, fallbackThumb);
-
-    const publishedAt =
-      getString(entry.publishedAt) ||
-      getString(entry.published) ||
-      getString(entry.pubDate) ||
-      getString(entry.date) ||
-      (snippet ? getString(snippet.publishedAt) : '');
-
-    const rawUrl = getString(entry.url) || getString(entry.link) || getString(entry.videoUrl);
-    const url = resolveSafeHttpsUrl(rawUrl, `https://www.youtube.com/watch?v=${id}`);
-
-    normalized.push({ id, title, thumbnail, publishedAt, url });
-    if (normalized.length >= MAX_VIDEOS) break;
-  }
-
-  return normalized;
-}
-
-function formatPublishDate(raw: string): string {
-  if (!raw) return '';
-  const parsed = new Date(raw);
-  if (Number.isNaN(parsed.getTime())) return '';
-  return new Intl.DateTimeFormat('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(parsed);
-}
+import {
+  fetchYouTubeVideos,
+  formatVideoPublishDate,
+  YOUTUBE_CHANNEL_URL,
+  type YouTubeVideoItem,
+} from '../utils/youtubeFeed';
 
 const YouTubeIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" className={`${className} fill-current shrink-0`} aria-hidden="true">
@@ -183,24 +34,8 @@ export const VideosPage: React.FC = () => {
     setLoading(true);
     setHasError(false);
 
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
-
     try {
-      const response = await fetch(YOUTUBE_FEED_URL, {
-        method: 'GET',
-        signal: controller.signal,
-        headers: { Accept: 'application/json' },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Feed responded with status ${response.status}`);
-      }
-
-      const rawText = await response.text();
-      const parsed: unknown = JSON.parse(rawText);
-      const list = normalizeVideos(parsed);
-
+      const list = await fetchYouTubeVideos(15);
       if (list.length === 0) {
         setHasError(true);
         setVideos([]);
@@ -211,7 +46,6 @@ export const VideosPage: React.FC = () => {
       setHasError(true);
       setVideos([]);
     } finally {
-      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   }, []);
@@ -242,7 +76,7 @@ export const VideosPage: React.FC = () => {
 
       <Breadcrumbs items={[{ label: 'Videos' }]} />
 
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 text-left font-sans">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-28 md:py-12 text-left font-sans">
         {/* Header */}
         <div className="mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div className="space-y-3 text-center md:text-left">
@@ -287,7 +121,7 @@ export const VideosPage: React.FC = () => {
                 key={idx}
                 className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs animate-pulse"
               >
-                <div className="aspect-video bg-slate-200" />
+                <div className="aspect-video bg-slate-900/15" />
                 <div className="p-4 space-y-3">
                   <div className="h-4 bg-slate-200 rounded w-5/6" />
                   <div className="h-4 bg-slate-200 rounded w-2/3" />
@@ -340,18 +174,18 @@ export const VideosPage: React.FC = () => {
           </div>
         )}
 
-        {/* Video Grid */}
+        {/* Video Grid — object-contain inside bg-slate-900 so 9:16 Shorts text never cuts off */}
         {!loading && !hasError && videos.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {videos.map((video) => {
-              const formattedDate = formatPublishDate(video.publishedAt);
+              const formattedDate = formatVideoPublishDate(video.publishedAt);
               return (
                 <article
                   key={video.id}
                   className="bg-white border border-slate-200 hover:border-red-300 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
                 >
                   <div>
-                    {/* Thumbnail Button (opens inline player) */}
+                    {/* Thumbnail Button with clean dark framing (no cropping for Shorts) */}
                     <button
                       type="button"
                       onClick={() => setActiveVideo(video)}
@@ -362,7 +196,9 @@ export const VideosPage: React.FC = () => {
                         src={video.thumbnail}
                         alt={video.title}
                         loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        width={480}
+                        height={270}
+                        className="w-full h-full object-contain bg-slate-900 group-hover:scale-[1.03] transition-transform duration-300"
                         onError={(e) => {
                           const target = e.currentTarget;
                           const fallback = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
@@ -371,9 +207,9 @@ export const VideosPage: React.FC = () => {
                           }
                         }}
                       />
-                      <div className="absolute inset-0 bg-slate-950/25 group-hover:bg-slate-950/40 transition-colors flex items-center justify-center">
-                        <span className="w-14 h-14 rounded-full bg-red-600 group-hover:bg-red-700 text-white flex items-center justify-center shadow-lg transition-transform duration-200 group-hover:scale-110">
-                          <Play size={24} className="fill-white ml-0.5" />
+                      <div className="absolute inset-0 bg-slate-950/15 group-hover:bg-slate-950/30 transition-colors flex items-center justify-center">
+                        <span className="w-12 h-12 rounded-full bg-red-600/95 group-hover:bg-red-700 text-white flex items-center justify-center shadow-lg transition-transform duration-200 group-hover:scale-110">
+                          <Play size={22} className="fill-white ml-0.5" />
                         </span>
                       </div>
                     </button>
@@ -398,7 +234,7 @@ export const VideosPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Card Actions */}
+                  {/* Card Actions (extra right padding avoids floating mobile overlap) */}
                   <div className="px-4 pb-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                     <Link
                       to="/book"
@@ -454,7 +290,7 @@ export const VideosPage: React.FC = () => {
             <div className="aspect-video w-full bg-black">
               <iframe
                 title={activeVideo.title}
-                src={`https://www.youtube-nocookie.com/embed/${activeVideo.id}?rel=0`}
+                src={`https://www.youtube-nocookie.com/embed/${activeVideo.id}?rel=0&autoplay=1`}
                 className="w-full h-full border-0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen

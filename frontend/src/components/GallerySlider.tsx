@@ -154,6 +154,8 @@ export const GallerySlider: React.FC = () => {
                 src={getAssetPath(slide.image)}
                 alt={slide.title}
                 loading="lazy"
+                width={960}
+                height={540}
                 className="w-full h-full object-cover brightness-[0.7]"
               />
               

@@ -264,7 +264,7 @@ Please dispatch a technician. Thank you!`;
     <>
       <Helmet>
         <title>Book a Home Service | KS Electrical &amp; AC Services – Gaur City &amp; Greater Noida West</title>
-        <meta name="description" content="Book a certified electrician, AC repair, RO service or appliance repair at your doorstep in Gaur City &amp; Greater Noida West. Quick WhatsApp booking available." />
+        <meta name="description" content="Book a certified electrician, AC repair, RO service or appliance repair at your doorstep in Gaur City &amp; Greater Noida West. Quick 1-click guest booking available." />
         <link rel="canonical" href="https://www.kselectrical.in/checkout" />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>

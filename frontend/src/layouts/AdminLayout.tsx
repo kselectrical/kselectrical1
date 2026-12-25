@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Navigate, Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Users, ShoppingBag, FileText, ArrowLeft, LogOut, Menu, X, TrendingUp, Package, Layers, Folder, Settings } from 'lucide-react';
+import { Users, ShoppingBag, FileText, ArrowLeft, LogOut, Menu, X, TrendingUp, Package, Wrench } from 'lucide-react';
 import type { BusinessConfig } from '../data';
 
 interface AdminLayoutProps {
@@ -32,13 +32,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
   const navItems = [
     { path: '/admin/dashboard', label: 'Customer Overview', icon: TrendingUp },
+    { path: '/admin/technicians', label: 'Technicians', icon: Wrench },
     { path: '/admin/customers', label: 'Customer Directory', icon: Users },
     { path: '/admin/requests', label: 'Customer Requests', icon: ShoppingBag },
     { path: '/admin/billbook', label: 'Bill Book', icon: FileText },
-    { path: '/admin/catalog', label: 'Service Catalog', icon: Layers },
-    { path: '/admin/categories', label: 'Categories', icon: Folder },
-    { path: '/admin/branding', label: 'Branding & Business', icon: Settings },
-    { path: '/admin/products', label: 'Product Shop', icon: Package, isNew: true }
+    { path: '/admin/products', label: 'Product Shop', icon: Package }
   ];
 
   return (
@@ -79,7 +77,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         <nav className="flex-1 p-4 space-y-2 overflow-y-auto bg-white">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = location.pathname === item.path || (item.path === '/admin/billbook' && location.pathname.startsWith('/admin/billbook'));
+            const isActive =
+              location.pathname === item.path ||
+              (item.path === '/admin/billbook' && location.pathname.startsWith('/admin/billbook')) ||
+              (item.path === '/admin/technicians' && location.pathname.startsWith('/admin/technicians'));
             
             return (
               <Link
@@ -88,9 +89,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 onClick={() => setIsSidebarOpen(false)}
                 className={`w-full text-left px-4 py-3 rounded-xl font-extrabold text-xs flex items-center justify-between transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer border ${
                   isActive
-                    ? item.isNew
-                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-100 scale-[1.02] border-b-2 border-b-emerald-800'
-                      : 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100 scale-[1.02] border-b-2 border-b-blue-800'
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100 scale-[1.02] border-b-2 border-b-blue-800'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-transparent hover:border-slate-200'
                 }`}
               >
@@ -98,13 +97,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                   <Icon size={15} className={`shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                   <span className="truncate">{item.label}</span>
                 </div>
-                {item.isNew && (
-                  <span className={`font-extrabold text-[8px] px-2 py-0.5 rounded-full select-none shrink-0 ${
-                    isActive ? 'bg-white text-emerald-700' : 'bg-emerald-500 text-white animate-pulse'
-                  }`}>
-                    NEW
-                  </span>
-                )}
               </Link>
             );
           })}

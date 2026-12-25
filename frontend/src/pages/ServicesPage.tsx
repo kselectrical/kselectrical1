@@ -1,9 +1,9 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Search } from 'lucide-react';
 import { SearchBar } from '../components/SearchBar';
 import { ServiceGrid } from '../components/ServiceGrid';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { InstantSearchBox } from '../components/InstantSearchBox';
 import type { TechnicalService, CartItem } from '../types';
 import type { BusinessConfig } from '../data';
 
@@ -127,36 +127,14 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
           <p className="text-[10px] text-gray-555 font-bold uppercase tracking-wider mt-1.5">Upfront rates, same-day scheduling, and certified technicians</p>
         </div>
 
-        {/* Services Page Search Bar Input */}
-        <div className="w-full max-w-4xl mx-auto px-4 mb-6 relative">
-          <div className="relative border border-slate-200 focus-within:border-brand-blue rounded-2xl bg-white shadow-xs focus-within:shadow-md transition-all flex items-center pr-3">
-            <span className="pl-4 text-slate-400">
-              <Search size={18} aria-hidden="true" />
-            </span>
-            <input
-              type="text"
-              aria-label="Search technical services"
-              placeholder="Search for repair, installation, or maintenance services..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  onSearchSubmit(searchQuery);
-                }
-              }}
-              className="w-full bg-white text-gray-800 text-sm font-semibold pl-3 pr-4 py-3.5 focus:outline-none rounded-2xl"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search query"
-                className="text-[10px] font-bold text-gray-400 hover:text-gray-600 uppercase cursor-pointer focus:outline-none focus:text-brand-orange"
-              >
-                Clear
-              </button>
-            )}
-          </div>
+        {/* Services Page Instant Search Box */}
+        <div className="w-full max-w-4xl mx-auto px-4 mb-6">
+          <InstantSearchBox
+            value={searchQuery}
+            onChange={setSearchQuery}
+            onSubmit={onSearchSubmit}
+            placeholder="Search for repair, installation, or maintenance services (e.g. AC gas charging)..."
+          />
           
           {spellingCorrection && (
             <p className="text-[11px] font-bold text-gray-500 mt-2 text-left pl-4">

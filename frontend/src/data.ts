@@ -1,5 +1,5 @@
 import type { TechnicalService } from './types';
-
+import { BRAND_CONFIG } from './config/brand';
 
 export interface BusinessConfig {
   name: string;
@@ -15,16 +15,16 @@ export interface BusinessConfig {
 }
 
 export const businessConfig: BusinessConfig = {
-  name: 'KS Electrical And AC Services',
-  tagline: 'Powering Your Home, Safely',
-  owner: 'Kaushindra Singh',
-  contacts: ['7500012911', '7895321472'],
-  email: 'kselectrical004@gmail.com',
-  website: 'www.kselectrical.in',
-  reviewLink: 'https://maps.google.com/?cid=12154388435165985055',
-  serviceAreas: ['Gaur City 1', 'Gaur City 2', 'Char Murti', 'Ek Murti', 'Noida Extension', 'Greater Noida West', 'Ghaziabad'],
-  logoUrl: '/log.png',
-  profileUrl: '/profile.webp'
+  name: BRAND_CONFIG.name,
+  tagline: BRAND_CONFIG.tagline,
+  owner: BRAND_CONFIG.owner,
+  contacts: [...BRAND_CONFIG.contacts],
+  email: BRAND_CONFIG.email,
+  website: BRAND_CONFIG.website,
+  reviewLink: BRAND_CONFIG.reviewLink,
+  serviceAreas: [...BRAND_CONFIG.serviceAreas],
+  logoUrl: BRAND_CONFIG.logoUrl,
+  profileUrl: BRAND_CONFIG.profileUrl,
 };
 
 export const servicesData: TechnicalService[] = [
@@ -34,7 +34,7 @@ export const servicesData: TechnicalService[] = [
     "code": "AC-REP",
     "category": "AC Services",
     "subcategory": "Repair & Gas Refill",
-    "description": "Inspection & diagnosis only — adjusted in final bill if repair is availed. Covers cooling check, compressor/capacitor test, PCB scan, and fault report. Spare parts and gas are extra.",
+    "description": "Inspection & diagnosis only — adjusted in final repair bill. Covers cooling check, compressor/capacitor test, PCB scan, and fault report. Spare parts and gas are extra.",
     "iconName": "Wind",
     "duration": "45 mins",
     "rating": "4.8 ★",
@@ -1430,11 +1430,11 @@ export const servicesData: TechnicalService[] = [
   },
   {
     "id": "app-chimney-repair",
-    "name": "Kitchen Chimney Check-up",
+    "name": "Kitchen Chimney Repair & Diagnostics",
     "code": "APP-CHM-REP",
     "category": "Appliance Repair",
     "subcategory": "Other Appliances",
-    "description": "Inspection & diagnosis only — adjusted in final bill if repair is availed. Covers suction, motor, switch, and PCB check. Spare parts are extra.",
+    "description": "Inspection & diagnosis only — adjusted in final repair bill. Covers suction, motor, switch, and PCB check. Spare parts are extra.",
     "iconName": "Wrench",
     "duration": "45 mins",
     "rating": "4.8 ★",

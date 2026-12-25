@@ -242,7 +242,7 @@ export const AddTechnician: React.FC = () => {
           : `${cleanName} मुख्य टेक्नीशियन लिस्ट में सक्रिय (Approved) रूप से जुड़ गए हैं।`
       );
       setTimeout(() => {
-        navigate('/admin/dashboard', { state: { tab: 'technicians' } });
+        navigate('/admin/technicians', { state: { tab: 'active' } });
       }, 900);
     } catch (err) {
       console.error('Failed to save technician:', err);
@@ -267,8 +267,8 @@ export const AddTechnician: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4 bg-white border border-slate-200 rounded-3xl p-5 shadow-xs">
         <div className="space-y-1">
           <Link
-            to="/admin/dashboard"
-            state={{ tab: 'technicians' }}
+            to="/admin/technicians"
+            state={{ tab: 'active' }}
             className="inline-flex items-center gap-1.5 text-[11px] font-black text-blue-600 hover:underline"
           >
             <ArrowLeft size={13} />
@@ -613,8 +613,8 @@ export const AddTechnician: React.FC = () => {
 
         <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100">
           <Link
-            to="/admin/dashboard"
-            state={{ tab: 'technicians' }}
+            to="/admin/technicians"
+            state={{ tab: 'active' }}
             className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-black uppercase tracking-wider transition-colors"
           >
             रद्द करें (Cancel)
