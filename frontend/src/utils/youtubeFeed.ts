@@ -141,10 +141,17 @@ export function normalizeYouTubeVideos(payload: unknown, maxVideos: number = 15)
       entry.isShort === true;
 
     normalized.push({ id, title, thumbnail, publishedAt, url, isShort });
-    if (normalized.length >= maxVideos) break;
   }
 
-  return normalized;
+  normalized.sort((a, b) => {
+    const timeA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+    const timeB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+    const safeA = Number.isNaN(timeA) ? 0 : timeA;
+    const safeB = Number.isNaN(timeB) ? 0 : timeB;
+    return safeB - safeA;
+  });
+
+  return normalized.slice(0, maxVideos);
 }
 
 export async function fetchYouTubeVideos(
