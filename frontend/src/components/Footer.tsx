@@ -142,6 +142,12 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
                 </Link>
               </li>
               <li>
+                <Link to="/ac-bill-calculator" className="text-sky-400 font-bold hover:text-white transition-colors hover:underline flex items-center">
+                  <span className="w-1.5 h-1.5 bg-sky-400 rounded-full mr-2" />
+                  <span>AC Bill Calculator</span>
+                </Link>
+              </li>
+              <li>
                 <Link to="/sell-old-ac" className="text-amber-400 font-bold hover:text-white transition-colors hover:underline flex items-center">
                   <span className="w-1.5 h-1.5 bg-amber-400 rounded-full mr-2 animate-pulse" />
                   <span>Sell Old AC / Scrap Buyback</span>

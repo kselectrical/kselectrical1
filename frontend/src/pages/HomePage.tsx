@@ -10,6 +10,7 @@ import {
 import { ServiceGrid } from '../components/ServiceGrid';
 import { InstantSearchBox } from '../components/InstantSearchBox';
 import { ShortsSlider } from '../components/ShortsSlider';
+import { ACBillMascotCard } from '../components/ACBillMascotCard';
 import { getAssetPath } from '../firebase';
 import { GREATER_NOIDA_WEST_SOCIETIES } from '../societiesData';
 import type { TechnicalService, CartItem } from '../types';
@@ -857,6 +858,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                     </div>
                   </Link>
                 ))}
+              </div>
+
+              {/* Animated Cartoon AC Bill Calculator Card */}
+              <div className="mt-10 not-prose">
+                <ACBillMascotCard />
               </div>
 
               {/* OLD AC BUYBACK & SCRAP PROMO CARD */}

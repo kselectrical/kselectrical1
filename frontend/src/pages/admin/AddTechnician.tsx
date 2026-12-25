@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -23,7 +23,9 @@ import {
   TECHNICIAN_SERVICES_CHECKLIST,
   parseStoredAreas,
   parseStoredQualification,
+  getTechnicianAreas,
 } from '../../technicianConstants';
+import { SearchableAreaPicker } from '../../components/SearchableAreaPicker';
 
 interface StoredTechnician {
   name?: string;
@@ -55,7 +57,7 @@ export const AddTechnician: React.FC = () => {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'Active' | 'On Service' | 'Inactive'>('Active');
   const [selectedAreas, setSelectedAreas] = useState<string[]>([]);
-  const [customArea, setCustomArea] = useState('');
+  const [customAreas, setCustomAreas] = useState<string[]>([]);
   const [experience, setExperience] = useState('');
   const [qualification, setQualification] = useState('');
   const [qualificationOther, setQualificationOther] = useState('');
@@ -67,6 +69,30 @@ export const AddTechnician: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const topErrorRef = useRef<HTMLDivElement>(null);
+
+  const showError = (message: string) => {
+    setError(message);
+    requestAnimationFrame(() => {
+      topErrorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  };
+
+  const formatSaveError = (err: unknown): string => {
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code || '')
+        : '';
+    const message =
+      err instanceof Error ? err.message : typeof err === 'string' ? err : 'Unknown error';
+    if (code === 'permission-denied') {
+      return `Firestore अनुमति नहीं मिली (permission-denied): कृपया सही Admin Google ईमेल से लॉगिन जाँचें। [${message}]`;
+    }
+    if (code) {
+      return `टेक्नीशियन सेव नहीं हो सका (${code}): ${message}`;
+    }
+    return `टेक्नीशियन सेव नहीं हो सका: ${message}`;
+  };
 
   useEffect(() => {
     if (!isEditMode || !decodedTechId || !db) {
@@ -86,12 +112,12 @@ export const AddTechnician: React.FC = () => {
         }
         const data = snap.data() as StoredTechnician;
         setName(data.name || '');
-        setPhone(data.phone || '');
+        setPhone(normalizePhone(data.phone || ''));
         setEmail(data.email || (decodedTechId.includes('@') ? decodedTechId : ''));
         setStatus(data.status || 'Active');
         const parsedArea = parseStoredAreas(data.area, data.areas);
         setSelectedAreas(parsedArea.selected);
-        setCustomArea(parsedArea.custom);
+        setCustomAreas(parsedArea.customAreas);
         setExperience(data.experience !== undefined ? String(data.experience) : '');
         const parsedQual = parseStoredQualification(data.qualification, data.qualificationOther);
         setQualification(parsedQual.qualification);
@@ -105,7 +131,8 @@ export const AddTechnician: React.FC = () => {
         });
       } catch (err) {
         console.error('Failed to load technician:', err);
-        setError('टेक्नीशियन की जानकारी लोड नहीं हो सकी।');
+        const detail = err instanceof Error ? err.message : String(err);
+        showError(`टेक्नीशियन की जानकारी लोड नहीं हो सकी: ${detail}`);
       } finally {
         if (active) setLoadingExisting(false);
       }
@@ -123,6 +150,26 @@ export const AddTechnician: React.FC = () => {
     if (error) setError('');
   };
 
+  const handleAddArea = (area: string) => {
+    const clean = area.trim();
+    if (!clean) return;
+    const lower = clean.toLowerCase();
+    const mainMatch = SERVICE_AREA_OPTIONS.find((opt) => opt.toLowerCase() === lower);
+    if (mainMatch) {
+      setSelectedAreas((prev) => (prev.includes(mainMatch) ? prev : [...prev, mainMatch]));
+    } else {
+      setCustomAreas((prev) =>
+        prev.some((item) => item.toLowerCase() === lower) ? prev : [...prev, clean]
+      );
+    }
+    if (error) setError('');
+  };
+
+  const handleRemoveCustomArea = (area: string) => {
+    setCustomAreas((prev) => prev.filter((item) => item !== area));
+    if (error) setError('');
+  };
+
   const toggleService = (serviceLabel: string) => {
     setSelectedServices((prev) =>
       prev.includes(serviceLabel)
@@ -137,46 +184,45 @@ export const AddTechnician: React.FC = () => {
     const cleanName = name.trim();
     const cleanPhone = normalizePhone(phone);
     const cleanEmail = email.trim().toLowerCase();
-    const combinedAreas = [...selectedAreas];
-    if (customArea.trim()) {
-      combinedAreas.push(customArea.trim());
-    }
+    const combinedAreas = getTechnicianAreas(undefined, [...selectedAreas, ...customAreas]);
+    const expTrimmed = experience.trim();
+    const expNum = Number(expTrimmed);
 
     if (cleanName.length < 2) {
-      setError('कृपया टेक्नीशियन का पूरा नाम दर्ज करें।');
+      showError('कृपया टेक्नीशियन का पूरा नाम दर्ज करें।');
       return;
     }
     if (!isValidIndianPhone(cleanPhone)) {
-      setError('कृपया 6, 7, 8 या 9 से शुरू होने वाला सही 10-अंकीय मोबाइल नंबर दर्ज करें।');
+      showError('कृपया 6, 7, 8 या 9 से शुरू होने वाला सही 10-अंकीय मोबाइल नंबर दर्ज करें।');
       return;
     }
     if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setError('कृपया सही Google ईमेल दर्ज करें या इसे खाली छोड़ दें।');
+      showError('कृपया सही Google ईमेल दर्ज करें या इसे खाली छोड़ दें।');
       return;
     }
     if (combinedAreas.length === 0) {
-      setError('कृपया कम से कम एक शहर / एरिया चुनें या लिखें।');
+      showError('कृपया कम से कम एक शहर / एरिया चुनें या सर्च करके जोड़ें।');
       return;
     }
-    if (experience.trim() === '' || Number(experience) < 0 || Number(experience) > 50) {
-      setError('कृपया काम का सही अनुभव (सालों में) दर्ज करें।');
+    if (expTrimmed === '' || !Number.isFinite(expNum) || expNum < 0 || expNum > 50) {
+      showError('कृपया काम का सही अनुभव (0 से 50 सालों के बीच संख्या) दर्ज करें।');
       return;
     }
     if (!qualification) {
-      setError('कृपया पढ़ाई / डिग्री / योग्यता चुनें।');
+      showError('कृपया पढ़ाई / डिग्री / योग्यता चुनें।');
       return;
     }
     if (qualification === OTHER_QUALIFICATION_OPTION && !qualificationOther.trim()) {
-      setError('कृपया टेक्निकल कोर्स का नाम लिखें।');
+      showError('कृपया टेक्निकल कोर्स का नाम लिखें।');
       return;
     }
     if (selectedServices.length === 0) {
-      setError('कृपया कम से कम एक सर्विस चुनें।');
+      showError('कृपया कम से कम एक सर्विस चुनें।');
       return;
     }
 
     if (!isFirebaseConfigured || !db) {
-      setError('Firestore डेटाबेस उपलब्ध नहीं है।');
+      showError('Firestore डेटाबेस उपलब्ध नहीं है।');
       return;
     }
 
@@ -204,7 +250,7 @@ export const AddTechnician: React.FC = () => {
       services: selectedServices,
       area: areaString,
       areas: combinedAreas,
-      experience: String(Number(experience)),
+      experience: String(expNum),
       qualification: finalQualification,
       qualificationOther:
         qualification === OTHER_QUALIFICATION_OPTION ? qualificationOther.trim() : '',
@@ -221,7 +267,7 @@ export const AddTechnician: React.FC = () => {
       if (!isEditMode || targetDocId !== decodedTechId) {
         const collision = await getDoc(doc(db, 'technicians', targetDocId));
         if (collision.exists()) {
-          setError(
+          showError(
             `इस ${cleanEmail ? 'ईमेल' : 'मोबाइल नंबर'} (${targetDocId}) से पहले से एक टेक्नीशियन मौजूद है। कृपया उसे Edit करें।`
           );
           setSaving(false);
@@ -229,11 +275,22 @@ export const AddTechnician: React.FC = () => {
         }
       }
 
+      // Always save the new/updated document FIRST before deleting any old migrated doc ID
       await setDoc(doc(db, 'technicians', targetDocId), payload, { merge: true });
 
-      // If Admin added/changed email or phone so doc ID migrated, remove old doc cleanly
+      // If Admin added/changed email or phone so doc ID migrated, remove old doc only after save succeeds
       if (isEditMode && decodedTechId && decodedTechId !== targetDocId) {
-        await deleteDoc(doc(db, 'technicians', decodedTechId));
+        try {
+          await deleteDoc(doc(db, 'technicians', decodedTechId));
+        } catch (delErr) {
+          console.error('New doc saved, failed to delete old technician doc:', delErr);
+          const delMsg = delErr instanceof Error ? delErr.message : String(delErr);
+          showError(
+            `नया रिकॉर्ड (${targetDocId}) सेव हो गया है, लेकिन पुराना रिकॉर्ड (${decodedTechId}) हटाया नहीं जा सका: ${delMsg}`
+          );
+          setSaving(false);
+          return;
+        }
       }
 
       setSuccess(
@@ -246,7 +303,7 @@ export const AddTechnician: React.FC = () => {
       }, 900);
     } catch (err) {
       console.error('Failed to save technician:', err);
-      setError('टेक्नीशियन सेव नहीं हो सका। कृपया दोबारा प्रयास करें।');
+      showError(formatSaveError(err));
     } finally {
       setSaving(false);
     }
@@ -290,8 +347,22 @@ export const AddTechnician: React.FC = () => {
       {/* Form Card */}
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6"
       >
+        {/* Top Error Banner (auto-scrolled into view) */}
+        <div ref={topErrorRef}>
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-xs font-bold text-red-700"
+            >
+              <AlertCircle size={15} className="shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+        </div>
+
         {/* Name & Mobile */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -512,15 +583,12 @@ export const AddTechnician: React.FC = () => {
               );
             })}
           </div>
-          <input
-            type="text"
-            value={customArea}
-            onChange={(e) => {
-              setCustomArea(e.target.value);
-              if (error) setError('');
-            }}
-            className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 mt-1.5"
-            placeholder="अन्य एरिया / सेक्टर लिखें (वैकल्पिक)"
+          <SearchableAreaPicker
+            selectedAreas={selectedAreas}
+            customAreas={customAreas}
+            onAddArea={handleAddArea}
+            onRemoveCustomArea={handleRemoveCustomArea}
+            inputId="admin-tech-area-search"
           />
         </div>
 
@@ -598,7 +666,10 @@ export const AddTechnician: React.FC = () => {
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-xs font-bold text-red-600">
+          <div
+            role="alert"
+            className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-xs font-bold text-red-700"
+          >
             <AlertCircle size={15} className="shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>

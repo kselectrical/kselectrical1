@@ -29,7 +29,9 @@ import {
   QUALIFICATION_OPTIONS,
   OTHER_QUALIFICATION_OPTION,
   TECHNICIAN_SERVICES_CHECKLIST,
+  getTechnicianAreas,
 } from '../technicianConstants';
+import { SearchableAreaPicker } from '../components/SearchableAreaPicker';
 
 interface CareersPageProps {
   businessConfig?: BusinessConfig;
@@ -47,7 +49,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [selectedAreas, setSelectedAreas] = useState<string[]>([]);
-  const [customArea, setCustomArea] = useState('');
+  const [customAreas, setCustomAreas] = useState<string[]>([]);
   const [experience, setExperience] = useState('');
   const [qualification, setQualification] = useState('');
   const [qualificationOther, setQualificationOther] = useState('');
@@ -87,6 +89,26 @@ export const CareersPage: React.FC<CareersPageProps> = ({
     if (submitError) setSubmitError('');
   };
 
+  const handleAddArea = (area: string) => {
+    const clean = area.trim();
+    if (!clean) return;
+    const lower = clean.toLowerCase();
+    const mainMatch = SERVICE_AREA_OPTIONS.find((opt) => opt.toLowerCase() === lower);
+    if (mainMatch) {
+      setSelectedAreas((prev) => (prev.includes(mainMatch) ? prev : [...prev, mainMatch]));
+    } else {
+      setCustomAreas((prev) =>
+        prev.some((item) => item.toLowerCase() === lower) ? prev : [...prev, clean]
+      );
+    }
+    if (submitError) setSubmitError('');
+  };
+
+  const handleRemoveCustomArea = (area: string) => {
+    setCustomAreas((prev) => prev.filter((item) => item !== area));
+    if (submitError) setSubmitError('');
+  };
+
   const toggleService = (serviceLabel: string) => {
     setSelectedServices((prev) =>
       prev.includes(serviceLabel)
@@ -101,10 +123,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({
 
     const cleanName = name.trim();
     const cleanPhone = normalizePhone(phone);
-    const combinedAreas = [...selectedAreas];
-    if (customArea.trim()) {
-      combinedAreas.push(customArea.trim());
-    }
+    const combinedAreas = getTechnicianAreas(undefined, [...selectedAreas, ...customAreas]);
 
     if (cleanName.length < 2) {
       setSubmitError('Please enter your full name. (कृपया अपना पूरा नाम लिखें।)');
@@ -194,7 +213,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({
       setName('');
       setPhone('');
       setSelectedAreas([]);
-      setCustomArea('');
+      setCustomAreas([]);
       setExperience('');
       setQualification('');
       setQualificationOther('');
@@ -512,12 +531,12 @@ export const CareersPage: React.FC<CareersPageProps> = ({
                           );
                         })}
                       </div>
-                      <input
-                        type="text"
-                        value={customArea}
-                        onChange={(e) => setCustomArea(e.target.value)}
-                        placeholder="Other area / colony name (अन्य एरिया, वैकल्पिक)"
-                        className="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-brand-blue text-xs font-semibold text-slate-800 outline-none mt-1"
+                      <SearchableAreaPicker
+                        selectedAreas={selectedAreas}
+                        customAreas={customAreas}
+                        onAddArea={handleAddArea}
+                        onRemoveCustomArea={handleRemoveCustomArea}
+                        inputId="careers-area-search"
                       />
                     </div>
 

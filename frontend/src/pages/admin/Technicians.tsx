@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Plus,
@@ -13,6 +13,8 @@ import {
   UserCheck,
   UserX,
   Loader,
+  Search,
+  X,
 } from 'lucide-react';
 import {
   collection,
@@ -23,6 +25,7 @@ import {
   doc,
 } from 'firebase/firestore';
 import { db, auth, normalizePhone } from '../../firebase';
+import { getTechnicianAreas } from '../../technicianConstants';
 
 interface Technician {
   id: string;
@@ -32,6 +35,7 @@ interface Technician {
   specialization: string;
   services?: string[];
   area?: string;
+  areas?: string[];
   experience?: string;
   qualification?: string;
   status: 'Active' | 'On Service' | 'Inactive';
@@ -67,6 +71,7 @@ export const Technicians: React.FC = () => {
 
   const [technicians, setTechnicians] = useState<Technician[]>([]);
   const [applications, setApplications] = useState<JobApplication[]>([]);
+  const [techSearch, setTechSearch] = useState('');
   const [appFilter, setAppFilter] = useState<'all' | 'Pending' | 'Approved' | 'Rejected'>('all');
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -101,6 +106,7 @@ export const Technicians: React.FC = () => {
           specialization: String(data.specialization || 'General Service'),
           services: Array.isArray(data.services) ? data.services.map(String) : undefined,
           area: data.area ? String(data.area) : undefined,
+          areas: Array.isArray(data.areas) ? data.areas.map(String) : undefined,
           experience: data.experience !== undefined ? String(data.experience) : undefined,
           qualification: data.qualification ? String(data.qualification) : undefined,
           status:
@@ -229,6 +235,7 @@ export const Technicians: React.FC = () => {
           ? [app.role]
           : ['General Service'];
     const areaLabel = app.area || app.location || app.preferred_locations || 'Noida Extension';
+    const areaTags = getTechnicianAreas(areaLabel, app.areas);
     const now = new Date().toISOString();
 
     const techRecord: Technician = {
@@ -240,7 +247,8 @@ export const Technicians: React.FC = () => {
         servicesList.slice(0, 3).join(', ') +
         (servicesList.length > 3 ? ` +${servicesList.length - 3}` : ''),
       services: servicesList,
-      area: areaLabel,
+      area: areaTags.join(', ') || areaLabel,
+      areas: areaTags,
       experience: app.experience || '',
       qualification: app.qualification || '',
       status: 'Active',
@@ -257,7 +265,8 @@ export const Technicians: React.FC = () => {
           ...(cleanEmail ? { email: cleanEmail } : {}),
           specialization: techRecord.specialization,
           services: servicesList,
-          area: areaLabel,
+          area: techRecord.area,
+          areas: areaTags,
           experience: techRecord.experience,
           qualification: techRecord.qualification,
           status: 'Active',
@@ -337,6 +346,30 @@ export const Technicians: React.FC = () => {
   const filteredApplications = applications.filter((a) =>
     appFilter === 'all' ? true : a.status === appFilter
   );
+
+  const filteredTechnicians = useMemo(() => {
+    const trimmed = techSearch.trim().toLowerCase();
+    if (!trimmed) return technicians;
+    const tokens = trimmed.split(/\s+/).filter(Boolean);
+    return technicians.filter((tech) => {
+      const areaTags = getTechnicianAreas(tech.area, tech.areas);
+      const haystack = [
+        tech.name,
+        tech.phone,
+        normalizePhone(tech.phone),
+        tech.email || '',
+        tech.specialization,
+        ...(tech.services || []),
+        tech.area || '',
+        ...areaTags,
+        tech.qualification || '',
+        tech.status,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return tokens.every((token) => haystack.includes(token));
+    });
+  }, [technicians, techSearch]);
 
   return (
     <div className="space-y-6 font-sans text-left pb-12">
@@ -432,86 +465,169 @@ export const Technicians: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {technicians.map((tech) => (
-              <div
-                key={tech.id}
-                className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col justify-between gap-5"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-1">
-                      <h2 className="text-sm font-black text-slate-900 truncate">{tech.name}</h2>
-                      <span className="inline-block bg-slate-50 border border-slate-200 text-slate-700 text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider">
-                        {tech.specialization}
-                      </span>
-                    </div>
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider shrink-0 ${
-                        tech.status === 'Active'
-                          ? 'bg-emerald-50 border border-emerald-200 text-emerald-700'
-                          : tech.status === 'On Service'
-                            ? 'bg-amber-50 border border-amber-200 text-amber-700'
-                            : 'bg-slate-100 border border-slate-200 text-slate-500'
-                      }`}
-                    >
-                      {tech.status}
-                    </span>
-                  </div>
-
-                  <div className="space-y-2 border-t border-slate-100 pt-3 text-xs font-bold text-slate-600">
-                    <div className="flex items-center gap-2">
-                      <Phone size={12} className="text-slate-400 shrink-0" />
-                      <span>+91 {tech.phone}</span>
-                    </div>
-                    {tech.email && (
-                      <div className="flex items-center gap-2">
-                        <span className="text-slate-400 shrink-0">@</span>
-                        <span className="truncate">{tech.email}</span>
-                      </div>
-                    )}
-                    <div className="flex items-center gap-2">
-                      <MapPin size={12} className="text-slate-400 shrink-0" />
-                      <span className="truncate">{tech.area || 'Greater Noida West'}</span>
-                    </div>
-                    {(tech.experience || tech.qualification) && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {tech.experience && (
-                          <span className="text-[9px] bg-blue-50 text-blue-700 border border-blue-100 px-2 py-0.5 rounded font-bold">
-                            Exp: {tech.experience} yrs
-                          </span>
-                        )}
-                        {tech.qualification && (
-                          <span className="text-[9px] bg-indigo-50 text-indigo-700 border border-indigo-100 px-2 py-0.5 rounded font-bold">
-                            {tech.qualification}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Actions: Edit & Delete / Remove */}
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-                  <Link
-                    to={`/admin/technicians/edit/${encodeURIComponent(tech.id)}`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-black transition-colors"
-                  >
-                    <Pencil size={12} />
-                    <span>Edit</span>
-                  </Link>
+          <div className="space-y-4">
+            {/* Search & Area Filter Bar */}
+            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3 shadow-xs">
+              <div className="relative flex-1">
+                <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                  <Search size={15} />
+                </span>
+                <input
+                  type="text"
+                  value={techSearch}
+                  onChange={(e) => setTechSearch(e.target.value)}
+                  placeholder="नाम, मोबाइल नंबर, सर्विस या एरिया सर्च करें (जैसे: Surajpur, Pari Chowk, Beta)..."
+                  aria-label="Search technicians by name, phone, service, or area"
+                  className="w-full pl-10 pr-9 py-2.5 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+                {techSearch && (
                   <button
                     type="button"
-                    disabled={busyId === tech.id}
-                    onClick={() => void handleDeleteTechnician(tech)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 disabled:opacity-50 text-red-600 border border-red-200 text-[11px] font-black transition-colors cursor-pointer"
+                    onClick={() => setTechSearch('')}
+                    aria-label="Clear search"
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer"
                   >
-                    <Trash2 size={12} />
-                    <span>Delete / Remove</span>
+                    <X size={14} />
                   </button>
-                </div>
+                )}
               </div>
-            ))}
+              <div className="text-[11px] font-black text-slate-600 bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl shrink-0 text-center">
+                {filteredTechnicians.length} / {technicians.length} टेक्नीशियन
+              </div>
+            </div>
+
+            {filteredTechnicians.length === 0 ? (
+              <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center space-y-3 shadow-xs">
+                <Search size={30} className="text-slate-300 mx-auto" />
+                <h2 className="text-sm font-black text-slate-800">
+                  &ldquo;{techSearch.trim()}&rdquo; के लिए कोई टेक्नीशियन नहीं मिला
+                </h2>
+                <p className="text-xs text-slate-500 font-medium">
+                  कोई दूसरा एरिया (जैसे Surajpur, Pari Chowk, Gaur City), नाम, मोबाइल या सर्विस सर्च करें।
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setTechSearch('')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer transition-colors"
+                >
+                  <X size={13} />
+                  <span>सर्च साफ़ करें</span>
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filteredTechnicians.map((tech) => {
+                  const areaTags = getTechnicianAreas(tech.area, tech.areas);
+                  const cleanPhone = normalizePhone(tech.phone);
+                  return (
+                    <div
+                      key={tech.id}
+                      className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col justify-between gap-5"
+                    >
+                      <div className="space-y-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0 space-y-1">
+                            <h2 className="text-sm font-black text-slate-900 break-words">
+                              {tech.name}
+                            </h2>
+                            <span className="inline-block bg-slate-50 border border-slate-200 text-slate-700 text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider">
+                              {tech.specialization}
+                            </span>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider shrink-0 ${
+                              tech.status === 'Active'
+                                ? 'bg-emerald-50 border border-emerald-200 text-emerald-700'
+                                : tech.status === 'On Service'
+                                  ? 'bg-amber-50 border border-amber-200 text-amber-700'
+                                  : 'bg-slate-100 border border-slate-200 text-slate-500'
+                            }`}
+                          >
+                            {tech.status}
+                          </span>
+                        </div>
+
+                        <div className="space-y-2.5 border-t border-slate-100 pt-3 text-xs font-bold text-slate-600">
+                          <div className="flex items-center gap-2">
+                            <Phone size={12} className="text-blue-600 shrink-0" />
+                            <a
+                              href={`tel:+91${cleanPhone || tech.phone}`}
+                              className="text-blue-700 hover:underline"
+                            >
+                              +91 {cleanPhone || tech.phone}
+                            </a>
+                          </div>
+                          {tech.email && (
+                            <div className="flex items-center gap-2">
+                              <span className="text-slate-400 shrink-0">@</span>
+                              <span className="break-all">{tech.email}</span>
+                            </div>
+                          )}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center gap-1.5 text-[10px] font-black text-slate-500 uppercase tracking-wider">
+                              <MapPin size={12} className="text-rose-500 shrink-0" />
+                              <span>
+                                एरिया ({areaTags.length > 0 ? areaTags.length : 1})
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {areaTags.length > 0 ? (
+                                areaTags.map((area) => (
+                                  <span
+                                    key={area}
+                                    className="inline-block bg-sky-50 border border-sky-200 text-sky-900 text-[10px] font-bold px-2 py-0.5 rounded-full leading-snug"
+                                  >
+                                    {area}
+                                  </span>
+                                ))
+                              ) : (
+                                <span className="inline-block bg-sky-50 border border-sky-200 text-sky-900 text-[10px] font-bold px-2 py-0.5 rounded-full leading-snug">
+                                  Greater Noida West
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          {(tech.experience || tech.qualification) && (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {tech.experience && (
+                                <span className="text-[9px] bg-blue-50 text-blue-700 border border-blue-100 px-2 py-0.5 rounded font-bold">
+                                  Exp: {tech.experience} yrs
+                                </span>
+                              )}
+                              {tech.qualification && (
+                                <span className="text-[9px] bg-indigo-50 text-indigo-700 border border-indigo-100 px-2 py-0.5 rounded font-bold">
+                                  {tech.qualification}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Actions: Edit & Delete / Remove */}
+                      <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                        <Link
+                          to={`/admin/technicians/edit/${encodeURIComponent(tech.id)}`}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-black transition-colors"
+                        >
+                          <Pencil size={12} />
+                          <span>Edit</span>
+                        </Link>
+                        <button
+                          type="button"
+                          disabled={busyId === tech.id}
+                          onClick={() => void handleDeleteTechnician(tech)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 disabled:opacity-50 text-red-600 border border-red-200 text-[11px] font-black transition-colors cursor-pointer"
+                        >
+                          <Trash2 size={12} />
+                          <span>Delete / Remove</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )
       ) : (

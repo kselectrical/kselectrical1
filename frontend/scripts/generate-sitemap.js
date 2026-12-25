@@ -11,6 +11,7 @@ const staticRoutes = [
   '/',
   '/sell-old-ac',
   '/ac-on-rent',
+  '/ac-bill-calculator',
   '/services',
   '/about',
   '/contact',

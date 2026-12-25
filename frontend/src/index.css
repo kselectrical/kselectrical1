@@ -302,3 +302,76 @@
     padding-bottom: 0rem;
   }
 }
+
+/* Lightweight GPU-friendly animations for AC Bill Mascot Card */
+@keyframes ksWaveHand {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-16deg);
+  }
+  55% {
+    transform: rotate(10deg);
+  }
+  75% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes ksAirFlow {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-10px, 14px);
+    opacity: 0;
+  }
+}
+
+@keyframes ksFloatBadge {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 0.95;
+  }
+  50% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.ks-mascot-wave {
+  transform-box: fill-box;
+  transform-origin: 20% 85%;
+  animation: ksWaveHand 2.4s ease-in-out infinite;
+}
+
+.ks-ac-wave-1 {
+  animation: ksAirFlow 2.1s ease-in-out infinite;
+}
+
+.ks-ac-wave-2 {
+  animation: ksAirFlow 2.1s ease-in-out 0.65s infinite;
+}
+
+.ks-ac-wave-3 {
+  animation: ksAirFlow 2.1s ease-in-out 1.3s infinite;
+}
+
+.ks-meter-float {
+  animation: ksFloatBadge 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ks-mascot-wave,
+  .ks-ac-wave-1,
+  .ks-ac-wave-2,
+  .ks-ac-wave-3,
+  .ks-meter-float {
+    animation: none;
+  }
+}

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { ServiceGrid } from '../../components/ServiceGrid';
+import { ACBillMascotCard } from '../../components/ACBillMascotCard';
 import type { TechnicalService, CartItem } from '../../types';
 import type { BusinessConfig } from '../../data';
 
@@ -534,6 +535,13 @@ export const ACService: React.FC<ACServiceProps> = ({
           onRemoveFromCart={onRemoveFromCart}
           onProceedToCheckout={() => navigate('/checkout')}
         />
+      </div>
+
+      {/* Animated Cartoon AC Bill Calculator Promo Card */}
+      <div className="bg-white pt-10 pb-2 px-4 sm:px-6 font-sans">
+        <div className="max-w-5xl mx-auto">
+          <ACBillMascotCard />
+        </div>
       </div>
 
       {/* PART 3: Standard Rate Card & Spare Parts Table */}

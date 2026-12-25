@@ -65,6 +65,7 @@ const PrivacyPage = lazyWithRetry(() => import('./pages/PrivacyPage').then(m => 
 const TermsPage = lazyWithRetry(() => import('./pages/TermsPage').then(m => ({ default: m.TermsPage })), 'TermsPage');
 const ACOnRentPage = lazyWithRetry(() => import('./pages/ACOnRentPage').then(m => ({ default: m.ACOnRentPage })), 'ACOnRentPage');
 const SellOldAcPage = lazyWithRetry(() => import('./pages/SellOldAcPage').then(m => ({ default: m.SellOldAcPage })), 'SellOldAcPage');
+const ACBillCalculatorPage = lazyWithRetry(() => import('./pages/ACBillCalculatorPage'), 'ACBillCalculatorPage');
 const BookServicePage = lazyWithRetry(() => import('./pages/BookServicePage').then(m => ({ default: m.BookServicePage })), 'BookServicePage');
 const EmergencyElectricianPage = lazyWithRetry(() => import('./pages/EmergencyElectricianPage').then(m => ({ default: m.EmergencyElectricianPage })), 'EmergencyElectricianPage');
 const AreaHubPage = lazyWithRetry(() => import('./pages/AreaHubPage').then(m => ({ default: m.AreaHubPage })), 'AreaHubPage');
@@ -1420,6 +1421,12 @@ const App: React.FC = () => {
             {/* Informational Pages */}
             <Route path="/reviews" element={<ReviewsPage />} />
             <Route path="/videos" element={<VideosPage />} />
+            <Route path="/ac-bill-calculator" element={
+              <ACBillCalculatorPage
+                services={services}
+                onAddToCart={handleAddToCart}
+              />
+            } />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage businessConfig={businessConfigState} />} />
             <Route path="/faq" element={<FAQPage />} />

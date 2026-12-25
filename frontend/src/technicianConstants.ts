@@ -12,6 +12,46 @@ export const SERVICE_AREA_OPTIONS = [
   'ग़ाज़ियाबाद (Ghaziabad)',
 ] as const;
 
+export const EXTENDED_SERVICE_AREAS = [
+  'सूरजपुर (Surajpur)',
+  'परी चौक (Pari Chowk)',
+  'अल्फा 1 (Alpha 1)',
+  'अल्फा 2 (Alpha 2)',
+  'बीटा 1 (Beta 1)',
+  'बीटा 2 (Beta 2)',
+  'गामा 1 (Gamma 1)',
+  'गामा 2 (Gamma 2)',
+  'डेल्टा 1 (Delta 1)',
+  'डेल्टा 2 (Delta 2)',
+  'डेल्टा 3 (Delta 3)',
+  'थीटा (Theta)',
+  'ज़ेटा (Zeta)',
+  'ईटा (Eta)',
+  'ओमिक्रॉन (Omicron)',
+  'ची / फी (Chi / Phi)',
+  'नॉलेज पार्क (Knowledge Park)',
+  'कासना (Kasna)',
+  'इको विलेज 1 (Eco Village 1)',
+  'इको विलेज 2 (Eco Village 2)',
+  'इको विलेज 3 (Eco Village 3)',
+  'पंचशील ग्रीन्स (Panchsheel Greens)',
+  'टेकज़ोन 4 (Techzone 4)',
+  'नोएडा सेक्टर 18 (Noida Sector 18)',
+  'नोएडा सेक्टर 63 (Noida Sector 63)',
+  'नोएडा सेक्टर 75 (Noida Sector 75)',
+  'नोएडा सेक्टर 76 (Noida Sector 76)',
+  'नोएडा सेक्टर 78 (Noida Sector 78)',
+  'नोएडा सेक्टर 120 (Noida Sector 120)',
+  'नोएडा सेक्टर 121 (Noida Sector 121)',
+  'नोएडा सेक्टर 137 (Noida Sector 137)',
+  'नोएडा सेक्टर 150 (Noida Sector 150)',
+] as const;
+
+export const ALL_SEARCHABLE_AREAS: readonly string[] = [
+  ...SERVICE_AREA_OPTIONS,
+  ...EXTENDED_SERVICE_AREAS,
+];
+
 export const OTHER_QUALIFICATION_OPTION = 'अन्य टेक्निकल कोर्स (Other Technical Course)';
 
 export const QUALIFICATION_OPTIONS = [
@@ -40,32 +80,59 @@ export const TECHNICIAN_SERVICES_CHECKLIST = [
   { id: 'false-ceiling', label: 'फॉल्स सीलिंग / जिप्सम (Gypsum Ceiling)' },
 ] as const;
 
-/** Split a stored comma-separated area string into preset ticks and leftover custom text */
-export function parseStoredAreas(
-  areaString?: string,
-  areasArray?: string[]
-): { selected: string[]; custom: string } {
-  const presetSet = new Set<string>(SERVICE_AREA_OPTIONS);
-  const rawList =
-    Array.isArray(areasArray) && areasArray.length > 0
-      ? areasArray
-      : (areaString || '')
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean);
+/** Split stored area string / array into clean deduplicated individual area tags */
+export function getTechnicianAreas(areaString?: string, areasArray?: string[]): string[] {
+  const sourceItems: string[] = [];
 
-  const selected: string[] = [];
-  const customParts: string[] = [];
+  if (Array.isArray(areasArray) && areasArray.length > 0) {
+    for (const entry of areasArray) {
+      if (typeof entry === 'string') {
+        sourceItems.push(...entry.split(','));
+      }
+    }
+  } else if (areaString) {
+    sourceItems.push(...areaString.split(','));
+  }
 
-  for (const item of rawList) {
-    if (presetSet.has(item)) {
-      if (!selected.includes(item)) selected.push(item);
-    } else {
-      customParts.push(item);
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (const raw of sourceItems) {
+    const cleaned = raw.trim();
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(cleaned);
     }
   }
 
-  return { selected, custom: customParts.join(', ') };
+  return result;
+}
+
+/** Split stored comma-separated area text or array into preset ticks and separate custom tags */
+export function parseStoredAreas(
+  areaString?: string,
+  areasArray?: string[]
+): { selected: string[]; customAreas: string[]; custom: string } {
+  const presetMap = new Map<string, string>(
+    SERVICE_AREA_OPTIONS.map((item) => [item.toLowerCase(), item])
+  );
+  const rawList = getTechnicianAreas(areaString, areasArray);
+
+  const selected: string[] = [];
+  const customAreas: string[] = [];
+
+  for (const item of rawList) {
+    const canonicalPreset = presetMap.get(item.toLowerCase());
+    if (canonicalPreset) {
+      if (!selected.includes(canonicalPreset)) selected.push(canonicalPreset);
+    } else {
+      customAreas.push(item);
+    }
+  }
+
+  return { selected, customAreas, custom: customAreas.join(', ') };
 }
 
 /** Split a stored qualification string back into select value + optional custom detail */

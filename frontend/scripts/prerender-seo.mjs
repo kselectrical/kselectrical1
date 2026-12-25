@@ -310,6 +310,20 @@ const ROUTES = [
       '30-day service warranty on eligible repairs',
     ],
   },
+  {
+    route: '/ac-bill-calculator',
+    title: 'AC Electricity Bill & Savings Calculator | KS Electrical & AC Services',
+    description:
+      'Calculate your monthly Split or Window AC electricity bill in Greater Noida West & NCR. See how much dusty coils add (+18%) and check payback on a ₹499 AC jet wash.',
+    h1: 'AC Electricity Bill & Savings Calculator',
+    intro:
+      'Estimate daily kWh units and monthly AC bills for 1.0, 1.5, and 2.0 Ton inverter and non-inverter ACs across Gaur City, Noida Extension & Greater Noida West.',
+    highlights: [
+      'Compare 5-Star Inverter, 3-Star Inverter & Non-Inverter ACs',
+      'See extra electricity wasted by dusty coils (+18%)',
+      'Split AC Jet Wash ₹499 — pays back fast via lower bills',
+    ],
+  },
 ];
 
 function escapeHtml(str) {
