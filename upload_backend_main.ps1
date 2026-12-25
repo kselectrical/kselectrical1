@@ -1,7 +1,9 @@
-$ftpHost = "ftpupload.net"
-$ftpUser = "if0_42168126"
-$ftpPass = "FpQLnmHHGj"
-$localDir = "c:\Users\A\OneDrive\Desktop\ks-2.0\backend"
+. (Join-Path $PSScriptRoot "scripts\load_ftp_env.ps1")
+$ftp = Get-FtpCredentials -RepoRoot $PSScriptRoot
+$ftpHost = $ftp.Host
+$ftpUser = $ftp.User
+$ftpPass = $ftp.Pass
+$localDir = Join-Path $PSScriptRoot "backend"
 
 function Upload-DirectoryToFTP($localPath, $remotePath) {
     $webClient = New-Object System.Net.WebClient
@@ -9,7 +11,7 @@ function Upload-DirectoryToFTP($localPath, $remotePath) {
 
     $items = Get-ChildItem $localPath -Force
     foreach ($item in $items) {
-        if ($item.Name -eq ".git" -or $item.Name -eq "_old_backup" -or $item.Name -like "*.zip" -or $item.Name -eq "upload_php_billing.ps1") {
+        if ($item.Name -eq ".git" -or $item.Name -eq "_old_backup" -or $item.Name -like "*.zip" -or $item.Name -eq "upload_php_billing.ps1" -or $item.Name -like ".env*" -or $item.Name -eq "db_config.example.php") {
             continue
         }
         
@@ -44,7 +46,6 @@ function Upload-DirectoryToFTP($localPath, $remotePath) {
 }
 
 # Upload PHP files to kselectrical.in/htdocs/backend
-# Create the backend directory first
 $request = [System.Net.FtpWebRequest]::Create("ftp://$ftpHost/kselectrical.in/htdocs/backend")
 $request.Method = [System.Net.WebRequestMethods+Ftp]::MakeDirectory
 $request.Credentials = New-Object System.Net.NetworkCredential($ftpUser, $ftpPass)

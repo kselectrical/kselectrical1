@@ -1,7 +1,10 @@
-$ftpHost = "ftpupload.net"
-$ftpUser = "if0_42168126"
-$ftpPass = "FpQLnmHHGj"
-$localDir = "c:\Users\A\OneDrive\Desktop\ks-2.0\backend"
+$repoRoot = Split-Path -Parent $PSScriptRoot
+. (Join-Path $repoRoot "scripts\load_ftp_env.ps1")
+$ftp = Get-FtpCredentials -RepoRoot $repoRoot
+$ftpHost = $ftp.Host
+$ftpUser = $ftp.User
+$ftpPass = $ftp.Pass
+$localDir = $PSScriptRoot
 
 # Function to recursively upload files to FTP, skipping certain folders
 function Upload-DirectoryToFTP($localPath, $remotePath) {
@@ -10,8 +13,7 @@ function Upload-DirectoryToFTP($localPath, $remotePath) {
 
     $items = Get-ChildItem $localPath
     foreach ($item in $items) {
-        # Skip git, backup folders, zip files, and the script itself
-        if ($item.Name -eq ".git" -or $item.Name -eq "_old_backup" -or $item.Name -like "*.zip" -or $item.Name -eq "upload_php_billing.ps1") {
+        if ($item.Name -eq ".git" -or $item.Name -eq "_old_backup" -or $item.Name -like "*.zip" -or $item.Name -eq "upload_php_billing.ps1" -or $item.Name -like ".env*" -or $item.Name -eq "db_config.example.php") {
             continue
         }
         
@@ -19,7 +21,6 @@ function Upload-DirectoryToFTP($localPath, $remotePath) {
         $remoteFile = "ftp://$ftpHost/$remotePath/$($item.Name)"
 
         if ($item.PSIsContainer) {
-            # It's a directory, create it first
             $createDirUrl = "ftp://$ftpHost/$remotePath/$($item.Name)"
             $request = [System.Net.FtpWebRequest]::Create($createDirUrl)
             $request.Method = [System.Net.WebRequestMethods+Ftp]::MakeDirectory
@@ -31,10 +32,8 @@ function Upload-DirectoryToFTP($localPath, $remotePath) {
             } catch {
                 # Already exists or error
             }
-            # Recursively upload contents
             Upload-DirectoryToFTP $localFile "$remotePath/$($item.Name)"
         } else {
-            # It's a file, upload it
             Write-Host "Uploading $localFile to $remoteFile..."
             try {
                 $uri = New-Object System.Uri($remoteFile)
@@ -48,5 +47,4 @@ function Upload-DirectoryToFTP($localPath, $remotePath) {
     }
 }
 
-# Upload PHP files
 Upload-DirectoryToFTP $localDir "billing.kselectrical.in/htdocs"

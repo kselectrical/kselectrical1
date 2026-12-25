@@ -132,7 +132,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const categoryCards = [
     {
       title: 'Geyser & Water Heater',
-      badge: '🔥 Winter Special (सर्दी स्पेशल)',
+      badge: 'Winter Special',
       titleHindi: 'Instant Heating & Descaling',
       image: '/images/services/geyser.webp',
       path: '/services/geyser-service',
@@ -273,7 +273,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 <Phone size={13} className="text-emerald-600" />
-                <span>24x7 हेल्पलाइन: <strong>+91 {primaryPhone}</strong></span>
+                <span>24x7 Helpline: <strong>+91 {primaryPhone}</strong></span>
               </a>
             </div>
 
@@ -299,14 +299,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="bg-amber-400 text-slate-950 text-[10px] font-black uppercase px-2 py-0.5 rounded-full tracking-wider">
-                        ⚡ 30 मिनट में डोरस्टेप सर्विस
+                        30-Min Doorstep Service
                       </span>
                       <span className="text-xs text-blue-200 font-semibold hidden sm:inline">
                         Gaur City &amp; Noida Extension
                       </span>
                     </div>
                     <p className="text-xs sm:text-sm text-blue-100 font-semibold">
-                      कस्टमर केयर एवं त्वरित बुकिंग के लिए सीधे कॉल करें:
+                      Call directly for support &amp; instant booking:
                     </p>
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5">
                       <a
@@ -333,16 +333,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                       className="flex-1 sm:flex-initial bg-white hover:bg-gray-100 text-blue-700 text-xs sm:text-sm font-black px-3.5 py-2.5 rounded-xl shadow-md flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-95 transition-all cursor-pointer"
                     >
                       <Phone size={15} className="fill-blue-700 text-blue-700 shrink-0" />
-                      <span>कॉल करें (Call Now)</span>
+                      <span>Call Now</span>
                     </a>
                     <a
-                      href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('नमस्ते KS Electrical, मुझे तुरंत सर्विस / टेक्नीशियन चाहिए।')}`}
+                      href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('Hello KS Electrical, I need an urgent technician service.')}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex-1 sm:flex-initial bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-black px-3.5 py-2.5 rounded-xl shadow-md flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-95 transition-all cursor-pointer"
                     >
                       <MessageSquare size={15} className="shrink-0" />
-                      <span>WhatsApp चैट</span>
+                      <span>WhatsApp Chat</span>
                     </a>
                   </div>
                 </div>
@@ -355,12 +355,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-black px-5 py-2.5 rounded-xl shadow-sm transition-all active:scale-95"
                 >
                   <Calendar size={15} className="text-amber-400" />
-                  <span>ऑनलाइन सर्विस बुक करें</span>
+                  <span>Book Service Online</span>
                   <ArrowRight size={14} />
                 </Link>
                 <div className="flex items-center gap-1.5 text-xs text-gray-500 font-bold">
                   <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
-                  <span>कोई अग्रिम शुल्क नहीं • 30 दिन की सर्विस वारंटी</span>
+                  <span>No Advance Fee • 30-Day Service Warranty</span>
                 </div>
               </div>
             </div>
@@ -513,7 +513,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   "I personally guarantee 100% upfront pricing, genuine factory spare parts, and technician dispatch within 30 minutes in Gaur City &amp; Noida Extension — backed by our 30-Day Money-Back Warranty Cover."
                 </p>
                 <div className="pt-2 border-t border-slate-700/70 flex flex-wrap items-center justify-center md:justify-start gap-3">
-                  <span className="text-[11px] text-slate-300 font-bold">डायरेक्ट संपर्क / हेल्पलाइन:</span>
+                  <span className="text-[11px] text-slate-300 font-bold">Direct Helpline:</span>
                   <a
                     href={`tel:+91${primaryPhone}`}
                     className="inline-flex items-center gap-1.5 text-amber-400 hover:text-amber-300 font-black text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
@@ -530,7 +530,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     </a>
                   )}
                   <a
-                    href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('नमस्ते कौशिंद्र जी, मुझे KS Electrical की सर्विस बुक करनी है।')}`}
+                    href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('Hello KS Electrical, I would like to book a home service.')}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40 px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer"
@@ -661,7 +661,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
             </span>
             <p className="text-xs sm:text-sm font-bold text-gray-200">
-              घर पर कोई अप्लायंस या इलेक्ट्रिकल खराबी? 45 मिनट में वेरिफाइड टेक्नीशियन डोरस्टेप पर!
+              Appliance or electrical issue at home? Verified technician at your doorstep in 45 minutes!
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
@@ -670,10 +670,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2 rounded-xl text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer"
             >
               <Phone size={15} className="fill-slate-950" />
-              <span>कॉल करें: +91 {primaryPhone}</span>
+              <span>Call: +91 {primaryPhone}</span>
             </a>
             <a
-              href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('नमस्ते KS Electrical, मुझे तुरंत सर्विस चाहिए।')}`}
+              href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('Hello KS Electrical, I need urgent service.')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition-all active:scale-95 cursor-pointer"
@@ -745,14 +745,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
                   <div className="space-y-3 text-left">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-black uppercase tracking-wider">
-                      <span>🔥 सर्दी स्पेशल / Winter Special 2026-27</span>
+                      <span>Winter Special 2026-27</span>
                       <span className="bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full text-[10px] font-black">30-MIN ARRIVAL</span>
                     </div>
                     <h2 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
                       Geyser &amp; Water Heater Repair in Gaur City &amp; Greater Noida West
                     </h2>
                     <p className="text-orange-100 text-xs sm:text-sm max-w-2xl font-medium leading-relaxed">
-                      गीज़र पानी गर्म नहीं कर रहा, लीकेज है या MCB ट्रिप हो रही है? तुरंत कॉल करें! 100% Genuine Copper Coil, Thermostat replacement, high-rise scaling wash &amp; 30-Day Doorstep Guarantee!
+                      Geyser not heating, leaking, or tripping MCB? Call now for 100% genuine copper coil, thermostat replacement, descaling wash &amp; 30-day doorstep warranty!
                     </p>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs font-bold text-white/95">
                       <span className="flex items-center gap-1.5">✓ 100% Genuine Spare Parts</span>
@@ -767,7 +767,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white text-orange-700 hover:bg-orange-50 font-black rounded-2xl text-xs sm:text-sm shadow-lg transition-all transform hover:scale-105"
                     >
                       <Phone size={17} className="fill-orange-600 text-orange-600" />
-                      <span>कॉल करें: {primaryPhone}</span>
+                      <span>Call: {primaryPhone}</span>
                     </a>
                     <Link 
                       to="/services/geyser-service"
@@ -1184,7 +1184,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               Serving Gaur City 1 &amp; 2, Char Murti, Ek Murti &amp; 30+ Societies
             </h2>
             <p className="text-slate-300 text-xs sm:text-sm font-medium leading-relaxed">
-              <strong className="text-white">गौर सिटी 1 &amp; 2, चार मूर्ति चौक, एक मूर्ति</strong> एवं ग्रेटर नोएडा वेस्ट की सभी सोसायटियों में हमारे मोबाइल तकनीशियन 24x7 उपलब्ध हैं। तुरंत बुकिंग या कॉल करें।
+              Our mobile technicians are available 24x7 across <strong className="text-white">Gaur City 1 &amp; 2, Char Murti Chowk, Ek Murti</strong>, and all Greater Noida West societies. Book online or call now.
             </p>
           </div>
 
@@ -1193,7 +1193,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             {[
               {
                 title: 'Gaur City 1',
-                hindi: 'गौर सिटी 1 (Avenues 1-7)',
+                hindi: 'Avenues 1–7, Greater Noida West',
                 slug: 'gaur-city-1',
                 desc: '1st to 7th Avenues, Gaur Saundaryam, City Plaza & Galaxy Diamond Plaza',
                 pincode: '201301',
@@ -1201,7 +1201,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               },
               {
                 title: 'Gaur City 2',
-                hindi: 'गौर सिटी 2 (Avenues 10-16)',
+                hindi: 'Avenues 10–16, Greater Noida West',
                 slug: 'gaur-city-2',
                 desc: '10th, 11th, 12th, 14th, 16th Avenues, Gaur City Center & Galleria',
                 pincode: '201301',
@@ -1209,7 +1209,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               },
               {
                 title: 'Char Murti (Gaur Chowk)',
-                hindi: 'चार मूर्ति चौक / किसान चौक',
+                hindi: 'Gaur Chowk / Kisan Chowk',
                 slug: 'char-murti',
                 desc: 'Mahagun Mywoods, Fusion Homes, Town Park, Apex Golf & Kisan Chowk',
                 pincode: '201301',
@@ -1217,7 +1217,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               },
               {
                 title: 'Ek Murti Chowk',
-                hindi: 'एक मूर्ति चौक / बुद्ध चौक',
+                hindi: 'Buddha Chowk / Sector 1–16B',
                 slug: 'ek-murti',
                 desc: 'Eco Village 1-2-3, Panchsheel Greens, Cherry County, Ace City & Nirala Estate',
                 pincode: '201306',
@@ -1305,7 +1305,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       {soc.name}
                     </span>
                     <span className="text-[10px] text-slate-400 truncate block">
-                      {soc.hindiName}
+                      {soc.sector}
                     </span>
                   </Link>
                 ))}

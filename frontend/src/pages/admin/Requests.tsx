@@ -1,7 +1,14 @@
-import React from 'react';
-import { DollarSign, ShoppingBag, ShieldCheck } from 'lucide-react';
-import { updateBookingStatusInCloud } from '../../firebase';
+import React, { useEffect, useState } from 'react';
+import { DollarSign, ShoppingBag, ShieldCheck, UserCheck } from 'lucide-react';
+import { collection, getDocs } from 'firebase/firestore';
+import { updateBookingStatusInCloud, assignTechnicianToBookingInCloud, db } from '../../firebase';
 import type { BookingData } from '../../firebase';
+
+interface TechOption {
+  id: string;
+  name: string;
+  email?: string;
+}
 
 interface RequestsProps {
   bookings: BookingData[];
@@ -14,6 +21,51 @@ export const Requests: React.FC<RequestsProps> = ({
   onUpdateBookings,
   handleGenerateInvoice
 }) => {
+  const [technicians, setTechnicians] = useState<TechOption[]>([]);
+
+  useEffect(() => {
+    if (!db) return;
+    getDocs(collection(db, 'technicians'))
+      .then((snap) => {
+        const list = snap.docs
+          .map((d) => {
+            const data = d.data();
+            const email = typeof data.email === 'string' && data.email.trim()
+              ? data.email.trim().toLowerCase()
+              : (d.id.includes('@') ? d.id.toLowerCase() : '');
+            return {
+              id: d.id,
+              name: typeof data.name === 'string' ? data.name : (email || d.id),
+              email,
+            };
+          })
+          .filter((t) => Boolean(t.email));
+        setTechnicians(list);
+      })
+      .catch((err) => console.warn('Could not load technicians for assignment:', err));
+  }, []);
+
+  const handleAssignTechnician = async (bookingId: string, techEmail: string) => {
+    const selected = technicians.find((t) => t.email === techEmail) || null;
+    const updated = safeRequests.map((b) =>
+      b.id === bookingId
+        ? {
+            ...b,
+            assignedTechnicianEmail: selected?.email || '',
+            assignedTechnicianName: selected?.name || '',
+          }
+        : b
+    );
+    onUpdateBookings(updated);
+    try {
+      await assignTechnicianToBookingInCloud(
+        bookingId,
+        selected ? { email: selected.email, name: selected.name } : null
+      );
+    } catch (err) {
+      console.error('Failed to assign technician:', err);
+    }
+  };
 
   // Strict filter: strictly customer service requests only (never invoices/bills)
   const safeRequests = (bookings || []).filter(b => {
@@ -185,8 +237,27 @@ export const Requests: React.FC<RequestsProps> = ({
                     </td>
 
                     {/* Actions */}
-                    <td className="px-5 py-3.5 text-center min-w-[200px] select-none">
-                      <div className="flex items-center justify-center space-x-1.5">
+                    <td className="px-5 py-3.5 text-center min-w-[210px] select-none">
+                      <div className="space-y-2">
+                        {/* Assign Technician Dropdown (restricts technician portal visibility) */}
+                        <div className="flex items-center gap-1 justify-center">
+                          <UserCheck size={11} className="text-slate-400 shrink-0" />
+                          <select
+                            value={booking.assignedTechnicianEmail || ''}
+                            onChange={(e) => handleAssignTechnician(booking.id, e.target.value)}
+                            aria-label="Assign Technician"
+                            className="text-[10px] font-bold bg-slate-50 border border-slate-200 rounded px-1.5 py-1 text-slate-700 max-w-[165px] focus:outline-none focus:border-blue-500 cursor-pointer"
+                          >
+                            <option value="">Unassigned</option>
+                            {technicians.map((t) => (
+                              <option key={t.id} value={t.email || ''}>
+                                {t.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="flex items-center justify-center space-x-1.5">
                         
                         {/* Service receipt button */}
                         <button
@@ -222,6 +293,7 @@ export const Requests: React.FC<RequestsProps> = ({
                         >
                           Cancel
                         </button>
+                      </div>
                       </div>
                     </td>
 

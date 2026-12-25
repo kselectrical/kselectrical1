@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { 
   TrendingUp, Users, Wrench, Calendar, Phone, 
-  CheckCircle, Clock, XCircle, Star, MapPin, Plus, Trash2 
+  CheckCircle, Clock, XCircle, Star, MapPin, Plus, Trash2,
+  MessageSquare, GraduationCap, Briefcase, UserCheck, UserX, Pencil, RefreshCw
 } from 'lucide-react';
 import type { BookingData, CustomerUser } from '../../firebase';
 import type { BusinessConfig } from '../../data';
-import { db, saveBusinessConfigToDb } from '../../firebase';
-import { collection, getDocs, addDoc, setDoc, deleteDoc, doc } from 'firebase/firestore';
+import { servicesData as defaultServicesData } from '../../data';
+import { db, auth, saveBusinessConfigToDb, normalizePhone, syncDefaultRateCardToFirestore } from '../../firebase';
+import { collection, getDocs, addDoc, setDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 
 interface DashboardProps {
   bookings: BookingData[];
@@ -19,8 +22,34 @@ interface Technician {
   id?: string;
   name: string;
   phone: string;
+  email?: string;
   specialization: string;
+  services?: string[];
+  area?: string;
+  experience?: string;
+  qualification?: string;
   status: 'Active' | 'On Service' | 'Inactive';
+  approvedAt?: string;
+  applicationId?: string;
+}
+
+interface JobApplication {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  role?: string;
+  services?: string[];
+  location?: string;
+  area?: string;
+  areas?: string[];
+  preferred_locations?: string;
+  experience?: string;
+  qualification?: string;
+  current_employment?: string;
+  note?: string;
+  status?: 'Pending' | 'Approved' | 'Rejected';
+  submittedAt?: string;
 }
 
 interface OfflineReview {
@@ -38,7 +67,32 @@ export const Dashboard: React.FC<DashboardProps> = ({
   customers,
   businessConfig
 }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'technicians' | 'reviews' | 'areas'>('overview');
+  const location = useLocation();
+  const initialTab = (location.state as { tab?: string } | null)?.tab;
+  const [activeTab, setActiveTab] = useState<'overview' | 'technicians' | 'applications' | 'reviews' | 'areas'>(
+    initialTab === 'technicians' || initialTab === 'applications' || initialTab === 'reviews' || initialTab === 'areas'
+      ? initialTab
+      : 'overview'
+  );
+
+  useEffect(() => {
+    const requestedTab = (location.state as { tab?: string } | null)?.tab;
+    if (
+      requestedTab === 'overview' ||
+      requestedTab === 'technicians' ||
+      requestedTab === 'applications' ||
+      requestedTab === 'reviews' ||
+      requestedTab === 'areas'
+    ) {
+      setActiveTab(requestedTab);
+    }
+  }, [location.state]);
+
+  // Local state for Job Applications (Technician Applications)
+  const [applications, setApplications] = useState<JobApplication[]>([]);
+  const [appFilter, setAppFilter] = useState<'all' | 'Pending' | 'Approved' | 'Rejected'>('all');
+  const [processingAppId, setProcessingAppId] = useState<string | null>(null);
+  const [appFeedback, setAppFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Local state for Technicians
   const [technicians, setTechnicians] = useState<Technician[]>([
@@ -46,8 +100,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
     { name: "Amit Kumar", phone: "9650987123", specialization: "Electrical Services", status: "On Service" },
     { name: "Sunil Yadav", phone: "8800123987", specialization: "RO Services", status: "Active" }
   ]);
-  const [showAddTechModal, setShowAddTechModal] = useState(false);
-  const [newTech, setNewTech] = useState<Technician>({ name: "", phone: "", specialization: "AC Services", status: "Active" });
 
   // Local state for Offline Reviews
   const [reviews, setReviews] = useState<OfflineReview[]>([
@@ -60,6 +112,35 @@ export const Dashboard: React.FC<DashboardProps> = ({
   // Local state for Service Areas
   const [serviceAreas, setServiceAreas] = useState<string[]>(businessConfig.serviceAreas || []);
   const [newArea, setNewArea] = useState("");
+
+  // Admin-only Default Rate Card sync state
+  const [isSyncingRates, setIsSyncingRates] = useState(false);
+  const [rateSyncFeedback, setRateSyncFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const handleSyncDefaultRateCard = async () => {
+    const confirmed = window.confirm(
+      `This will replace all services in Firestore with the latest default rate card from data.ts (${defaultServicesData.length} services) and remove obsolete legacy records (such as old ₹799/₹349 entries). Continue?`
+    );
+    if (!confirmed) return;
+
+    setIsSyncingRates(true);
+    setRateSyncFeedback(null);
+    try {
+      const result = await syncDefaultRateCardToFirestore(defaultServicesData);
+      setRateSyncFeedback({
+        type: 'success',
+        text: `Rate card synced to Firestore: ${result.updated} services updated, ${result.deleted} obsolete legacy records removed. Refresh the site to see updated live prices.`,
+      });
+    } catch (err) {
+      console.error('Failed to sync rate card:', err);
+      setRateSyncFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to sync default rate card to Firestore.',
+      });
+    } finally {
+      setIsSyncingRates(false);
+    }
+  };
 
   // Load persistence data
   useEffect(() => {
@@ -83,6 +164,32 @@ export const Dashboard: React.FC<DashboardProps> = ({
             } as OfflineReview;
           });
           if (reviewList.length > 0) setReviews(reviewList);
+
+          const appSnap = await getDocs(collection(db, 'job_applications'));
+          const appList = appSnap.docs
+            .map(d => {
+              const data = d.data();
+              return {
+                id: d.id,
+                name: data.name || '',
+                phone: data.phone || '',
+                email: data.email || '',
+                role: data.role || '',
+                services: Array.isArray(data.services) ? data.services : undefined,
+                location: data.location || '',
+                area: data.area || '',
+                areas: Array.isArray(data.areas) ? data.areas : undefined,
+                preferred_locations: data.preferred_locations || '',
+                experience: data.experience !== undefined ? String(data.experience) : '',
+                qualification: data.qualification || '',
+                current_employment: data.current_employment || '',
+                note: data.note || '',
+                status: (data.status === 'Approved' || data.status === 'Rejected' ? data.status : 'Pending') as 'Pending' | 'Approved' | 'Rejected',
+                submittedAt: data.submittedAt || '',
+              } as JobApplication;
+            })
+            .sort((a, b) => new Date(b.submittedAt || 0).getTime() - new Date(a.submittedAt || 0).getTime());
+          setApplications(appList);
         } catch (e) {
           console.warn("Could not load from Firestore, using local default states:", e);
         }
@@ -116,31 +223,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
   });
   const busiestArea = Object.entries(areaCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Gaur City 1';
 
-  // Handling Technicians add
-  const handleAddTechnician = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTech.name || !newTech.phone) return;
-    if (db) {
-      try {
-        const cleanPhone = newTech.phone.replace(/\D/g, '').slice(-10);
-        if (cleanPhone.length === 10) {
-          const techDocRef = doc(db, 'technicians', cleanPhone);
-          await setDoc(techDocRef, { ...newTech, phone: cleanPhone });
-          setTechnicians([...technicians, { id: cleanPhone, ...newTech, phone: cleanPhone }]);
-        } else {
-          const docRef = await addDoc(collection(db, 'technicians'), newTech);
-          setTechnicians([...technicians, { id: docRef.id, ...newTech }]);
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    } else {
-      setTechnicians([...technicians, newTech]);
-    }
-    setNewTech({ name: "", phone: "", specialization: "AC Services", status: "Active" });
-    setShowAddTechModal(false);
-  };
-
   const handleDeleteTechnician = async (idx: number, id?: string) => {
     if (id && db) {
       try {
@@ -150,6 +232,113 @@ export const Dashboard: React.FC<DashboardProps> = ({
       }
     }
     setTechnicians(technicians.filter((_, i) => i !== idx));
+  };
+
+  // Handling Job Application Approve / Reject
+  const pendingApplicationsCount = applications.filter(a => (a.status || 'Pending') === 'Pending').length;
+  const filteredApplications = applications.filter(a => {
+    if (appFilter === 'all') return true;
+    return (a.status || 'Pending') === appFilter;
+  });
+
+  const handleApproveApplication = async (app: JobApplication) => {
+    if (!db || processingAppId) return;
+    setProcessingAppId(app.id);
+    setAppFeedback(null);
+
+    const cleanPhone = normalizePhone(app.phone);
+    const cleanEmail = (app.email || '').trim().toLowerCase();
+    const techDocId = cleanEmail && cleanEmail.includes('@') ? cleanEmail : (cleanPhone || app.id);
+    const servicesList = app.services && app.services.length > 0
+      ? app.services
+      : (app.role ? [app.role] : ['General Service']);
+    const areaLabel = app.area || app.location || app.preferred_locations || 'Noida Extension';
+    const now = new Date().toISOString();
+
+    const newTechRecord: Technician = {
+      id: techDocId,
+      name: app.name.trim(),
+      phone: cleanPhone || app.phone.trim(),
+      ...(cleanEmail ? { email: cleanEmail } : {}),
+      specialization: servicesList.slice(0, 3).join(', ') + (servicesList.length > 3 ? ` +${servicesList.length - 3}` : ''),
+      services: servicesList,
+      area: areaLabel,
+      experience: app.experience || '',
+      qualification: app.qualification || '',
+      status: 'Active',
+      approvedAt: now,
+      applicationId: app.id,
+    };
+
+    try {
+      const firestorePayload = {
+        name: newTechRecord.name,
+        phone: newTechRecord.phone,
+        ...(cleanEmail ? { email: cleanEmail } : {}),
+        specialization: newTechRecord.specialization,
+        services: servicesList,
+        area: areaLabel,
+        experience: newTechRecord.experience,
+        qualification: newTechRecord.qualification,
+        status: 'Active' as const,
+        approvedAt: now,
+        applicationId: app.id,
+      };
+      await setDoc(doc(db, 'technicians', techDocId), firestorePayload, { merge: true });
+      await updateDoc(doc(db, 'job_applications', app.id), {
+        status: 'Approved',
+        reviewedAt: now,
+        reviewedBy: auth?.currentUser?.email || 'admin',
+        technicianDocId: techDocId,
+      });
+
+      setApplications(prev => prev.map(item => item.id === app.id ? { ...item, status: 'Approved' } : item));
+      setTechnicians(prev => {
+        const exists = prev.some(t => t.id === techDocId || (cleanPhone && normalizePhone(t.phone) === cleanPhone));
+        if (exists) {
+          return prev.map(t => (t.id === techDocId || (cleanPhone && normalizePhone(t.phone) === cleanPhone)) ? { ...t, ...newTechRecord } : t);
+        }
+        return [newTechRecord, ...prev];
+      });
+      setAppFeedback({
+        type: 'success',
+        text: `${app.name} को Approve कर दिया गया है और वे मुख्य टेक्नीशियन लिस्ट में जुड़ गए हैं।`,
+      });
+    } catch (err) {
+      console.error('Failed to approve application:', err);
+      setAppFeedback({
+        type: 'error',
+        text: 'आवेदन Approve नहीं हो सका। कृपया दोबारा प्रयास करें।',
+      });
+    } finally {
+      setProcessingAppId(null);
+    }
+  };
+
+  const handleRejectApplication = async (app: JobApplication) => {
+    if (!db || processingAppId) return;
+    setProcessingAppId(app.id);
+    setAppFeedback(null);
+    try {
+      await updateDoc(doc(db, 'job_applications', app.id), {
+        status: 'Rejected',
+        reviewedAt: new Date().toISOString(),
+        reviewedBy: auth?.currentUser?.email || 'admin',
+      });
+      setApplications(prev => prev.map(item => item.id === app.id ? { ...item, status: 'Rejected' } : item));
+      setAppFeedback({
+        type: 'success',
+        text: `${app.name} का आवेदन Reject मार्क कर दिया गया है।`,
+      });
+    } catch (err) {
+      console.error('Failed to reject application:', err);
+      setAppFeedback({
+        type: 'error',
+        text: 'आवेदन Reject नहीं हो सका। कृपया दोबारा प्रयास करें।',
+      });
+    } finally {
+      setProcessingAppId(null);
+    }
   };
 
   // Handling Offline Reviews Add
@@ -211,23 +400,31 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">ADMIN OVERVIEW</h1>
           <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1">Live metrics dashboard & technicians allocation control</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {([
-            'overview',
-            'technicians',
-            'reviews',
-            'areas'
+            { id: 'overview', label: 'overview' },
+            { id: 'technicians', label: 'technicians' },
+            { id: 'applications', label: 'टेक्नीशियन आवेदन (Applications)' },
+            { id: 'reviews', label: 'reviews' },
+            { id: 'areas', label: 'areas' },
           ] as const).map((tab) => (
             <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 border cursor-pointer ${
-                activeTab === tab 
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 border cursor-pointer flex items-center gap-1.5 ${
+                activeTab === tab.id 
                   ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-100' 
                   : 'bg-white border-slate-200 text-slate-650 hover:bg-slate-50'
               }`}
             >
-              {tab}
+              <span>{tab.label}</span>
+              {tab.id === 'applications' && pendingApplicationsCount > 0 && (
+                <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-black ${
+                  activeTab === 'applications' ? 'bg-white text-blue-700' : 'bg-orange-500 text-white'
+                }`}>
+                  {pendingApplicationsCount}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -235,6 +432,35 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       {activeTab === 'overview' && (
         <>
+          {/* Admin-Only Rate Card Firestore Sync Bar */}
+          <div className="bg-slate-900 border border-slate-800 text-white rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xs">
+            <div className="space-y-1">
+              <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider">Rate Card Sync (Admin Only)</h3>
+              <p className="text-[11px] text-slate-300 font-medium">
+                Push the latest transparent rates from <code className="text-amber-300">data.ts</code> to Firestore and remove obsolete legacy service entries.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={isSyncingRates}
+              onClick={() => void handleSyncDefaultRateCard()}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 text-xs font-black uppercase tracking-wider shrink-0 transition-colors cursor-pointer"
+            >
+              <RefreshCw size={14} className={isSyncingRates ? 'animate-spin' : ''} />
+              <span>{isSyncingRates ? 'Syncing...' : 'Sync Default Rate Card to Firestore'}</span>
+            </button>
+          </div>
+
+          {rateSyncFeedback && (
+            <div className={`px-4 py-3 rounded-2xl border text-xs font-bold ${
+              rateSyncFeedback.type === 'success'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                : 'bg-red-50 border-red-200 text-red-700'
+            }`}>
+              {rateSyncFeedback.text}
+            </div>
+          )}
+
           {/* Key Metric Stats Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             
@@ -454,13 +680,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <h3 className="text-sm font-black text-slate-900 uppercase">Technicians Management</h3>
               <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5">Track field technician allocation and specializations</p>
             </div>
-            <button
-              onClick={() => setShowAddTechModal(true)}
+            <Link
+              to="/admin/technicians/add"
               className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-xl shadow-xs cursor-pointer flex items-center space-x-2 transition-transform hover:scale-102"
             >
               <Plus size={14} />
-              <span>Add Technician</span>
-            </button>
+              <span>टेक्नीशियन जोड़ें (Add Technician)</span>
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -489,16 +715,46 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <Phone size={12} className="text-slate-400" />
                     <span>+91 {tech.phone}</span>
                   </div>
+                  {tech.email && (
+                    <div className="flex items-center space-x-2">
+                      <span className="text-slate-400">✉️</span>
+                      <span className="truncate">{tech.email}</span>
+                    </div>
+                  )}
                   <div className="flex items-center space-x-2">
                     <Wrench size={12} className="text-slate-400" />
-                    <span>Noida Extension Hub</span>
+                    <span className="truncate">{tech.area || 'Noida Extension Hub'}</span>
                   </div>
+                  {(tech.experience || tech.qualification) && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {tech.experience && (
+                        <span className="text-[9px] bg-blue-50 text-blue-700 border border-blue-100 px-2 py-0.5 rounded font-bold">
+                          अनुभव: {tech.experience} वर्ष
+                        </span>
+                      )}
+                      {tech.qualification && (
+                        <span className="text-[9px] bg-indigo-50 text-indigo-700 border border-indigo-100 px-2 py-0.5 rounded font-bold">
+                          {tech.qualification}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
 
-                <div className="mt-6 flex justify-end">
+                <div className="mt-6 flex items-center justify-end gap-2">
+                  {tech.id && (
+                    <Link
+                      to={`/admin/technicians/edit/${encodeURIComponent(tech.id)}`}
+                      className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 hover:bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl text-[11px] font-black transition-colors"
+                    >
+                      <Pencil size={12} />
+                      <span>Edit</span>
+                    </Link>
+                  )}
                   <button
                     onClick={() => handleDeleteTechnician(idx, tech.id)}
                     className="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded-xl transition-colors cursor-pointer"
+                    title="Delete Technician"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -506,6 +762,197 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {activeTab === 'applications' && (
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white border border-slate-200 p-5 rounded-3xl shadow-xs">
+            <div>
+              <h3 className="text-sm font-black text-slate-900 uppercase">
+                टेक्नीशियन आवेदन (Applications)
+              </h3>
+              <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5">
+                केवल Admin को दिखने वाले नए टेक्नीशियन रजिस्ट्रेशन आवेदन • कुल {applications.length} ({pendingApplicationsCount} Pending)
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['all', 'Pending', 'Approved', 'Rejected'] as const).map((status) => (
+                <button
+                  key={status}
+                  onClick={() => setAppFilter(status)}
+                  className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider border cursor-pointer transition-all ${
+                    appFilter === status
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {status === 'all' ? `All (${applications.length})` : status}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {appFeedback && (
+            <div className={`px-4 py-3 rounded-2xl border text-xs font-bold ${
+              appFeedback.type === 'success'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                : 'bg-red-50 border-red-200 text-red-700'
+            }`}>
+              {appFeedback.text}
+            </div>
+          )}
+
+          {filteredApplications.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center shadow-xs space-y-2">
+              <Briefcase size={34} className="text-slate-300 mx-auto" />
+              <h4 className="text-sm font-black text-slate-800">कोई आवेदन उपलब्ध नहीं है</h4>
+              <p className="text-xs text-slate-500 font-medium">
+                जब कोई टेक्नीशियन वेबसाइट पर रजिस्ट्रेशन फॉर्म भरेगा, तो उसका आवेदन यहाँ दिखाई देगा।
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {filteredApplications.map((app) => {
+                const status = app.status || 'Pending';
+                const cleanPhone = normalizePhone(app.phone);
+                const servicesList = app.services && app.services.length > 0
+                  ? app.services
+                  : (app.role ? [app.role] : []);
+                const areaText = app.area || app.location || app.preferred_locations || 'निर्दिष्ट नहीं';
+                const formattedDate = app.submittedAt
+                  ? new Date(app.submittedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                  : 'Recent';
+                const waText = encodeURIComponent(
+                  `नमस्ते ${app.name}, KS Electrical & AC Services से आपके टेक्नीशियन आवेदन के संबंध में संपर्क कर रहे हैं।`
+                );
+
+                return (
+                  <div
+                    key={app.id}
+                    className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col justify-between gap-5"
+                  >
+                    <div className="space-y-4">
+                      {/* Header */}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h4 className="text-base font-black text-slate-900 truncate">{app.name}</h4>
+                          <p className="text-[10px] text-slate-400 font-bold mt-0.5">
+                            आवेदन समय: {formattedDate}
+                          </p>
+                        </div>
+                        <span className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0 border ${
+                          status === 'Approved'
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                            : status === 'Rejected'
+                            ? 'bg-red-50 border-red-200 text-red-700'
+                            : 'bg-amber-50 border-amber-200 text-amber-700'
+                        }`}>
+                          {status}
+                        </span>
+                      </div>
+
+                      {/* Contact & Core Details */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-bold text-slate-700 bg-slate-50 border border-slate-150 rounded-2xl p-3.5">
+                        <div className="flex items-center gap-2">
+                          <Phone size={13} className="text-blue-600 shrink-0" />
+                          <span>+91 {cleanPhone || app.phone}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Briefcase size={13} className="text-amber-600 shrink-0" />
+                          <span>अनुभव: {app.experience || '0'} वर्ष</span>
+                        </div>
+                        <div className="flex items-start gap-2 sm:col-span-2">
+                          <GraduationCap size={14} className="text-indigo-600 shrink-0 mt-0.5" />
+                          <span>डिग्री / पढ़ाई: {app.qualification || 'निर्दिष्ट नहीं'}</span>
+                        </div>
+                        <div className="flex items-start gap-2 sm:col-span-2">
+                          <MapPin size={14} className="text-rose-500 shrink-0 mt-0.5" />
+                          <span>एरिया: {areaText}</span>
+                        </div>
+                        {app.email && (
+                          <div className="flex items-center gap-2 sm:col-span-2 text-slate-600">
+                            <span className="shrink-0">✉️</span>
+                            <span className="truncate">{app.email}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Ticked Services */}
+                      <div className="space-y-1.5">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                          चुनी गई सर्विसेज ({servicesList.length})
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {servicesList.map((svc, idx) => (
+                            <span
+                              key={idx}
+                              className="bg-orange-50 border border-orange-200 text-slate-800 text-[10px] font-bold px-2.5 py-1 rounded-lg"
+                            >
+                              ✓ {svc}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      {(app.current_employment || app.note) && (
+                        <div className="text-[11px] text-slate-600 font-medium space-y-1 border-t border-slate-100 pt-3">
+                          {app.current_employment && (
+                            <p><strong className="text-slate-800">वर्तमान काम:</strong> {app.current_employment}</p>
+                          )}
+                          {app.note && (
+                            <p><strong className="text-slate-800">नोट:</strong> {app.note}</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Actions: Call, WhatsApp, Approve, Reject */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-100">
+                      <a
+                        href={`tel:+91${cleanPhone || app.phone}`}
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-black transition-colors"
+                      >
+                        <Phone size={12} />
+                        <span>Call</span>
+                      </a>
+
+                      <a
+                        href={`https://wa.me/91${cleanPhone || app.phone}?text=${waText}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-black transition-colors"
+                      >
+                        <MessageSquare size={12} />
+                        <span>WhatsApp</span>
+                      </a>
+
+                      <button
+                        type="button"
+                        disabled={status === 'Approved' || processingAppId === app.id}
+                        onClick={() => handleApproveApplication(app)}
+                        className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-[11px] font-black transition-colors cursor-pointer"
+                      >
+                        <UserCheck size={12} />
+                        <span>{status === 'Approved' ? 'Approved' : 'Approve'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={status === 'Rejected' || processingAppId === app.id}
+                        onClick={() => handleRejectApplication(app)}
+                        className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 disabled:opacity-45 disabled:cursor-not-allowed text-red-600 border border-red-200 text-[11px] font-black transition-colors cursor-pointer"
+                      >
+                        <UserX size={12} />
+                        <span>{status === 'Rejected' ? 'Rejected' : 'Reject'}</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -602,63 +1049,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
           </div>
 
-        </div>
-      )}
-
-      {/* Add Technician Modal */}
-      {showAddTechModal && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-xl">
-            <div className="flex justify-between items-center">
-              <h3 className="text-sm font-black text-slate-900 uppercase">Register Technician</h3>
-              <button onClick={() => setShowAddTechModal(false)} className="text-slate-400 hover:text-slate-950 font-black cursor-pointer">×</button>
-            </div>
-            
-            <form onSubmit={handleAddTechnician} className="space-y-4 text-xs font-bold text-slate-650">
-              <div className="space-y-1.5">
-                <label className="block">Full Name</label>
-                <input
-                  type="text"
-                  required
-                  value={newTech.name}
-                  onChange={(e) => setNewTech({ ...newTech, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block">Phone Number</label>
-                <input
-                  type="text"
-                  required
-                  value={newTech.phone}
-                  onChange={(e) => setNewTech({ ...newTech, phone: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block">Specialization Area</label>
-                <select
-                  value={newTech.specialization}
-                  onChange={(e) => setNewTech({ ...newTech, specialization: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-850 focus:outline-none"
-                >
-                  <option value="AC Services">AC Services & Repair</option>
-                  <option value="RO Services">RO & Water Purifiers</option>
-                  <option value="Electrical Services">Electrical & Wiring</option>
-                  <option value="Appliance Repair">Appliance Repair</option>
-                </select>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-black uppercase tracking-wider py-2.5 rounded-xl shadow-xs transition-colors cursor-pointer"
-              >
-                Register
-              </button>
-            </form>
-          </div>
         </div>
       )}
 

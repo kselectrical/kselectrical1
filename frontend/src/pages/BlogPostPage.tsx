@@ -16,7 +16,7 @@ export const BlogPostPage: React.FC = () => {
 
   const phone = '7500012911';
   const whatsappPreFilledText = post.slug === 'why-ac-cooling-drops'
-    ? 'नमस्ते, मेरा AC ठीक से कूलिंग नहीं कर रहा है, मुझे टेक्नीशियन चाहिए'
+    ? 'Hello KS Electrical, my AC is not cooling properly. I need a technician.'
     : `Hi KS Electrical, I'd like to book a service after reading your blog about ${post.slug}.`;
   const whatsappUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(whatsappPreFilledText)}`;
 
@@ -69,21 +69,21 @@ export const BlogPostPage: React.FC = () => {
                 <div className="space-y-2.5 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="inline-flex items-center text-[10px] font-black tracking-wider uppercase bg-amber-500 text-white px-2.5 py-0.5 rounded-full">
-                      त्वरित सहायता (Quick Alert)
+                      Quick Alert
                     </span>
                     <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full hidden sm:inline-block">
-                      ✓ 45 मिनट में डोरस्टेप सर्विस
+                      45-Min Doorstep Service
                     </span>
                   </div>
                   <p className="text-sm sm:text-base font-extrabold text-gray-900 leading-snug">
-                    {post.heroHighlight || "क्या आपका AC हवा तो फेंक रहा है लेकिन कमरा ठंडा नहीं कर रहा? 90% मामलों में यह डस्ट ब्लॉकेज या गैस लीकेज होती है। खुद रिस्क न लें, 45 मिनट में वेरिफाइड टेक्नीशियन से चेक करवाएँ।"}
+                    {post.heroHighlight || "Is your AC blowing air but not cooling the room? In 90% of cases this is dust blockage or gas leakage. Don't risk DIY repairs — get a verified technician checkup in 45 minutes."}
                   </p>
                   <div className="pt-1 flex flex-wrap items-center gap-2.5">
                     <Link
                       to="/book"
                       className="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-black px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition-all active:scale-95"
                     >
-                      <span>अभी AC चेकअप बुक करें (₹499)</span>
+                      <span>Book AC Checkup Now (₹499)</span>
                       <ArrowRight size={14} />
                     </Link>
                     <a
@@ -93,7 +93,7 @@ export const BlogPostPage: React.FC = () => {
                       className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition-all active:scale-95"
                     >
                       <MessageSquare size={14} />
-                      <span>WhatsApp पर सलाह लें</span>
+                      <span>Ask on WhatsApp</span>
                     </a>
                   </div>
                 </div>
@@ -188,7 +188,7 @@ export const BlogPostPage: React.FC = () => {
             className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold py-3 px-2 rounded-xl shadow-sm text-xs sm:text-sm transition-all"
           >
             <Phone size={16} className="shrink-0" />
-            <span>कॉल करें (Call Now)</span>
+            <span>Call Now</span>
           </a>
           <a 
             href={whatsappUrl}
@@ -197,7 +197,7 @@ export const BlogPostPage: React.FC = () => {
             className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-3 px-2 rounded-xl shadow-sm text-xs sm:text-sm transition-all"
           >
             <MessageSquare size={16} className="shrink-0" />
-            <span>WhatsApp पर बात करें</span>
+            <span>Chat on WhatsApp</span>
           </a>
         </div>
       )}

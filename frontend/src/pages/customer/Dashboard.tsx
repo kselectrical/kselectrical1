@@ -7,14 +7,14 @@ import {
 } from 'lucide-react';
 import type { BookingData } from '../../firebase';
 import type { TechnicalService, ProductOrder } from '../../types';
-import { saveCustomerToCloud, getOrdersByPhoneFromDb } from '../../firebase';
+import { saveUserPhoneProfile, getOrdersForCustomerFromCloud, isValidIndianPhone } from '../../firebase';
 
 interface CustomerDashboardProps {
-  currentUser: { name: string; email?: string; photoUrl: string; phone?: string; address?: string } | null;
+  currentUser: { uid?: string; name: string; email?: string; photoUrl: string; phone?: string; address?: string } | null;
   bookings: BookingData[];
   services: TechnicalService[];
   onLogout: () => void;
-  onUpdateCurrentUser: (user: { name: string; email?: string; photoUrl: string; phone?: string; address?: string }) => void;
+  onUpdateCurrentUser: (user: { uid?: string; name: string; email?: string; photoUrl: string; phone?: string; address?: string }) => void;
   handleGenerateInvoice: (booking: BookingData) => void;
 }
 
@@ -34,10 +34,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
   
   // Profile edit states initialized from currentUser
   const [editName, setEditName] = useState(() => currentUser?.name || "");
-  const [editEmail, setEditEmail] = useState(() => currentUser?.email || "");
+  const [editEmail] = useState(() => currentUser?.email || "");
   const [editPhone, setEditPhone] = useState(() => currentUser?.phone || "");
   const [editAddress, setEditAddress] = useState(() => currentUser?.address || "");
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     if (!currentUser) {
@@ -45,13 +46,13 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     }
   }, [currentUser, navigate]);
 
-  const activePhone = (editPhone || currentUser?.phone || '').replace(/\D/g, '');
-  const cleanPhone = activePhone.length >= 10 ? activePhone.slice(-10) : activePhone;
+  const userUid = currentUser?.uid || '';
+  const userEmail = (currentUser?.email || '').trim().toLowerCase();
 
   useEffect(() => {
-    if (cleanPhone) {
+    if (userUid || userEmail) {
       let isMounted = true;
-      getOrdersByPhoneFromDb(cleanPhone).then(orders => {
+      getOrdersForCustomerFromCloud(userUid, userEmail).then(orders => {
         if (isMounted) {
           setProductOrders(orders);
           setLoadingOrders(false);
@@ -59,20 +60,16 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
       });
       return () => { isMounted = false; };
     }
-  }, [cleanPhone]);
+  }, [userUid, userEmail]);
 
   if (!currentUser) return null;
   
-  // Filter bookings for this customer
+  // Strictly show only this customer's own bookings (matched by UID or verified email)
   const customerBookings = bookings.filter(b => {
-    const bPhone = b.phone ? b.phone.replace(/\D/g, '') : '';
-    const bTen = bPhone.length >= 10 ? bPhone.slice(-10) : bPhone;
+    const uidMatch = userUid && b.ownerUid && b.ownerUid === userUid;
     const bEmail = (b.email || '').trim().toLowerCase();
-    const cEmail = (currentUser.email || '').trim().toLowerCase();
-
-    const phoneMatch = cleanPhone && bTen && bTen === cleanPhone;
-    const emailMatch = cEmail && bEmail && bEmail === cEmail;
-    return phoneMatch || emailMatch;
+    const emailMatch = userEmail && bEmail && bEmail === userEmail;
+    return uidMatch || emailMatch;
   });
 
   const activeBookings = customerBookings.filter(b => b.status === 'Pending');
@@ -126,36 +123,42 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
   const handleProfileSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaveError('');
+    setSaveSuccess(false);
     const rawClean = editPhone.trim().replace(/\D/g, '');
     const validPhone = rawClean.length >= 10 ? rawClean.slice(-10) : rawClean;
 
+    if (!isValidIndianPhone(validPhone)) {
+      setSaveError('Please enter a valid 10-digit mobile number starting with 6-9.');
+      return;
+    }
+
     const updatedUser = {
       ...currentUser,
-      name: editName,
-      email: editEmail,
-      phone: validPhone || currentUser.phone,
-      address: editAddress
+      name: editName.trim() || currentUser.name,
+      email: currentUser.email || editEmail,
+      phone: validPhone,
+      address: editAddress.trim()
     };
-    
-    // Save in local state & localStorage session
-    onUpdateCurrentUser(updatedUser);
 
-    // Save in Firestore Cloud Customers collection
-    const savePhone = validPhone || currentUser.phone;
-    if (savePhone) {
+    if (currentUser.uid) {
       try {
-        await saveCustomerToCloud({
-          name: editName,
-          phone: savePhone,
+        await saveUserPhoneProfile({
+          uid: currentUser.uid,
+          name: updatedUser.name,
+          email: updatedUser.email || '',
+          phone: validPhone,
           photoUrl: currentUser.photoUrl,
-          address: editAddress,
-          email: editEmail
+          address: updatedUser.address,
         });
       } catch (err) {
-        console.warn("Could not save to Cloud store:", err);
+        console.error("Could not save profile to Cloud store:", err);
+        setSaveError('Could not save your profile. Please try again.');
+        return;
       }
     }
 
+    onUpdateCurrentUser(updatedUser);
     setSaveSuccess(true);
     setTimeout(() => setSaveSuccess(false), 3000);
   };
@@ -178,6 +181,9 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             <div className="space-y-1">
               <h1 className="text-xl md:text-2xl font-black tracking-tight">{currentUser.name || 'Valued Customer'}</h1>
               <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Account Control & Live Booking Track</p>
+              {currentUser.phone && (
+                <p className="text-[11px] text-blue-300 font-bold">+91 {currentUser.phone} <span className="text-slate-400 font-semibold">(visible only to you)</span></p>
+              )}
             </div>
           </div>
           
@@ -220,7 +226,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             }`}
           >
             <ShoppingBag size={15} />
-            <span>मेरे ऑर्डर्स (Store Orders)</span>
+            <span>My Orders (Store Orders)</span>
           </button>
           <button
             onClick={() => setActiveTab('history')}
@@ -354,8 +360,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-black text-slate-900 uppercase">मेरे प्रोडक्ट्स ऑर्डर्स (Store Orders)</h3>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5">KS Electrical Store से खरीदे गए सामान का स्टेटस</p>
+                  <h3 className="text-base font-black text-slate-900 uppercase">My Store Orders</h3>
+                  <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5">Track items ordered from KS Electrical Store</p>
                 </div>
                 <Link
                   to="/shop"
@@ -367,20 +373,20 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
               {loadingOrders && (
                 <div className="py-12 text-center text-slate-400 text-xs font-bold animate-pulse">
-                  आपके ऑर्डर्स लोड हो रहे हैं...
+                  Loading your orders...
                 </div>
               )}
 
               {!loadingOrders && productOrders.length === 0 && (
                 <div className="text-center py-12 px-4 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
                   <Package size={32} className="text-slate-300 mx-auto mb-3" />
-                  <h4 className="text-sm font-black text-slate-800">कोई ऑर्डर नहीं मिला</h4>
-                  <p className="text-xs text-slate-500 mt-1">आपने अभी तक Store से कोई सामान नहीं मंगवाया है।</p>
+                  <h4 className="text-sm font-black text-slate-800">No Orders Found</h4>
+                  <p className="text-xs text-slate-500 mt-1">You have not placed any orders from our store yet.</p>
                   <Link 
                     to="/shop" 
                     className="inline-block mt-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-xl shadow-xs"
                   >
-                    Store पर जाएं
+                    Browse Store
                   </Link>
                 </div>
               )}
@@ -404,10 +410,10 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                             order.status === 'Cancelled' ? 'bg-red-100 text-red-800' :
                             'bg-amber-100 text-amber-800'
                           }`}>
-                            {order.status === 'Pending' ? 'ऑर्डर प्रोसेस में है (Pending)' :
-                             order.status === 'Confirmed' ? 'कन्फर्म हो गया (Confirmed)' :
-                             order.status === 'Shipped' ? 'रास्ते में है (Shipped)' :
-                             order.status === 'Delivered' ? 'डिलीवर हो गया (Delivered)' : order.status}
+                            {order.status === 'Pending' ? 'Pending (Processing)' :
+                             order.status === 'Confirmed' ? 'Confirmed' :
+                             order.status === 'Shipped' ? 'Shipped' :
+                             order.status === 'Delivered' ? 'Delivered' : order.status}
                           </span>
                         </div>
                       </div>
@@ -415,11 +421,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                       {/* Expected Delivery & Payment Status Bar */}
                       <div className="bg-slate-50 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs border border-slate-100">
                         <div>
-                          <span className="text-[10px] text-slate-400 font-bold uppercase block">🚚 कब तक आएगा (Expected Delivery)</span>
+                          <span className="text-[10px] text-slate-400 font-bold uppercase block">Expected Delivery</span>
                           <span className="font-extrabold text-slate-800">
-                            {order.status === 'Delivered' ? '✅ सामान डिलीवर हो चुका है' :
-                             order.status === 'Shipped' ? '🚚 आज या कल में डिलीवरी (On the Way)' :
-                             '⏳ 24-48 घंटे (1-2 दिन में डिलीवरी संभावित)'}
+                            {order.status === 'Delivered' ? 'Delivered' :
+                             order.status === 'Shipped' ? 'Arriving today or tomorrow (On the Way)' :
+                             '24–48 hours (1–2 days estimated)'}
                           </span>
                         </div>
                         <div>
@@ -475,7 +481,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                             <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
                               order.paymentStatus === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                             }`}>
-                              {order.paymentStatus === 'Paid' ? '✅ Paid (भुगतान प्राप्त हुआ)' : '⏳ Pay on Delivery'}
+                              {order.paymentStatus === 'Paid' ? 'Paid' : 'Pay on Delivery'}
                             </span>
                           </div>
                         </div>
@@ -503,16 +509,16 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                               />
                               <div className="text-left pr-2">
                                 <span className="text-[11px] font-black text-blue-900 block leading-tight">
-                                  📸 पेमेंट स्क्रीनशॉट प्रमाण
+                                  Payment Screenshot Proof
                                 </span>
-                                <span className="text-[9px] text-blue-600 font-bold block mt-0.5">🔍 क्लिक करके फुलस्क्रीन में देखें</span>
+                                <span className="text-[9px] text-blue-600 font-bold block mt-0.5">Click to view fullscreen</span>
                               </div>
                             </button>
                           </div>
                         ) : (
                           order.paymentMethod === 'UPI' && (
                             <p className="text-[10px] text-amber-700 font-bold bg-amber-50 p-2 rounded-lg border border-amber-200">
-                              ℹ️ इस UPI ऑर्डर के साथ कोई स्क्रीनशॉट संलग्न नहीं था।
+                              No payment screenshot was attached to this UPI order.
                             </p>
                           )
                         )}
@@ -665,14 +671,14 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block">Email Address</label>
+                  <label className="block">Email Address (Verified Google Account)</label>
                   <div className="relative">
                     <Mail size={14} className="absolute left-3 top-3 text-slate-400" />
                     <input
                       type="email"
-                      value={editEmail}
-                      onChange={(e) => setEditEmail(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-10 py-2.5 text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      readOnly
+                      value={currentUser.email || editEmail}
+                      className="w-full bg-slate-100 border border-slate-200 rounded-xl px-10 py-2.5 text-slate-600 focus:outline-none cursor-not-allowed"
                     />
                   </div>
                 </div>
@@ -689,6 +695,12 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                     />
                   </div>
                 </div>
+
+                {saveError && (
+                  <div className="text-red-600 font-extrabold text-xs bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                    {saveError}
+                  </div>
+                )}
 
                 {saveSuccess && (
                   <div className="flex items-center space-x-2 text-green-600 font-extrabold text-xs">
@@ -730,7 +742,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             </button>
 
             <div className="flex items-center gap-2 justify-center text-blue-700 font-black text-sm pt-1">
-              <span>📸 पेमेंट स्क्रीनशॉट प्रमाण (Payment Proof)</span>
+              <span>Payment Screenshot Proof</span>
             </div>
 
             <div className="bg-slate-50 p-2 rounded-2xl border border-slate-200 max-h-[70vh] overflow-auto flex items-center justify-center">

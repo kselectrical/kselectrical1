@@ -51,7 +51,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ isLoggedIn }) => {
         </Helmet>
         <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center py-20 text-gray-400">
           <Loader size={36} className="animate-spin text-blue-600 mb-3" />
-          <p className="text-sm font-medium">Product विवरण लोड हो रहा है...</p>
+          <p className="text-sm font-medium">Loading product details...</p>
         </div>
       </>
     );
@@ -71,13 +71,13 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ isLoggedIn }) => {
         </Helmet>
         <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center py-20 text-center px-4">
           <XCircle size={48} className="text-red-400 mb-3" />
-          <h2 className="text-xl font-bold text-gray-800 mb-2">Product नहीं मिला</h2>
-          <p className="text-sm text-gray-500 mb-6">यह product उपलब्ध नहीं है या हटा दिया गया है।</p>
+          <h2 className="text-xl font-bold text-gray-800 mb-2">Product Not Found</h2>
+          <p className="text-sm text-gray-500 mb-6">This product is unavailable or has been removed.</p>
           <Link 
             to="/shop" 
             className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-md"
           >
-            Store पर वापस जाएं
+            Back to Store
           </Link>
         </div>
       </>
@@ -238,7 +238,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ isLoggedIn }) => {
               </div>
 
               <p className="text-sm text-gray-600 leading-relaxed mb-6">
-                {product.description || 'KS Electrical का 100% genuine guaranteed product। Fast delivery और best installation support के साथ।'}
+                {product.description || '100% genuine guaranteed product from KS Electrical with fast delivery and installation support.'}
               </p>
 
               {product.specifications && product.specifications.length > 0 && (
@@ -288,7 +288,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ isLoggedIn }) => {
                   } disabled:opacity-50 disabled:cursor-not-allowed`}
                 >
                   <ShoppingCart size={18} />
-                  <span>{added ? 'Cart में जोड़ा गया ✓' : 'Add to Cart'}</span>
+                  <span>{added ? 'Added to Cart ✓' : 'Add to Cart'}</span>
                 </button>
 
                 <button

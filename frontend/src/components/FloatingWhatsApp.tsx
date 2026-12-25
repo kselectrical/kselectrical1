@@ -2,10 +2,20 @@ import React, { useState } from 'react';
 import { MessageCircle, X, Zap, Snowflake, Droplets, ArrowRight } from 'lucide-react';
 import { businessConfig } from '../data';
 
-export const FloatingWhatsApp: React.FC = () => {
+interface FloatingWhatsAppProps {
+  hasCartItems?: boolean;
+  hidden?: boolean;
+}
+
+export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({
+  hasCartItems = false,
+  hidden = false,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const rawPhone = (businessConfig.contacts[0] || '7500012911').replace(/\D/g, '');
   const waPhone = `91${rawPhone}`;
+
+  if (hidden) return null;
 
   const openWhatsApp = (msg: string) => {
     const encoded = encodeURIComponent(msg);
@@ -35,7 +45,11 @@ export const FloatingWhatsApp: React.FC = () => {
   ];
 
   return (
-    <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 font-sans select-none print:hidden">
+    <div
+      className={`fixed ${
+        hasCartItems ? 'bottom-36' : 'bottom-20'
+      } right-4 md:bottom-6 md:right-6 z-40 font-sans select-none print:hidden transition-all duration-200`}
+    >
       {/* Quick Action Popup Modal */}
       {isOpen && (
         <div className="mb-3 w-72 sm:w-80 bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 animate-in fade-in slide-in-from-bottom-4 duration-200 text-left">

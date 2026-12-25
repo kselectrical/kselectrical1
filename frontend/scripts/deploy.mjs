@@ -1,12 +1,12 @@
+// LEGACY SCRIPT: Live React frontend deploys to Firebase Hosting (`firebase deploy --only hosting`), NOT FTP.
 // scripts/deploy.mjs — Robust FTP deployment script using basic-ftp
 import { Client } from 'basic-ftp';
-import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'fs';
 import { join, resolve, relative } from 'path';
 import { createHash } from 'crypto';
+import { getFtpCredentials } from './ftp-env.mjs';
 
-const ftpHost = "ftpupload.net";
-const ftpUser = "if0_42168126";
-const ftpPass = "FpQLnmHHGj";
+const { host: ftpHost, user: ftpUser, password: ftpPass } = getFtpCredentials();
 const localDir = resolve('dist');
 const targetRoots = ["/htdocs", "/kselectrical.in/htdocs"];
 const cacheFile = resolve('.last_uploaded.json');
@@ -17,18 +17,16 @@ if (existsSync(cacheFile)) {
   try {
     cache = JSON.parse(readFileSync(cacheFile, 'utf8'));
     console.log(`Loaded upload cache with ${Object.keys(cache).length} entries.`);
-  } catch (e) {
+  } catch {
     console.log('Could not load cache, starting fresh.');
   }
 }
 
-// Function to calculate MD5 hash of a file
 function getFileHash(filePath) {
   const content = readFileSync(filePath);
   return createHash('md5').update(content).digest('hex').toUpperCase();
 }
 
-// Function to recursively list all files in a local directory
 function getAllFiles(dir, fileList = []) {
   const files = readdirSync(dir, { withFileTypes: true });
   for (const entry of files) {
@@ -36,7 +34,7 @@ function getAllFiles(dir, fileList = []) {
     if (entry.isDirectory()) {
       getAllFiles(filePath, fileList);
     } else {
-      fileList.push(filePath); // includes dotfiles like .htaccess
+      fileList.push(filePath);
     }
   }
   return fileList;
@@ -71,7 +69,6 @@ async function deploy() {
         const hash = getFileHash(filePath);
         const cacheKey = `${targetRoot}:${relPath}`;
 
-        // Check if file is already uploaded to this target and unchanged
         if (cache[cacheKey] === hash) {
           console.log(`Skipping ${targetRoot}/${relPath} (unchanged)`);
           continue;
@@ -80,7 +77,6 @@ async function deploy() {
         const remoteFileUrl = `${targetRoot}/${relPath}`;
         const remoteDir = remoteFileUrl.substring(0, remoteFileUrl.lastIndexOf('/'));
 
-        // Retry mechanism with auto-reconnect
         let success = false;
         let attempts = 0;
         while (!success && attempts < 5) {
@@ -89,8 +85,7 @@ async function deploy() {
             await client.uploadFrom(filePath, remoteFileUrl);
             console.log(`Uploaded ${remoteFileUrl} successfully!`);
             success = true;
-            
-            // Update cache and save immediately
+
             cache[cacheKey] = hash;
             writeFileSync(cacheFile, JSON.stringify(cache, null, 2), 'utf8');
           } catch (err) {

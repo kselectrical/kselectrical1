@@ -1,0 +1,92 @@
+export const SERVICE_AREA_OPTIONS = [
+  'गौर सिटी 1 (Gaur City 1)',
+  'गौर सिटी 2 (Gaur City 2)',
+  'एक मूर्ति (Ek Murti)',
+  'चार मूर्ति (Char Murti)',
+  'क्रॉसिंग रिपब्लिक (Crossing Republik)',
+  'ग्रेटर नोएडा वेस्ट (Greater Noida West)',
+  'नोएडा एक्सटेंशन (Noida Extension)',
+  'इंदिरापुरम (Indirapuram)',
+  'सिद्धार्थ विहार (Siddharth Vihar)',
+  'नोएडा सेक्टर 62 (Noida Sector 62)',
+  'ग़ाज़ियाबाद (Ghaziabad)',
+] as const;
+
+export const OTHER_QUALIFICATION_OPTION = 'अन्य टेक्निकल कोर्स (Other Technical Course)';
+
+export const QUALIFICATION_OPTIONS = [
+  '10वीं पास (10th)',
+  '12वीं पास (12th)',
+  'ITI (Electrical / AC / HVAC / Electronic)',
+  'डिप्लोमा / पॉलिटेक्निक (Diploma)',
+  'B.Tech / B.E.',
+  OTHER_QUALIFICATION_OPTION,
+] as const;
+
+export const TECHNICIAN_SERVICES_CHECKLIST = [
+  { id: 'ac-service-repair', label: 'AC सर्विस / रिपेयर / इंस्टॉलेशन' },
+  { id: 'ac-gas-charging', label: 'AC गैस चार्जिंग (R32 / R22 / R410A)' },
+  { id: 'electrician', label: 'इलेक्ट्रिशियन (वायरिंग / MCB / स्विचबोर्ड / इन्वर्टर)' },
+  { id: 'ro-service', label: 'RO वॉटर प्यूरीफायर सर्विस / रिपेयर' },
+  { id: 'geyser', label: 'गीज़र रिपेयर / सर्विस / इंस्टॉलेशन' },
+  { id: 'washing-machine', label: 'वॉशिंग मशीन रिपेयर / सर्विस' },
+  { id: 'refrigerator', label: 'फ्रिज (रेफ्रिजरेटर) रिपेयर / गैस चार्जिंग' },
+  { id: 'chimney', label: 'किचन चिमनी रिपेयर / डीप क्लीनिंग' },
+  { id: 'microwave', label: 'माइक्रोवेव ओवन रिपेयर' },
+  { id: 'fan-light', label: 'पंखा (Basic / BLDC) / लाइट / झूमर' },
+  { id: 'pigeon-net', label: 'कबूतर जाली (Balcony Pigeon Net)' },
+  { id: 'plumbing', label: 'प्लंबिंग (Plumbing Utilities)' },
+  { id: 'carpentry', label: 'कारपेंट्री (Carpentry Repairs)' },
+  { id: 'false-ceiling', label: 'फॉल्स सीलिंग / जिप्सम (Gypsum Ceiling)' },
+] as const;
+
+/** Split a stored comma-separated area string into preset ticks and leftover custom text */
+export function parseStoredAreas(
+  areaString?: string,
+  areasArray?: string[]
+): { selected: string[]; custom: string } {
+  const presetSet = new Set<string>(SERVICE_AREA_OPTIONS);
+  const rawList =
+    Array.isArray(areasArray) && areasArray.length > 0
+      ? areasArray
+      : (areaString || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+  const selected: string[] = [];
+  const customParts: string[] = [];
+
+  for (const item of rawList) {
+    if (presetSet.has(item)) {
+      if (!selected.includes(item)) selected.push(item);
+    } else {
+      customParts.push(item);
+    }
+  }
+
+  return { selected, custom: customParts.join(', ') };
+}
+
+/** Split a stored qualification string back into select value + optional custom detail */
+export function parseStoredQualification(
+  qual?: string,
+  qualOther?: string
+): { qualification: string; qualificationOther: string } {
+  if (!qual) return { qualification: '', qualificationOther: '' };
+  if (qual.startsWith(OTHER_QUALIFICATION_OPTION)) {
+    const suffix = qual.replace(OTHER_QUALIFICATION_OPTION, '').replace(/^[\s—-]+/, '').trim();
+    return {
+      qualification: OTHER_QUALIFICATION_OPTION,
+      qualificationOther: qualOther || suffix,
+    };
+  }
+  const match = (QUALIFICATION_OPTIONS as readonly string[]).includes(qual);
+  if (match) {
+    return { qualification: qual, qualificationOther: '' };
+  }
+  return {
+    qualification: OTHER_QUALIFICATION_OPTION,
+    qualificationOther: qualOther || qual,
+  };
+}

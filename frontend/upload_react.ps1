@@ -1,8 +1,12 @@
-$ftpHost = "ftpupload.net"
-$ftpUser = "if0_42168126"
-$ftpPass = "FpQLnmHHGj"
-$localDir = "c:\Users\A\OneDrive\Desktop\ks-2.0\frontend\dist"
-$cacheFile = "c:\Users\A\OneDrive\Desktop\ks-2.0\frontend\.last_uploaded.json"
+# LEGACY SCRIPT: Live React frontend deploys to Firebase Hosting (`firebase deploy --only hosting`), NOT FTP.
+$repoRoot = Split-Path -Parent $PSScriptRoot
+. (Join-Path $repoRoot "scripts\load_ftp_env.ps1")
+$ftp = Get-FtpCredentials -RepoRoot $repoRoot
+$ftpHost = $ftp.Host
+$ftpUser = $ftp.User
+$ftpPass = $ftp.Pass
+$localDir = Join-Path $PSScriptRoot "dist"
+$cacheFile = Join-Path $PSScriptRoot ".last_uploaded.json"
 
 # Load cache
 $cache = @{}
@@ -27,11 +31,9 @@ function Upload-DirectoryToFTP($localPath, $remotePath) {
         $localFile = $item.FullName
         $remoteFile = "ftp://$ftpHost/$remotePath/$($item.Name)"
 
-        # Calculate relative path
         $relativePath = $localFile.Substring($localDir.Length + 1).Replace("\", "/")
 
         if ($item.PSIsContainer) {
-            # It's a directory, create it first
             $createDirUrl = "ftp://$ftpHost/$remotePath/$($item.Name)"
             $request = [System.Net.FtpWebRequest]::Create($createDirUrl)
             $request.Method = [System.Net.WebRequestMethods+Ftp]::MakeDirectory
@@ -43,10 +45,8 @@ function Upload-DirectoryToFTP($localPath, $remotePath) {
             } catch {
                 # Already exists or error
             }
-            # Recursively upload contents
             Upload-DirectoryToFTP $localFile "$remotePath/$($item.Name)"
         } else {
-            # It's a file, compute MD5 hash as signature
             $fileSignature = (Get-FileHash -Algorithm MD5 $localFile).Hash
 
             if ($cache.ContainsKey($relativePath) -and $cache[$relativePath] -eq $fileSignature) {
@@ -56,7 +56,6 @@ function Upload-DirectoryToFTP($localPath, $remotePath) {
 
             Write-Host "Uploading $localFile to $remoteFile..."
             
-            # Retry mechanism (up to 3 times) for robust upload
             $success = $false
             $retryCount = 0
             while (-not $success -and $retryCount -lt 3) {
@@ -66,7 +65,6 @@ function Upload-DirectoryToFTP($localPath, $remotePath) {
                     Write-Host "Uploaded $($item.Name) successfully!"
                     $success = $true
                     
-                    # Update cache and save immediately
                     $cache[$relativePath] = $fileSignature
                     $cache | ConvertTo-Json -Depth 100 | Out-File $cacheFile -Encoding utf8
                 } catch {

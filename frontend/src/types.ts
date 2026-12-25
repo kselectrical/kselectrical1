@@ -85,6 +85,8 @@ export interface ProductOrder {
   id: string;                  // ORD-XXXX
   customerName: string;
   phone: string;
+  email?: string;
+  ownerUid?: string;
   address: string;
   items: OrderItem[];
   subtotal: number;

@@ -5,7 +5,7 @@ import type { BookingData } from '../firebase';
 interface CustomerProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
-  currentUser: { name: string; email?: string; photoUrl: string; phone?: string } | null;
+  currentUser: { uid?: string; name: string; email?: string; photoUrl: string; phone?: string } | null;
   bookings: BookingData[];
   onLogout: () => void;
 }
@@ -19,14 +19,15 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
 }) => {
   if (!isOpen || !currentUser) return null;
 
-  // Normalize phone comparison to match accurately
-  const cleanPhone = currentUser.phone ? currentUser.phone.replace(/\D/g, '') : '';
-  
-  // Filter bookings and invoices for this customer
+  const userUid = currentUser.uid || '';
+  const userEmail = (currentUser.email || '').trim().toLowerCase();
+
+  // Strictly match bookings owned by this user's UID or verified email
   const customerHistory = bookings.filter(b => {
-    const bPhone = b.phone ? b.phone.replace(/\D/g, '') : '';
-    // Match either complete phone or last 10 digits
-    return bPhone === cleanPhone || (bPhone.length >= 10 && cleanPhone.length >= 10 && bPhone.slice(-10) === cleanPhone.slice(-10));
+    const uidMatch = userUid && b.ownerUid && b.ownerUid === userUid;
+    const bEmail = (b.email || '').trim().toLowerCase();
+    const emailMatch = userEmail && bEmail && bEmail === userEmail;
+    return uidMatch || emailMatch;
   });
 
   // Format date to local readable format

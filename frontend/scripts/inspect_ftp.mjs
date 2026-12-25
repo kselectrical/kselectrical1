@@ -1,8 +1,7 @@
 import { Client } from 'basic-ftp';
+import { getFtpCredentials } from './ftp-env.mjs';
 
-const ftpHost = "ftpupload.net";
-const ftpUser = "if0_42168126";
-const ftpPass = "FpQLnmHHGj";
+const { host: ftpHost, user: ftpUser, password: ftpPass } = getFtpCredentials();
 
 async function inspectFtp() {
   const client = new Client();
@@ -11,7 +10,7 @@ async function inspectFtp() {
   try {
     console.log("Connecting...");
     await client.access({ host: ftpHost, user: ftpUser, password: ftpPass, secure: false });
-    
+
     console.log("\n--- Listing Root Directory '/' ---");
     const rootList = await client.list('/');
     rootList.forEach(item => console.log(`${item.isDirectory ? '[DIR]' : '[FILE]'} ${item.name}`));
@@ -39,7 +38,6 @@ async function inspectFtp() {
     } catch (e) {
       console.log("Error listing /kselectrical.in/htdocs:", e.message);
     }
-
   } catch (err) {
     console.error("FTP Error:", err);
   } finally {

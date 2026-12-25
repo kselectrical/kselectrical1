@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, Clock, User, Phone, MapPin, CheckCircle2, ArrowRight, ArrowLeft, ShieldAlert, Wrench, MessageCircle, PhoneCall } from 'lucide-react';
 import type { CartItem } from '../types';
 import type { BusinessConfig } from '../data';
-import { auth, isFirebaseConfigured, getCustomerByPhoneFromDb } from '../firebase';
+import type { BookingData } from '../firebase';
+import { auth, isFirebaseConfigured, getCustomerByPhoneFromDb, getUserProfileFromFirestore } from '../firebase';
 
 interface BookingFormProps {
   cart: Record<string, CartItem>;
@@ -25,7 +26,7 @@ interface BookingFormProps {
       brand?: string;
     }[];
     subtotal: number;
-  }) => Promise<void>;
+  }) => Promise<BookingData | void>;
   businessConfig: BusinessConfig;
 }
 
@@ -79,26 +80,39 @@ export const BookingForm: React.FC<BookingFormProps> = ({
     }
     return list;
   });
-  const [dispatchId, setDispatchId] = useState<number>(0);
+  const [dispatchId, setDispatchId] = useState<string>('');
+  const [confirmedDetails, setConfirmedDetails] = useState<{
+    id: string;
+    customerName: string;
+    phone: string;
+    address: string;
+    area: string;
+    dateTime: string;
+    services: string;
+    subtotal: number;
+    optionalWaUrl: string;
+  } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [fallbackWhatsappUrl, setFallbackWhatsappUrl] = useState('');
 
-  // Restore customer session details on mount
+  // Restore customer session details on mount (strictly from UID-keyed profile or local booking hint)
   useEffect(() => {
-    setTimeout(() => {
-      if (isFirebaseConfigured && auth && auth.currentUser) {
+    let active = true;
+    const hydrate = async () => {
+      if (isFirebaseConfigured && auth?.currentUser && !auth.currentUser.isAnonymous) {
         const user = auth.currentUser;
-        const email = user.email || '';
-        const phone = email.endsWith('@kselectrical.in') ? email.split('@')[0] : '';
+        const profile = await getUserProfileFromFirestore(user.uid);
+        if (!active) return;
         setFormData(prev => ({
           ...prev,
-          name: user.displayName || '',
-          phone: phone || ''
+          name: prev.name || profile?.name || user.displayName || '',
+          phone: prev.phone || profile?.phone || '',
+          address: prev.address || profile?.address || '',
         }));
       } else {
         const savedCustomer = localStorage.getItem('ks_customer_session');
-        if (savedCustomer) {
+        if (savedCustomer && active) {
           try {
             const parsed = JSON.parse(savedCustomer);
             setFormData(prev => ({
@@ -111,7 +125,9 @@ export const BookingForm: React.FC<BookingFormProps> = ({
           }
         }
       }
-    }, 0);
+    };
+    hydrate();
+    return () => { active = false; };
   }, []);
 
   const handlePhoneInputChange = async (val: string) => {
@@ -228,29 +244,32 @@ Please dispatch a technician. Thank you!`;
     const whatsappUrl = `https://api.whatsapp.com/send?phone=91${primaryPhone}&text=${encodedText}`;
 
     try {
-      // ── 1. Save to Firestore (primary database) ────────────────────────────
-      //    Awaited BEFORE opening WhatsApp so the network request is not
-      //    aborted mid-flight by the browser tab navigation.
-      await onSubmitBooking({
+      // ── 1. Save to Firestore (primary database; triggers background Telegram alert) ──
+      const submittedItems = cartItems.map(item => ({
+        serviceId: item.serviceId,
+        serviceName: item.serviceName,
+        price: item.price,
+        quantity: item.quantity,
+        brand: item.brand
+      }));
+      const servicesLabel = cartItems
+        .map(item => `${item.serviceName}${item.quantity > 1 ? ` x${item.quantity}` : ''}`)
+        .join(', ');
+      const formattedSlot = `${formData.date} at ${formData.timeSlot.split('(')[0].trim()}`;
+
+      const saved = await onSubmitBooking({
         customerName: formData.name,
         phone: formData.phone,
         address: formData.address,
         selectedLocation: selectedLocation,
-        dateTime: `${formData.date} at ${formData.timeSlot.split('(')[0].trim()}`,
+        dateTime: formattedSlot,
         urgency: formData.urgency,
-        items: cartItems.map(item => ({
-          serviceId: item.serviceId,
-          serviceName: item.serviceName,
-          price: item.price,
-          quantity: item.quantity,
-          brand: item.brand
-        })),
+        items: submittedItems,
         subtotal: finalCalculatedPrice
       });
       console.log('✅ Booking saved to Firestore (BookingForm).');
 
       // ── 2. Mirror booking to PHP/MySQL backend (best-effort, non-blocking) ─
-      //    Fire-and-forget: PHP failure must NOT block the user flow.
       const bookingParams = new URLSearchParams();
       bookingParams.append('customer_name', formData.name);
       bookingParams.append('phone', formData.phone);
@@ -263,7 +282,7 @@ Please dispatch a technician. Thank you!`;
       bookingParams.append('preferred_time', formData.timeSlot);
       bookingParams.append('subtotal', String(finalCalculatedPrice));
       bookingParams.append('total_amount', String(finalCalculatedPrice));
-      bookingParams.append('date_time', `${formData.date} at ${formData.timeSlot.split('(')[0].trim()}`);
+      bookingParams.append('date_time', formattedSlot);
       bookingParams.append('urgency', formData.urgency);
       bookingParams.append('items_json', JSON.stringify(cartItems));
 
@@ -271,36 +290,32 @@ Please dispatch a technician. Thank you!`;
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: bookingParams.toString(),
-        // keepalive: survive the upcoming tab navigation to WhatsApp
         keepalive: true,
-      })
-        .then(async (res) => {
-          if (!res.ok) {
-            const text = await res.text().catch(() => '');
-            console.warn(`⚠️ PHP booking mirror failed (HTTP ${res.status}):`, text);
-          } else {
-            console.log('✅ Booking mirrored to PHP/MySQL backend.');
-          }
-        })
-        .catch((phpErr) => {
-          // PHP backend is optional — log but do not surface to the user
-          console.warn('⚠️ PHP booking mirror request failed (non-critical):', phpErr);
-        });
+      }).catch(() => {});
 
-      // ── 3. Advance to success step ─────────────────────────────────────────
-      setDispatchId(Math.floor(Math.random() * 89999 + 10000));
+      // ── 3. Show on-site confirmation screen (NO auto WhatsApp redirect) ────
+      const finalId = (saved && saved.id) ? saved.id : `BK-${Date.now().toString().slice(-6)}`;
+      setDispatchId(finalId);
+      setConfirmedDetails({
+        id: finalId,
+        customerName: formData.name,
+        phone: formData.phone,
+        address: formData.address,
+        area: selectedLocation,
+        dateTime: formattedSlot,
+        services: servicesLabel,
+        subtotal: finalCalculatedPrice,
+        optionalWaUrl: whatsappUrl,
+      });
       setStep(4);
-
-      // ── 4. Open WhatsApp AFTER Firestore write is confirmed ────────────────
-      window.open(whatsappUrl, '_blank');
 
       // Clear global cart state
       onClearCart();
 
     } catch (err) {
-      console.error('❌ BookingForm: Firestore save failed, WhatsApp NOT auto-opened:', err);
+      console.error('❌ BookingForm: Firestore save failed:', err);
       setFallbackWhatsappUrl(whatsappUrl);
-      setSubmitError('बुकिंग सर्वर पर सेव नहीं हो सकी। कृपया दोबारा प्रयास करें या नीचे WhatsApp / कॉल बटन से तुरंत बुक करें।');
+      setSubmitError('Could not save your booking right now. Please try again or use Call / WhatsApp below.');
     } finally {
       setIsSubmitting(false);
     }
@@ -312,16 +327,20 @@ Please dispatch a technician. Thank you!`;
     setSubmitError('');
     setFallbackWhatsappUrl('');
 
-    const quickMsg = `*Quick Booking Request - KS Electrical*\n*Name:* ${formData.name || 'Customer'}\n*Phone:* ${formData.phone}\n*Services:* ${cartItems.map(i => i.serviceName).join(', ')}\n*Date:* ${formData.date}\n*Slot:* ${formData.timeSlot}\n*Estimated Total:* ₹${finalCalculatedPrice}\n\nPlease confirm address & dispatch technician. Thank you!`;
+    const servicesLabel = cartItems
+      .map(i => `${i.serviceName}${i.quantity > 1 ? ` x${i.quantity}` : ''}`)
+      .join(', ');
+    const formattedSlot = `${formData.date} at ${formData.timeSlot.split('(')[0].trim()}`;
+    const quickMsg = `*Quick Booking Request - KS Electrical*\n*Name:* ${formData.name || 'Customer'}\n*Phone:* ${formData.phone}\n*Services:* ${servicesLabel}\n*Date:* ${formData.date}\n*Slot:* ${formData.timeSlot}\n*Estimated Total:* ₹${finalCalculatedPrice}\n\nPlease confirm address & dispatch technician. Thank you!`;
     const whatsappUrl = `https://api.whatsapp.com/send?phone=91${primaryPhone}&text=${encodeURIComponent(quickMsg)}`;
 
     try {
-      await onSubmitBooking({
+      const saved = await onSubmitBooking({
         customerName: formData.name || 'Quick Booking Customer',
         phone: formData.phone,
-        address: formData.address || 'Address pending (WhatsApp Quick Booking)',
+        address: formData.address || 'Address pending (Quick Booking)',
         selectedLocation: selectedLocation,
-        dateTime: `${formData.date} at ${formData.timeSlot.split('(')[0].trim()}`,
+        dateTime: formattedSlot,
         urgency: formData.urgency,
         items: cartItems.map(item => ({
           serviceId: item.serviceId,
@@ -332,14 +351,27 @@ Please dispatch a technician. Thank you!`;
         })),
         subtotal: finalCalculatedPrice
       });
-      console.log('✅ Quick WhatsApp booking saved to Firestore.');
+      console.log('✅ Quick booking saved to Firestore.');
 
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      const finalId = (saved && saved.id) ? saved.id : `BK-${Date.now().toString().slice(-6)}`;
+      setDispatchId(finalId);
+      setConfirmedDetails({
+        id: finalId,
+        customerName: formData.name || 'Quick Booking Customer',
+        phone: formData.phone,
+        address: formData.address || 'To be confirmed on call',
+        area: selectedLocation,
+        dateTime: formattedSlot,
+        services: servicesLabel,
+        subtotal: finalCalculatedPrice,
+        optionalWaUrl: whatsappUrl,
+      });
+      setStep(4);
       onClearCart();
     } catch (e) {
-      console.error('❌ Quick WhatsApp booking save failed, WhatsApp NOT auto-opened:', e);
+      console.error('❌ Quick booking save failed:', e);
       setFallbackWhatsappUrl(whatsappUrl);
-      setSubmitError('बुकिंग सर्वर पर सेव नहीं हो सकी। कृपया नीचे WhatsApp / कॉल से सीधे संपर्क करें।');
+      setSubmitError('Could not save your booking right now. Please contact us directly via Call / WhatsApp below.');
     } finally {
       setIsSubmitting(false);
     }
@@ -347,6 +379,8 @@ Please dispatch a technician. Thank you!`;
 
   const handleReset = () => {
     setStep(1);
+    setConfirmedDetails(null);
+    setDispatchId('');
     setFormData({
       urgency: 'ROUTINE',
       date: '',
@@ -705,14 +739,14 @@ Please dispatch a technician. Thank you!`;
 
                 </div>
 
-                {/* ── Quick WhatsApp Booking ── skip address, book instantly */}
+                {/* ── Quick Booking ── skip address, confirm directly on site */}
                 {formData.phone.length === 10 && formData.date && formData.timeSlot && (
                   <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2">
                     <p className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
-                      ⚡ Skip the form — book instantly!
+                      Quick Booking — No Full Address Needed
                     </p>
                     <p className="text-[11px] text-emerald-600 font-medium">
-                      We've pre-filled your service, date &amp; slot. Just tap below to send via WhatsApp — our operator will call you to confirm the address.
+                      Our team will call you shortly to confirm your exact address.
                     </p>
                     <button
                       type="button"
@@ -720,10 +754,10 @@ Please dispatch a technician. Thank you!`;
                       disabled={isSubmitting}
                       className="inline-flex items-center justify-center gap-2 w-full px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm tracking-wide shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                     >
-                      <MessageCircle size={16} className="fill-white shrink-0" />
-                      <span>📲 Book Instantly via WhatsApp</span>
+                      <CheckCircle2 size={16} className="shrink-0" />
+                      <span>{isSubmitting ? 'Saving...' : 'Confirm Quick Booking'}</span>
                     </button>
-                    <p className="text-center text-[10px] text-emerald-500 font-semibold">— or fill address below for full confirmation —</p>
+                    <p className="text-center text-[10px] text-emerald-500 font-semibold">— or enter your full address below —</p>
                   </div>
                 )}
 
@@ -771,7 +805,7 @@ Please dispatch a technician. Thank you!`;
                           className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black shadow-sm transition-all"
                         >
                           <MessageCircle size={14} className="fill-white shrink-0" />
-                          <span>WhatsApp से बुक करें</span>
+                          <span>Book via WhatsApp</span>
                         </a>
                       )}
                       <a
@@ -823,7 +857,7 @@ Please dispatch a technician. Thank you!`;
               </motion.div>
             )}
 
-            {/* Step 4: Success Screen */}
+            {/* Step 4: On-Site Confirmation Screen */}
             {step === 4 && (
               <motion.div
                 key="step4"
@@ -831,77 +865,93 @@ Please dispatch a technician. Thank you!`;
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.2 }}
-                className="space-y-6 text-center font-sans py-4"
+                className="space-y-5 text-center font-sans py-4"
               >
                 <div className="flex flex-col items-center justify-center space-y-2">
-                  <CheckCircle2 className="text-green-500 animate-bounce" size={48} />
-                  <h3 className="text-lg font-black text-gray-900 tracking-tight leading-none uppercase">
-                    Booking Request Sent
+                  <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-inner">
+                    <CheckCircle2 size={36} />
+                  </div>
+                  <h3 className="text-2xl font-black text-emerald-800 tracking-tight">
+                    Booking Confirmed!
                   </h3>
-                  <p className="text-xs text-gray-400 font-bold">DISPATCH_ID: KS-DISP-{dispatchId || 54321}</p>
+                  <p className="text-xs font-extrabold text-brand-blue bg-blue-50 border border-blue-200 px-3 py-1 rounded-full font-mono">
+                    Booking ID: {confirmedDetails?.id || dispatchId}
+                  </p>
+                  <p className="text-sm font-bold text-slate-700 max-w-md mx-auto">
+                    Our team will call you shortly to confirm technician dispatch timing.
+                  </p>
                 </div>
 
                 {/* Receipt Card */}
-                <div className="bg-slate-50 border border-slate-300 rounded-[20px] p-5 text-left text-xs space-y-3 max-w-md mx-auto shadow-sm">
-                  <div className="text-center font-bold text-brand-blue border-b border-gray-200 pb-2">
-                    BOOKING_SUMMARY_CONFIRMATION
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-left text-xs space-y-2.5 max-w-md mx-auto shadow-xs">
+                  <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                    <span className="text-slate-500 font-bold">Name:</span>
+                    <span className="text-slate-900 font-black text-right">{confirmedDetails?.customerName || formData.name}</span>
                   </div>
-                  
-                  <div className="grid grid-cols-2 gap-2 text-gray-600 font-bold">
-                    <div>CUSTOMER NAME:</div>
-                    <div className="text-gray-900 text-right font-black">{formData.name}</div>
-                    
-                    <div>MOBILE CONNECTION:</div>
-                    <div className="text-gray-900 text-right font-black">{formData.phone}</div>
-                    
-                    <div>SERVICE LOCATION:</div>
-                    <div className="text-gray-900 text-right font-black truncate">{selectedLocation}</div>
-                    
-                    <div>DISPATCH SLOT:</div>
-                    <div className="text-gray-900 text-right font-black text-brand-blue">
-                      {formData.date}
-                    </div>
-                    
-                    <div>ARRIVAL TIMING:</div>
-                    <div className="text-gray-900 text-right font-black">
-                      {formData.timeSlot.split('(')[0]}
-                    </div>
-                    
-                    <div>ESTIMATED TOTAL:</div>
-                    <div className="text-brand-blue text-right font-black text-sm">₹{finalCalculatedPrice}</div>
+                  <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                    <span className="text-slate-500 font-bold">Mobile:</span>
+                    <span className="text-slate-900 font-black text-right">+91 {confirmedDetails?.phone || formData.phone}</span>
                   </div>
-
-                  <div className="border-t border-gray-200 pt-3 text-[10px] text-gray-400 text-center leading-relaxed">
-                    Our lead contractor, **Kaushindra Singh**, will call you at **{formData.phone}** shortly to confirm the technician dispatch timings. For queries, contact us at **{businessConfig.contacts[0]}**.
+                  <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                    <span className="text-slate-500 font-bold shrink-0">Service:</span>
+                    <span className="text-slate-900 font-black text-right">{confirmedDetails?.services || 'Home Service'}</span>
+                  </div>
+                  <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                    <span className="text-slate-500 font-bold shrink-0">Address:</span>
+                    <span className="text-slate-900 font-bold text-right">
+                      {confirmedDetails?.address || formData.address} ({confirmedDetails?.area || selectedLocation})
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                    <span className="text-slate-500 font-bold">Time Slot:</span>
+                    <span className="text-brand-blue font-black text-right">
+                      {confirmedDetails?.dateTime || `${formData.date} (${formData.timeSlot})`}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-2 pt-0.5">
+                    <span className="text-slate-500 font-bold">Estimated Total:</span>
+                    <span className="text-emerald-700 font-black text-sm">₹{confirmedDetails?.subtotal ?? finalCalculatedPrice}</span>
                   </div>
                 </div>
 
-                {/* Prominent Bilingual Price Confirmation Box */}
-                <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-left space-y-2 max-w-md mx-auto shadow-sm">
-                  <div className="flex items-center gap-2 text-amber-800 font-black text-xs uppercase">
-                    <span className="text-base">⚠️</span>
-                    <span>ज़रूरी सूचना / Important Price Notice</span>
+                {/* Price Notice */}
+                <p className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 max-w-md mx-auto">
+                  Please confirm the final inspection-based price over the phone or with the technician before work begins.
+                </p>
+
+                {/* Optional Call / WhatsApp Button */}
+                <div className="pt-1 space-y-2 max-w-md mx-auto">
+                  <p className="text-[11px] font-bold text-slate-500">
+                    Need to speak right away? Call or WhatsApp us
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <a
+                      href={`tel:+91${primaryPhone}`}
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors"
+                    >
+                      <PhoneCall size={13} />
+                      <span>Call (+91 {primaryPhone})</span>
+                    </a>
+                    {confirmedDetails?.optionalWaUrl && (
+                      <a
+                        href={confirmedDetails.optionalWaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold transition-colors"
+                      >
+                        <MessageCircle size={13} />
+                        <span>WhatsApp (Optional)</span>
+                      </a>
+                    )}
                   </div>
-                  <p className="text-xs font-bold text-slate-800 leading-snug">
-                    🇮🇳 <strong>कन्फर्म प्राइस फोन करके पता कर लें:</strong> कृपया काम शुरू होने से पहले हमारे हेल्पलाइन नंबर (+91 {primaryPhone}) पर कॉल करके फाइनल प्राइस जरूर कन्फर्म कर लें।
-                  </p>
-                  <p className="text-[11px] font-medium text-slate-600 leading-snug">
-                    🌐 <strong>Please confirm final price over phone:</strong> Kindly call our helpline or technician to verify the exact final price based on inspection before work begins.
-                  </p>
-                  <a
-                    href={`tel:+91${primaryPhone}`}
-                    className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-sm transition-colors text-center cursor-pointer"
-                  >
-                    <span>📞 कॉल करके रेट कन्फर्म करें (+91 {primaryPhone})</span>
-                  </a>
                 </div>
 
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="px-6 py-2.5 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-2xl text-xs font-semibold transition-all duration-200 cursor-pointer shadow-sm"
+                  className="px-5 py-2 border border-slate-300 text-slate-600 hover:bg-slate-50 rounded-xl text-xs font-semibold transition-all cursor-pointer"
                 >
-                  Reset Booking Form
+                  Book Another Service
                 </button>
               </motion.div>
             )}

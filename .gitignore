@@ -1,0 +1,20 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+!.env.deploy.example
+!.env.*.example
+backend/.env
+backend/db_config.php
+
+# Build, Dependencies & Caches
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.firebase/
+.last_uploaded.json
+frontend/.last_uploaded.json
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

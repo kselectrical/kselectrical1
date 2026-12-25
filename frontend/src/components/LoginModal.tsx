@@ -1,303 +1,370 @@
 import React, { useState } from 'react';
-import { X, User, Sparkles, Loader } from 'lucide-react';
-import { auth, isFirebaseConfigured, db, saveCustomerToCloud } from '../firebase';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { X, ShieldCheck, Loader, Phone, AlertCircle, LogOut } from 'lucide-react';
+import { signInWithPopup } from 'firebase/auth';
 import { Link } from 'react-router-dom';
+import {
+  auth,
+  googleProvider,
+  isFirebaseConfigured,
+  isAdminEmail,
+  isTechnicianUser,
+  getUserProfileFromFirestore,
+  saveUserPhoneProfile,
+  isValidIndianPhone,
+  signOutUser,
+} from '../firebase';
+
+export interface AuthenticatedUserPayload {
+  uid?: string;
+  name: string;
+  email: string;
+  photoUrl: string;
+  phone?: string;
+  address?: string;
+}
 
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onLoginSuccess: (role: 'customer' | 'admin', user?: { name: string; email: string; photoUrl: string; phone?: string }) => void;
+  onLoginSuccess: (
+    role: 'customer' | 'admin' | 'technician',
+    user?: AuthenticatedUserPayload
+  ) => void;
+}
+
+interface PendingGoogleUser {
+  uid: string;
+  name: string;
+  email: string;
+  photoUrl: string;
+  address?: string;
 }
 
 export const LoginModal: React.FC<LoginModalProps> = ({
   isOpen,
   onClose,
-  onLoginSuccess
+  onLoginSuccess,
 }) => {
-  // Customer State
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [isCustomerLoading, setIsCustomerLoading] = useState(false);
-  const [loginStep, setLoginStep] = useState<'phone' | 'name'>('phone');
+  const [step, setStep] = useState<'google' | 'phone'>('google');
+  const [pendingUser, setPendingUser] = useState<PendingGoogleUser | null>(null);
+  const [phoneInput, setPhoneInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-
-  const handleClose = () => {
-    setLoginStep('phone');
-    setCustomerPhone('');
-    setCustomerName('');
-    setError('');
-    onClose();
-  };
 
   if (!isOpen) return null;
 
-  /**
-   * FIXED: Authentication-first flow.
-   *
-   * Old (broken) flow:
-   *   1. Query Firestore (Customers/{phone}) — fails for unauthenticated users
-   *      because Firestore rules now require auth for reads.
-   *   2. Try to sign in.
-   *
-   * New (correct) flow:
-   *   1. Try sign-in first (email = phone@kselectrical.in, password = phone).
-   *   2. On success → fetch Firestore profile with the now-authenticated token.
-   *   3. On "user not found" → move to name-collection step (new customer).
-   */
-  const handleCustomerSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const resetState = () => {
+    setStep('google');
+    setPendingUser(null);
+    setPhoneInput('');
+    setError('');
+    setIsLoading(false);
+  };
 
-    const phone = customerPhone.trim();
-    if (phone.length !== 10) {
-      setError('Please enter a valid 10-digit mobile number.');
+  // Prevent dismissing while compulsory phone step is active
+  const handleClose = () => {
+    if (step === 'phone') return;
+    resetState();
+    onClose();
+  };
+
+  const handleCancelAndSignOut = async () => {
+    await signOutUser();
+    resetState();
+    onClose();
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (!isFirebaseConfigured || !auth || !googleProvider) {
+      setError('Google Login is currently unavailable. Please check the Firebase configuration.');
       return;
     }
 
-    setIsCustomerLoading(true);
+    setIsLoading(true);
     setError('');
 
-    const email = `${phone}@kselectrical.in`;
-    const password = phone;
-    const photoUrl = '/profile.webp';
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const firebaseUser = result.user;
+      const email = (firebaseUser.email || '').trim().toLowerCase();
+      const name = firebaseUser.displayName || 'Customer';
+      const photoUrl = firebaseUser.photoURL || '/profile.webp';
 
-    if (loginStep === 'phone') {
-      try {
-        // ── Step 1: Attempt Firebase Auth sign-in ──────────────────────────
-        let firebaseUser = null;
-        let isNewUser = false;
-
-        if (isFirebaseConfigured && auth) {
-          try {
-            const cred = await signInWithEmailAndPassword(auth, email, password);
-            firebaseUser = cred.user;
-          } catch (signInErr) {
-            const code = (signInErr as { code?: string }).code;
-            if (
-              code === 'auth/user-not-found' ||
-              code === 'auth/invalid-credential' ||
-              code === 'auth/invalid-email'
-            ) {
-              // User doesn't exist yet → collect their name next
-              isNewUser = true;
-            } else {
-              throw signInErr;
-            }
-          }
-        }
-
-        if (isNewUser) {
-          // Move to name collection step for new customers
-          setLoginStep('name');
-          setIsCustomerLoading(false);
-          return;
-        }
-
-        // ── Step 2: Auth succeeded → fetch profile from Firestore ──────────
-        let name = firebaseUser?.displayName || 'Valued Customer';
-        if (isFirebaseConfigured && db && firebaseUser) {
-          try {
-            const docRef = doc(db, 'Customers', phone);
-            const docSnap = await getDoc(docRef);
-            if (docSnap.exists()) {
-              name = docSnap.data().name || name;
-            }
-          } catch (fsErr) {
-            // Non-fatal: we still have a valid auth session
-            console.warn('Firestore profile fetch failed (non-critical):', fsErr);
-          }
-        }
-
-        const user = { name, email, photoUrl, phone };
-        onLoginSuccess('customer', user);
-        handleClose();
-      } catch (err) {
-        const authError = err as { message?: string; code?: string };
-        console.error('Customer login error:', err);
-        setError(authError.message || 'Login failed. Please try again.');
-      } finally {
-        setIsCustomerLoading(false);
-      }
-    } else {
-      // ── Registration branch (new customer with name collected) ────────────
-      const name = customerName.trim();
-      if (name.length < 2) {
-        setError('Please enter a valid name (at least 2 characters).');
-        setIsCustomerLoading(false);
+      // 1. Check Admin role
+      const adminFlag = await isAdminEmail(email);
+      if (adminFlag) {
+        onLoginSuccess('admin', { uid: firebaseUser.uid, name, email, photoUrl });
+        resetState();
+        onClose();
         return;
       }
 
-      try {
-        // 1. Create Firebase Auth account
-        if (isFirebaseConfigured && auth) {
-          try {
-            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            await updateProfile(userCredential.user, { displayName: name });
-          } catch (err) {
-            const code = (err as { code?: string }).code;
-            if (code === 'auth/email-already-in-use') {
-              // Race condition: account was created between steps → just sign in
-              await signInWithEmailAndPassword(auth, email, password);
-            } else {
-              throw err;
-            }
-          }
-        }
-
-        // 2. Save profile to Firestore (auth token is now valid)
-        await saveCustomerToCloud({ name, phone, photoUrl });
-
-        const user = { name, email, photoUrl, phone };
-        onLoginSuccess('customer', user);
-        handleClose();
-      } catch (err) {
-        const authError = err as { message?: string };
-        console.error('Customer registration failed:', err);
-        setError(authError.message || 'Registration failed. Please try again.');
-      } finally {
-        setIsCustomerLoading(false);
+      // 2. Check Technician role (verified Google email doc in technicians/{email})
+      const techFlag = await isTechnicianUser(email);
+      if (techFlag) {
+        onLoginSuccess('technician', { uid: firebaseUser.uid, name, email, photoUrl });
+        resetState();
+        onClose();
+        return;
       }
+
+      // 3. Customer: check Firestore users/{uid} for a saved valid 10-digit mobile number
+      const profile = await getUserProfileFromFirestore(firebaseUser.uid);
+      if (profile && isValidIndianPhone(profile.phone)) {
+        onLoginSuccess('customer', {
+          uid: firebaseUser.uid,
+          name: profile.name || name,
+          email,
+          photoUrl: profile.photoUrl || photoUrl,
+          phone: profile.phone,
+          address: profile.address || '',
+        });
+        resetState();
+        onClose();
+        return;
+      }
+
+      // Phone missing → force compulsory mobile number capture step
+      setPendingUser({
+        uid: firebaseUser.uid,
+        name: profile?.name || name,
+        email,
+        photoUrl: profile?.photoUrl || photoUrl,
+        address: profile?.address || '',
+      });
+      setStep('phone');
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      if (code === 'auth/popup-closed-by-user') {
+        setError('Google sign-in popup was closed. Please try again.');
+      } else if (code === 'auth/popup-blocked') {
+        setError('Your browser blocked the popup. Please allow popups and try again.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setError('This domain is not authorized for Firebase Google Sign-In.');
+      } else {
+        console.error('Google Sign-In error:', err);
+        setError('Could not sign in with Google. Please try again.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSavePhone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingUser) return;
+
+    const cleanPhone = phoneInput.replace(/\D/g, '').slice(0, 10);
+    if (!isValidIndianPhone(cleanPhone)) {
+      setError('Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.');
+      return;
+    }
+
+    setIsLoading(true);
+    setError('');
+    try {
+      const saved = await saveUserPhoneProfile({
+        uid: pendingUser.uid,
+        name: pendingUser.name,
+        email: pendingUser.email,
+        phone: cleanPhone,
+        photoUrl: pendingUser.photoUrl,
+        address: pendingUser.address,
+      });
+
+      onLoginSuccess('customer', {
+        uid: saved.uid,
+        name: saved.name,
+        email: saved.email,
+        photoUrl: saved.photoUrl || pendingUser.photoUrl,
+        phone: saved.phone,
+        address: saved.address || '',
+      });
+      resetState();
+      onClose();
+    } catch (err) {
+      console.error('Failed to save phone after Google Sign-In:', err);
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not save your mobile number. Please try again.'
+      );
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-
-      {/* Backdrop Click Close */}
+    <div
+      className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+    >
+      {/* Backdrop click closes only during initial Google step (never during mandatory phone step) */}
       <div className="absolute inset-0" onClick={handleClose} />
 
-      {/* Modal Container */}
       <div className="bg-white rounded-2xl max-w-sm w-full p-6 relative z-10 shadow-dropdown font-sans text-center border border-gray-100">
+        {step === 'google' && (
+          <button
+            onClick={handleClose}
+            className="absolute top-4 right-4 text-gray-400 hover:text-gray-700 p-1.5 rounded-full hover:bg-gray-50 transition-all cursor-pointer select-none"
+            aria-label="Close login modal"
+          >
+            <X size={16} />
+          </button>
+        )}
 
-        {/* Close Button */}
-        <button
-          onClick={handleClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-700 p-1.5 rounded-full hover:bg-gray-50 transition-all cursor-pointer select-none"
-          aria-label="Close login modal"
-        >
-          <X size={16} />
-        </button>
-
-        {/* Brand Header */}
-        <div className="mb-6 mt-2">
-          <div className="w-11 h-11 bg-blue-50 text-brand-blue rounded-full flex items-center justify-center mx-auto border border-blue-100 shadow-sm mb-2">
-            <Sparkles size={20} className="animate-pulse" />
+        <div className="mb-5 mt-1">
+          <div className="w-11 h-11 bg-blue-50 text-brand-blue rounded-full flex items-center justify-center mx-auto border border-blue-100 shadow-sm mb-2.5">
+            {step === 'google' ? <ShieldCheck size={22} /> : <Phone size={20} />}
           </div>
-          <h2 className="text-gray-900 font-black text-lg tracking-tight">KS Portal Access</h2>
-          <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mt-0.5">Secure authentication gate</p>
+          <h2 className="text-gray-900 font-black text-base sm:text-lg tracking-tight leading-snug">
+            {step === 'google'
+              ? 'KS Portal Secure Login'
+              : 'Please enter your 10-digit mobile number to continue.'}
+          </h2>
+          <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mt-1">
+            {step === 'google' ? 'Verified Google Authentication' : 'Mandatory one-time step'}
+          </p>
         </div>
 
-        {/* Customer Login Form */}
-        <div className="min-h-[190px] flex flex-col justify-between text-left">
-          <form onSubmit={handleCustomerSubmit} className="space-y-4 py-1">
-            <div className="space-y-3.5">
-              {/* Full Name (Show only if new customer) */}
-              {loginStep === 'name' && (
-                <div className="space-y-1">
-                  <div className="flex justify-between items-center">
-                    <label htmlFor="customer-name" className="text-[10px] font-black text-gray-400 uppercase tracking-wider block">Your Name</label>
-                    <span className="text-[9px] text-brand-blue font-bold px-1.5 py-0.5 bg-blue-50 border border-blue-100 rounded">New User</span>
-                  </div>
-                  <div className="flex border border-gray-200 rounded-lg overflow-hidden focus-within:border-brand-blue focus-within:ring-1 focus-within:ring-blue-100 transition-all bg-white">
-                    <div className="border-r border-gray-200 px-2.5 py-2 text-gray-400 flex items-center bg-gray-50">
-                      <User size={13} />
-                    </div>
-                    <input
-                      id="customer-name"
-                      type="text"
-                      required
-                      value={customerName}
-                      onChange={(e) => {
-                        setCustomerName(e.target.value);
-                        if (error) setError('');
-                      }}
-                      placeholder="Enter your name"
-                      className="flex-1 bg-white text-gray-800 text-xs font-semibold px-2.5 py-2 focus:outline-none placeholder-gray-400 animate-in fade-in slide-in-from-top-1 duration-200"
-                      autoComplete="name"
-                    />
-                  </div>
-                </div>
-              )}
+        {step === 'google' ? (
+          <div className="space-y-4">
+            <p className="text-xs text-slate-600 font-medium leading-relaxed">
+              Sign in securely with your Google account. Your name, email, and booking history remain completely private.
+            </p>
 
-              {/* Mobile Number */}
-              <div className="space-y-1">
-                <label htmlFor="customer-phone" className="text-[10px] font-black text-gray-400 uppercase tracking-wider block">Mobile Number</label>
-                <div className="flex border border-gray-200 rounded-lg overflow-hidden focus-within:border-brand-blue focus-within:ring-1 focus-within:ring-blue-100 transition-all bg-white">
-                  <div className="border-r border-gray-200 px-2.5 py-2 text-gray-400 flex items-center bg-gray-50">
-                    <span className="text-xs font-bold text-gray-400">+91</span>
-                  </div>
-                  <input
-                    id="customer-phone"
-                    type="tel"
-                    required
-                    pattern="[0-9]{10}"
-                    maxLength={10}
-                    inputMode="numeric"
-                    disabled={loginStep === 'name'}
-                    value={customerPhone}
-                    onChange={(e) => {
-                      const val = e.target.value.replace(/[^0-9]/g, '');
-                      setCustomerPhone(val);
-                      if (error) setError('');
-                    }}
-                    placeholder="10-digit mobile number"
-                    className="flex-1 bg-white text-gray-800 text-xs font-semibold px-2.5 py-2 focus:outline-none placeholder-gray-400 disabled:bg-gray-50 disabled:text-gray-400"
-                    autoComplete="tel"
-                    aria-label="Enter your 10-digit mobile number"
-                  />
-                </div>
-                {loginStep === 'name' && (
-                  <div className="text-right">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLoginStep('phone');
-                        setError('');
-                      }}
-                      className="text-[9.5px] text-brand-blue hover:underline font-bold"
-                    >
-                      Change Number
-                    </button>
-                  </div>
-                )}
+            {error && (
+              <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5 text-[11px] font-bold text-red-600 text-left">
+                <AlertCircle size={14} className="shrink-0 mt-0.5" />
+                <span>{error}</span>
               </div>
-            </div>
-
-            {error && <p className="text-[10px] text-red-500 font-extrabold text-center animate-shake">{error}</p>}
+            )}
 
             <button
-              type="submit"
-              disabled={isCustomerLoading}
-              className="w-full bg-brand-blue hover:bg-brand-blue-dark text-white rounded-lg py-2.5 text-xs font-bold uppercase tracking-wider transition-all shadow-sm hover:shadow cursor-pointer select-none active:scale-98 flex items-center justify-center"
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={isLoading}
+              className="w-full flex items-center justify-center gap-2.5 bg-white hover:bg-slate-50 border border-slate-300 hover:border-brand-blue rounded-xl py-3 px-4 text-xs font-extrabold text-slate-800 transition-all shadow-sm hover:shadow cursor-pointer active:scale-98 disabled:opacity-60"
             >
-              {isCustomerLoading ? (
+              {isLoading ? (
                 <>
-                  <Loader size={13} className="animate-spin mr-1" />
-                  <span>Processing...</span>
+                  <Loader size={15} className="animate-spin text-brand-blue" />
+                  <span>Connecting to Google...</span>
                 </>
               ) : (
-                <span>{loginStep === 'phone' ? 'Continue' : 'Complete Registration'}</span>
+                <>
+                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="#EA4335"
+                      d="M12 5.04c1.66 0 3.2.57 4.38 1.69l3.27-3.27C17.67 1.47 15.01 1 12 1 7.35 1 3.4 3.65 1.5 7.5l3.86 3C6.31 7.55 8.94 5.04 12 5.04z"
+                    />
+                    <path
+                      fill="#4285F4"
+                      d="M23.49 12.27c0-.81-.07-1.59-.2-2.36H12v4.51h6.46c-.29 1.48-1.14 2.73-2.43 3.58l3.77 2.92c2.2-2.03 3.69-5.01 3.69-8.65z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.36 14.5c-.24-.72-.38-1.49-.38-2.3s.14-1.58.38-2.3L1.5 6.9C.54 8.82 0 10.96 0 13.2s.54 4.38 1.5 6.3l3.86-3z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 23c3.24 0 5.97-1.07 7.96-2.91l-3.77-2.92c-1.11.75-2.53 1.19-4.19 1.19-3.06 0-5.69-2.51-6.64-5.46L1.5 15.9C3.4 19.75 7.35 23 12 23z"
+                    />
+                  </svg>
+                  <span>Continue with Google</span>
+                </>
               )}
             </button>
 
-            <p className="text-[9px] text-gray-400 font-semibold leading-normal text-center">
-              Your data is fully secure. Same-day service activation.
+            <p className="text-[10px] text-gray-400 font-semibold leading-normal">
+              Secure passwordless login • ₹0 OTP fees • 100% private
             </p>
+          </div>
+        ) : (
+          <form onSubmit={handleSavePhone} className="space-y-4 text-left">
+            {pendingUser && (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                <p className="font-black text-slate-900 truncate">{pendingUser.name}</p>
+                <p className="text-[10px] text-slate-500 font-semibold truncate">{pendingUser.email}</p>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label htmlFor="modal-required-phone" className="text-[10px] font-black text-gray-500 uppercase tracking-wider block">
+                Mobile Number *
+              </label>
+              <div className="flex border border-gray-300 rounded-xl overflow-hidden focus-within:border-brand-blue focus-within:ring-2 focus-within:ring-blue-100 transition-all bg-white">
+                <div className="border-r border-gray-200 px-3 py-2.5 text-gray-500 flex items-center bg-gray-50 text-xs font-black">
+                  +91
+                </div>
+                <input
+                  id="modal-required-phone"
+                  type="tel"
+                  required
+                  pattern="[6-9][0-9]{9}"
+                  maxLength={10}
+                  inputMode="numeric"
+                  autoFocus
+                  value={phoneInput}
+                  onChange={(e) => {
+                    setPhoneInput(e.target.value.replace(/\D/g, '').slice(0, 10));
+                    if (error) setError('');
+                  }}
+                  placeholder="10-digit mobile number"
+                  className="flex-1 bg-white text-gray-900 text-sm font-bold px-3 py-2.5 focus:outline-none placeholder-gray-400"
+                  autoComplete="tel"
+                />
+              </div>
+              <p className="text-[10px] text-slate-400 font-semibold">
+                Must start with 6–9. Once saved, you will not be asked again.
+              </p>
+            </div>
+
+            {error && (
+              <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5 text-[11px] font-bold text-red-600">
+                <AlertCircle size={14} className="shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isLoading || phoneInput.length !== 10}
+              className="w-full bg-brand-blue hover:bg-brand-blue-dark disabled:opacity-50 text-white rounded-xl py-2.5 text-xs font-black uppercase tracking-wider transition-all shadow-sm cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              {isLoading ? (
+                <>
+                  <Loader size={13} className="animate-spin" />
+                  <span>Saving...</span>
+                </>
+              ) : (
+                <span>Save &amp; Continue</span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCancelAndSignOut}
+              className="w-full flex items-center justify-center gap-1 text-[10px] font-bold text-red-500 hover:text-red-700 hover:underline pt-1 cursor-pointer"
+            >
+              <LogOut size={11} />
+              <span>Log Out / Switch Account</span>
+            </button>
           </form>
-        </div>
+        )}
 
-        {/* Discrete Admin Link at Bottom */}
-        <div className="mt-5 pt-4 border-t border-gray-100 text-center">
-          <Link
-            to="/admin/login"
-            onClick={handleClose}
-            className="text-[10px] text-gray-400 hover:text-brand-blue font-bold uppercase tracking-wider transition-colors"
-          >
-            Are you an employee? Staff Login
-          </Link>
-        </div>
-
+        {step === 'google' && (
+          <div className="mt-5 pt-4 border-t border-gray-100 text-center">
+            <Link
+              to="/admin/login"
+              onClick={handleClose}
+              className="text-[10px] text-gray-400 hover:text-brand-blue font-bold uppercase tracking-wider transition-colors"
+            >
+              Are you an employee? Staff Login
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );

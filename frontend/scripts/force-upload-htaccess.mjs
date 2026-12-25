@@ -1,12 +1,11 @@
-// Force-upload .htaccess to the FTP server
+// LEGACY SCRIPT: Force-upload .htaccess to the FTP server (live frontend runs on Firebase Hosting).
 import { Client } from 'basic-ftp';
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
 import { createHash } from 'crypto';
+import { getFtpCredentials } from './ftp-env.mjs';
 
-const ftpHost = "ftpupload.net";
-const ftpUser = "if0_42168126";
-const ftpPass = "FpQLnmHHGj";
+const { host: ftpHost, user: ftpUser, password: ftpPass } = getFtpCredentials();
 const remotePath = "/kselectrical.in/htdocs";
 const cacheFile = resolve('.last_uploaded.json');
 
@@ -30,12 +29,11 @@ async function uploadHtaccess() {
     await client.uploadFrom(localFile, remoteFile);
     console.log(`✅ Successfully uploaded .htaccess to ${remoteFile}`);
 
-    // Update cache
     const content = readFileSync(localFile);
     const hash = createHash('md5').update(content).digest('hex').toUpperCase();
     let cache = {};
     if (existsSync(cacheFile)) {
-      try { cache = JSON.parse(readFileSync(cacheFile, 'utf8')); } catch(e) {}
+      try { cache = JSON.parse(readFileSync(cacheFile, 'utf8')); } catch {}
     }
     cache['.htaccess'] = hash;
     writeFileSync(cacheFile, JSON.stringify(cache, null, 2), 'utf8');

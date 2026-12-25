@@ -758,7 +758,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
                             Fix This Issue — Call Now
                           </a>
                           <a
-                            href={`https://wa.me/91${businessConfig.contacts[0]}?text=${encodeURIComponent(`Hi KS Electrical, mera ${serviceName} mein problem hai: "${symptom.title}". Kripya technician bhejein.`)}`}
+                            href={`https://wa.me/91${businessConfig.contacts[0]}?text=${encodeURIComponent(`Hi KS Electrical, I have an issue with my ${serviceName}: "${symptom.title}". Please send a technician.`)}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg px-4 py-2.5 text-xs font-black uppercase tracking-wide transition-all active:scale-95 shadow-sm"

@@ -11,55 +11,55 @@ interface Slide {
 
 const slides: Slide[] = [
   {
-    image: '/images/slider/slide_ac_service.jpg',
+    image: '/images/slider/slide_ac_service.webp',
     badge: '❄️ AC Service',
     title: 'High-Pressure Jet Wash AC Cleaning',
     description: 'Deep cleaning of cooling coils, drain pipes & outdoor units'
   },
   {
-    image: '/images/slider/gallery_ac_1.jpg',
+    image: '/images/slider/gallery_ac_1.webp',
     badge: '❄️ AC Repair',
     title: 'Outdoor AC Unit Servicing',
     description: 'Compressor & coil cleaning for improved cooling performance'
   },
   {
-    image: '/images/slider/slide_electrician.jpg',
+    image: '/images/slider/slide_electrician.webp',
     badge: '⚡ Electrician',
     title: 'Professional Electrical Wiring & Panel Work',
     description: 'MCB upgrades, short circuit fixes & new modular fittings'
   },
   {
-    image: '/images/slider/gallery_wiring_1.jpg',
+    image: '/images/slider/gallery_wiring_1.webp',
     badge: '⚡ Wiring',
     title: 'Complete Home Wiring Installation',
     description: 'PVC conduit wiring with proper earthing & circuit protection'
   },
   {
-    image: '/images/slider/gallery_washing_1.jpg',
+    image: '/images/slider/gallery_washing_1.webp',
     badge: '🌀 Washing Machine',
     title: 'Washing Machine Motor & Drum Repair',
     description: 'PCB diagnostics, drum bearing replacement & drain blockage fixes'
   },
   {
-    image: '/images/slider/gallery_ro_1.jpg',
+    image: '/images/slider/gallery_ro_1.webp',
     badge: '💧 RO Service',
     title: 'RO Water Purifier Complete Service',
     description: 'Filter replacement, membrane cleaning & TDS calibration'
   },
   {
-    image: '/images/slider/gallery_fridge_1.jpg',
+    image: '/images/slider/gallery_fridge_1.webp',
     badge: '🧊 Refrigerator',
     title: 'Refrigerator Gas Charging & Repair',
     description: 'Compressor relay, thermostat & R134a gas recharging service'
   },
   {
-    image: '/images/slider/gallery_geyser_1.jpg',
+    image: '/images/slider/gallery_geyser_1.webp',
     badge: '🔥 Geyser',
     title: 'Geyser Heating Element & Thermostat Service',
     description: 'Safe earthing check, leakage repair & heating element replacement'
   },
   {
-    image: '/images/slider/gallery_wiring_2.jpg',
+    image: '/images/slider/gallery_wiring_2.webp',
     badge: '⚡ Electrical',
     title: 'Switchboard & Junction Box Work',
     description: 'Modular switch fitting, MCB installation & safety upgrades'

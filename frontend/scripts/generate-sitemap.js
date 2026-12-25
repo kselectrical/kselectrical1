@@ -16,6 +16,7 @@ const staticRoutes = [
   '/contact',
   '/faq',
   '/reviews',
+  '/videos',
   '/blog',
   '/careers',
   '/privacy-policy',

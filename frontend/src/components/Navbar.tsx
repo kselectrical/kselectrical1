@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   Phone, MapPin, ChevronDown, ShoppingCart, User,
-  ShoppingBag, Menu, X, Home, Wrench, Calendar, ShieldCheck
+  ShoppingBag, Menu, X, Home, Wrench, Calendar, ShieldCheck, PlayCircle
 } from 'lucide-react';
 import type { BusinessConfig } from '../data';
 
@@ -128,6 +128,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className={`${location.pathname.startsWith('/shop') ? 'text-primary font-bold bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'} transition-colors px-2.5 py-1.5 rounded-md text-xs font-semibold`}
               >
                 Shop
+              </Link>
+              <Link
+                to="/videos"
+                className={`${location.pathname === '/videos' ? 'text-primary font-bold bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'} transition-colors px-2.5 py-1.5 rounded-md text-xs font-semibold`}
+              >
+                Videos
               </Link>
               <Link
                 to="/book"
@@ -322,6 +328,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <ShoppingBag size={20} />
                 <span>Shop</span>
+              </Link>
+              <Link
+                to="/videos"
+                onClick={closeMobileMenu}
+                className="flex w-full items-center gap-3 px-3 py-2 rounded-md text-sm font-medium hover:bg-accent/50 transition-colors"
+              >
+                <PlayCircle size={20} />
+                <span>Videos</span>
               </Link>
               <Link
                 to="/book"

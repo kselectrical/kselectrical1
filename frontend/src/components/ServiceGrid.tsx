@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
-  Star, Clock, Power, Wind, Lightbulb, Bell, Cpu, Tv, UserCheck, 
-  Droplets, Wrench, Settings, ShoppingCart, Plus, Minus, Percent, ShieldCheck, Check
+  Clock, Power, Wind, Lightbulb, Bell, Cpu, Tv, UserCheck, 
+  Droplets, Wrench, Settings, ShoppingCart, Plus, Minus, ShieldCheck, Check
 } from 'lucide-react';
 import type { TechnicalService, CartItem } from '../types';
-import { getAssetPath } from '../firebase';
+import { getAssetPath, getSmartServiceFallbackImage } from '../firebase';
 import { BrandModal } from './BrandModal';
 import { ServiceDetailsModal } from './ServiceDetailsModal';
 import { getServiceSlugById } from '../serviceCatalog';
@@ -18,29 +18,6 @@ interface ServiceGridProps {
   onRemoveFromCart: (serviceId: string, brand?: string) => void;
   onProceedToCheckout: () => void;
 }
-
-const mockDataCache = new Map<string, { reviews: number; bookings: string; originalPrice: number }>();
-
-const getStableMockData = (id: string, price: number) => {
-  const cacheKey = `${id}_${price}`;
-  const cached = mockDataCache.get(cacheKey);
-  if (cached) return cached;
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) {
-    hash = (hash << 5) - hash + id.charCodeAt(i);
-    hash |= 0;
-  }
-  const code = Math.abs(hash);
-  const reviews = (code % 250) + 45;
-  const bookingsVal = ((code * 3) % 4500) + 400;
-  const bookings = bookingsVal >= 1000 ? `${(bookingsVal / 1000).toFixed(1)}K` : `${bookingsVal}`;
-  const markupPercent = 1.25 + ((code % 4) * 0.05);
-  let originalPrice = Math.round((price * markupPercent) / 10) * 10;
-  if (originalPrice <= price) originalPrice = price + 99;
-  const res = { reviews, bookings, originalPrice };
-  mockDataCache.set(cacheKey, res);
-  return res;
-};
 
 export const ServiceGrid: React.FC<ServiceGridProps> = ({
   services,
@@ -123,7 +100,8 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
       // Subcategories
       case 'service': return <Droplets size={18} className="text-blue-600" />;
       case 'repair & gas refill': return <Wrench size={18} className="text-orange-500" />;
-      case 'installation/uninstallation': return <Settings size={18} className="text-purple-600" />;
+      case 'installation/uninstallation':
+      case 'installation / uninstallation': return <Settings size={18} className="text-purple-600" />;
       case 'switch & socket': return <Power size={18} className="text-indigo-600" />;
       case 'fan': return <Wind size={18} className="text-cyan-500" />;
       case 'light': return <Lightbulb size={18} className="text-amber-500" />;
@@ -212,12 +190,10 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
                   {groupServices.map((service) => {
                     const qtyInCart = cartQtyMap[service.id] || 0;
                     const itemKey = cartFirstKeyMap[service.id] || null;
-                    const mockData = getStableMockData(service.id, service.price);
                     const serviceDetailUrl = `/services/${getServiceSlugById(service.id) || service.id}`;
-
-                    // Dynamic Tag determination
-                    const isPackage = service.price >= 790 || service.name.toLowerCase().includes('complete') || service.name.toLowerCase().includes('wiring');
-                    const hasDiscount = service.price >= 290;
+                    const priceLabel = service.id === 'elec-wiring'
+                      ? `Starts at ₹${service.price} / 5m`
+                      : `₹${service.price.toLocaleString('en-IN')}`;
 
                     return (
                       <div 
@@ -229,48 +205,29 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
                           to={serviceDetailUrl}
                           className="flex-1 text-left pr-2 space-y-2 block cursor-pointer group/title"
                         >
-                          
-                          {/* Offer tags & Package tags */}
-                          <div className="flex items-center space-x-2 select-none">
-                            {isPackage && (
-                              <span className="bg-emerald-650 text-white font-black text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full shadow-sm scale-95 origin-left">
-                                PACKAGE
-                              </span>
-                            )}
-                            {hasDiscount && (
-                              <span className="text-green-600 font-extrabold text-[10px] tracking-wide flex items-center">
-                                <Percent size={10} className="mr-0.5" />
-                                10% OFF
-                              </span>
-                            )}
-                          </div>
-
                           <h3 className="font-extrabold text-gray-900 group-hover/title:text-brand-orange text-sm md:text-base leading-tight transition-colors">
                             {service.name}
                           </h3>
-                          
-                          {/* Rating Row */}
-                          <div className="flex items-center space-x-1.5 text-xs text-gray-500 font-semibold select-none">
-                            <div className="flex items-center text-yellow-500">
-                              <Star size={11} fill="currentColor" />
-                            </div>
-                            <span>{service.rating.split(' ')[0]} ({mockData.reviews} reviews)</span>
-                            <span className="text-gray-300">•</span>
-                            <span className="text-gray-400 font-medium text-[10px]">{mockData.bookings} bookings near you</span>
-                          </div>
 
-                          {/* Price & Duration */}
-                          <div className="flex items-center space-x-2 text-xs md:text-sm font-extrabold text-gray-900 select-none">
-                            <span className="line-through text-gray-400 font-normal text-xs mr-1">₹{mockData.originalPrice}</span>
-                            <span className="text-brand-orange font-black">₹{service.price}</span>
+                          {/* Honest Price, Duration & Warranty */}
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs md:text-sm font-extrabold text-gray-900 select-none">
+                            <span className="text-brand-orange font-black">{priceLabel}</span>
                             <span className="text-gray-300 font-normal">•</span>
-                            <span className="text-gray-505 font-medium flex items-center">
+                            <span className="text-gray-600 font-medium flex items-center">
                               <Clock size={11} className="mr-1 text-brand-orange" />
                               {service.duration}
                             </span>
+                            {service.warranty && (
+                              <>
+                                <span className="text-gray-300 font-normal">•</span>
+                                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                  {service.warranty}
+                                </span>
+                              </>
+                            )}
                           </div>
 
-                          {/* Description */}
+                          {/* Honest Description */}
                           <p className="text-gray-500 text-xs leading-relaxed font-semibold max-w-md">
                             {service.description}
                           </p>
@@ -297,7 +254,7 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
                               onError={(e) => {
                                 const target = e.currentTarget;
                                 target.onerror = null;
-                                target.src = `https://placehold.co/112x112/f1f5f9/94a3b8?text=${encodeURIComponent(service.name.split(' ')[0])}`;
+                                target.src = getAssetPath(getSmartServiceFallbackImage(service.name, service.category));
                               }}
                               className="w-full h-full object-cover group-hover/img:scale-110 transition-transform duration-300"
                             />
@@ -349,18 +306,18 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
         {/* Right Column (lg:col-span-3): Sticky Sidebar for Cart & Trust Badges */}
         <div className="lg:col-span-3 sticky top-24 space-y-4">
           
-          {/* Discount / Coupon Box */}
-          <div className="bg-emerald-50/60 border border-emerald-100 rounded-2xl p-3.5 flex items-center space-x-3 text-left font-sans select-none">
-            <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-650 shrink-0 shadow-sm border border-emerald-200">
-              <Percent size={14} className="animate-spin-slow" />
+          {/* Transparent Pricing Notice */}
+          <div className="bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 flex items-center space-x-3 text-left font-sans select-none">
+            <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-brand-blue shrink-0 shadow-sm border border-blue-200">
+              <ShieldCheck size={14} />
             </div>
             <div className="flex-1">
-              <h4 className="text-xs font-bold text-gray-900 leading-tight">Get visitation fee off</h4>
-              <p className="text-[10px] text-gray-500 font-semibold mt-0.5">On orders above ₹499. Applied on checkout.</p>
+              <h4 className="text-xs font-bold text-gray-900 leading-tight">Inspection Adjusted on Repair</h4>
+              <p className="text-[10px] text-gray-500 font-semibold mt-0.5">Check-up fee is adjusted in your final bill if you proceed with repair. Parts &amp; gas are extra.</p>
             </div>
           </div>
 
-          {/* UC Promise Widget */}
+          {/* KS Promise Widget */}
           <div className="ui-card p-5 space-y-4 text-left font-sans select-none">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <h3 className="font-extrabold text-gray-900 text-sm">KS Promise</h3>
@@ -371,25 +328,25 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
             <div className="space-y-2.5 text-xs text-gray-655 font-bold">
               <div className="flex items-start space-x-2">
                 <Check size={13} className="text-green-500 mt-0.5 shrink-0" />
-                <span>Verified Professionals only</span>
+                <span>Verified local technicians</span>
               </div>
               <div className="flex items-start space-x-2">
                 <Check size={13} className="text-green-500 mt-0.5 shrink-0" />
-                <span>Hassle Free Doorstep Booking</span>
+                <span>Customer approval before extra parts</span>
               </div>
               <div className="flex items-start space-x-2">
                 <Check size={13} className="text-green-500 mt-0.5 shrink-0" />
-                <span>Transparent upfront pricing</span>
+                <span>Transparent upfront rate card</span>
               </div>
             </div>
             
-            {/* Assured seal visual */}
+            {/* Warranty Note */}
             <div className="pt-3 border-t border-gray-100 flex items-center space-x-2.5">
-              <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center border border-yellow-200 text-yellow-600 text-[10px] font-bold shrink-0">
-                ⭐ 100%
+              <div className="w-9 h-9 rounded-full overflow-hidden bg-emerald-50 flex items-center justify-center border border-emerald-200 text-emerald-700 text-[10px] font-black shrink-0">
+                30d
               </div>
-              <div className="text-[10px] text-gray-400 leading-tight font-medium">
-                Our technicians are strictly trained with 300+ hours in domestic repairs.
+              <div className="text-[10px] text-gray-500 leading-tight font-medium">
+                Written post-service warranty on eligible repairs and genuine spare parts.
               </div>
             </div>
           </div>
@@ -459,17 +416,9 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
                     <span>Cart Subtotal</span>
                     <span>₹{cartSubtotal}</span>
                   </div>
-                  
-                  {/* Delivery / Visitation Fee discount promo */}
-                  {cartSubtotal >= 499 && (
-                    <div className="flex justify-between text-[11px] text-green-600 font-bold">
-                      <span>Visitation Fee Discount</span>
-                      <span>Free</span>
-                    </div>
-                  )}
 
                   <div className="flex justify-between text-sm text-gray-900 font-black pt-1 border-t border-dashed border-gray-200">
-                    <span>Total Estimate</span>
+                    <span>Estimated Total</span>
                     <span className="text-brand-orange">₹{cartSubtotal}</span>
                   </div>
                 </div>

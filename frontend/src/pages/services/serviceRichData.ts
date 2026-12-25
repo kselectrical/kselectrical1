@@ -113,7 +113,7 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
     h1: 'Precision Split & Window AC Installation in Greater Noida West',
     simpleExplanation: 'Improper AC installation is the number one cause of gas leaks, high electricity bills, and early compressor failure. Our certified installation team ensures heavy-duty wall mounting, leak-proof copper flare joints, nitrogen vacuuming, and proper outdoor bracket stabilization in high-rise apartments.',
     detailedOverview: 'Installing an air conditioner in modern high-rise apartments across Noida Extension requires specialized equipment like diamond core cutters for clean wall holes, digital manifold gauges for gas pressure checks, and heavy-gauge copper pipe insulation. We strictly follow manufacturer torque guidelines and safety standards to protect your wall structure and appliance warranty.',
-    startingPrice: 1199,
+    startingPrice: 1299,
     warrantyPeriod: '30 Days Doorstep Installation Warranty',
     commonProblems: [
       { title: 'Vibration & Wall Damage', symptom: 'Loud shaking sound when outdoor compressor turns ON.', solution: 'We install heavy-gauge powder-coated iron brackets with anti-vibration rubber dampers.' },
@@ -159,7 +159,7 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
     h1: '100% Pure AC Gas Refill & Nitrogen Leak Repair in Greater Noida West',
     simpleExplanation: 'If your air conditioner is running continuously but not cooling the room, low refrigerant gas level is the primary cause. We perform high-pressure Nitrogen leak testing, repair copper pipe leaks, and refill pure virgin R32, R410A, or R22 gas to restore factory cooling.',
     detailedOverview: 'Refrigerant gas in a sealed AC system does not deplete naturally unless there is a pinhole leak in the evaporator copper coil, condenser line, or brass flare nuts. Refilling gas without fixing the leak leads to repeated gas loss within days. At KS Electrical, our process always combines nitrogen leak detection, silver brazing leak seal, vacuuming, and digital weight-scale gas charging.',
-    startingPrice: 1499,
+    startingPrice: 2799,
     warrantyPeriod: '30 Days Gas Leak Warranty',
     commonProblems: [
       { title: 'AC Not Cooling At All', symptom: 'Warm air coming from indoor unit while outdoor compressor is running.', solution: 'Pressure gauge check and complete refrigerant gas charging.' },
@@ -239,7 +239,7 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
     h1: 'Fast Doorstep Ceiling, BLDC & Exhaust Fan Repair in Greater Noida West',
     simpleExplanation: 'Ceiling fans, BLDC smart fans, and kitchen exhaust fans are essential for daily comfort. If your fan is spinning slowly, making humming noise, wobble shaking, or not starting at all, our local electricians fix capacitors, bearings, regulators, and BLDC drive PCBs at your doorstep.',
     detailedOverview: 'Fan failures occur due to worn-out bearings, dried capacitors, regulator short circuits, or BLDC electronic motor drive circuit faults. We carry heavy-duty bearings, genuine Havells/Orient/Crompton capacitors, and BLDC drive testers to restore silent high-speed rotation.',
-    startingPrice: 199,
+    startingPrice: 149,
     warrantyPeriod: '30 Days Repair Warranty',
     commonProblems: [
       { title: 'Fan Spinning Very Slowly', symptom: 'Fan moves at low speed even at regulator setting 5.', solution: 'Capacitor testing and replacement with high-grade 2.25/2.5 MFD capacitor.' },
@@ -279,7 +279,7 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
     h1: 'Safe MCB, RCCB & Distribution Box Upgrade in Greater Noida West',
     simpleExplanation: 'Frequent MCB tripping, burning smells near the main DB box, or electric shock hazards require immediate professional attention. We install certified Havells, Schneider, and Legrand MCBs, RCCBs, and isolators to protect your high-rise flat from electrical fires and appliance damage.',
     detailedOverview: 'High-power appliances like 2-ton inverter ACs, 25L geysers, induction cooktops, and microwave ovens place heavy load on main distribution boards. Old or sub-standard miniature circuit breakers overheat, trip repeatedly, or fail to trip during short circuits. We calculate total connected load, balance 3-phase lines, and install fire-retardant DB boxes with proper grounding.',
-    startingPrice: 349,
+    startingPrice: 169,
     warrantyPeriod: '30 Days Safety Warranty',
     commonProblems: [
       { title: 'Main MCB Keeps Tripping', symptom: 'Breaker drops as soon as AC or geyser is switched ON.', solution: 'Load calculation, short-circuit diagnostic, and upgrading to correct B/C curve MCB.' },
@@ -358,7 +358,7 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
     h1: 'Doorstep Washing Machine Repair (Front & Top Load) in Greater Noida West',
     simpleExplanation: 'A broken washing machine disrupts daily laundry routines. Whether you own a Fully Automatic Front Load, Top Load, or Semi-Automatic washing machine, our expert appliance technicians diagnose drum noise, drainage blockages, spin failure, PCB errors, and water inlet valve faults at your doorstep.',
     detailedOverview: 'Modern washing machines from LG, Samsung, Whirlpool, Bosch, and IFB use direct drive motors, electronic PCB control boards, and suspension damper springs. Hard water scale buildup in Greater Noida West frequently damages inlet valves and drain pumps. We carry genuine drive belts, inlet valves, drain motors, door seals, and capacitors for on-the-spot repair.',
-    startingPrice: 299,
+    startingPrice: 249,
     warrantyPeriod: '30 Days Repair Warranty',
     commonProblems: [
       { title: 'Washing Machine Not Spinning / Drying', symptom: 'Wash cycle runs but clothes remain soaking wet.', solution: 'Spin motor capacitor, drive belt, or door safety switch replacement.' },
@@ -435,7 +435,7 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
     h1: 'Doorstep Refrigerator Repair & Gas Refill in Greater Noida West',
     simpleExplanation: 'A malfunctioning refrigerator can spoil food and milk within hours. Our certified cooling technicians fix Single Door, Double Door, Inverter, and Side-by-Side refrigerators from LG, Samsung, Whirlpool, Godrej, and Haier at your doorstep.',
     detailedOverview: 'Fridge cooling problems stem from compressor relay failure, thermostat sensor fault, defrost heater breakdown, or refrigerant gas leakage. In frost-free refrigerators, a burnt defrost timer or choke capillary stops cold air circulation into the fresh food compartment. We carry relay starters, overload protectors, copper capillaries, thermostats, and R600a/R134a gas cylinders.',
-    startingPrice: 299,
+    startingPrice: 249,
     warrantyPeriod: '30 Days Repair Warranty',
     commonProblems: [
       { title: 'Freezer Cold but Fridge Section Warm', symptom: 'Ice forms in freezer, but bottom cabinet stays warm.', solution: 'Defrost sensor, heater, or fan motor replacement.' },
@@ -509,7 +509,7 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
     h1: 'Professional LED Panel Light & Decorative Fitting in Greater Noida West',
     simpleExplanation: 'Proper lighting enhances home aesthetics. Our licensed electricians install LED conceal panel lights, COB spot lights, false ceiling LED strip profiles, decorative chandeliers, wall sconces, and outdoor balcony lights with neat concealed wiring across Greater Noida West.',
     detailedOverview: 'Modern false ceiling lighting requires precise hole cutting, transformer driver matching, and phase line balancing to prevent LED flickering. We install heat-resistant LED drivers, secure heavy chandeliers with anchor fasteners, and fix flickering panel lights safely.',
-    startingPrice: 149,
+    startingPrice: 79,
     warrantyPeriod: '30 Days Workmanship Warranty',
     commonProblems: [
       { title: 'LED Panel Light Flickering', symptom: 'Ceiling light blinks continuously or dims randomly.', solution: 'Replacing burnt LED driver choke or loose connector.' },

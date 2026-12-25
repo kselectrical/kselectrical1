@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, Star, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { Phone, Mail, MapPin, Star, ShieldCheck, ShoppingBag, Wrench } from 'lucide-react';
 import { servicesData } from '../data';
 import type { BusinessConfig } from '../data';
 import { getServiceSlugById } from '../serviceCatalog';
@@ -26,7 +26,7 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
         <div className="border-b border-slate-800/80 pb-8 mb-8 text-left space-y-4">
           <div className="flex items-center space-x-2 mb-4">
             <span className="w-2 h-2 rounded-full bg-brand-orange animate-pulse" />
-            <h5 className="text-white font-black uppercase tracking-wider text-xs">Our Services (हमारी सेवाएँ)</h5>
+            <h5 className="text-white font-black uppercase tracking-wider text-xs">Our Services</h5>
           </div>
           <div id="footer-services-list" className="bg-slate-900/20 border border-slate-800/70 rounded-[20px] p-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6 text-[10px] leading-relaxed font-semibold shadow-soft">
             {categories.map((catName) => {
@@ -101,43 +101,43 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
           {/* Column 2: Quick Links */}
           <div className="space-y-4">
             <h4 className="text-white font-black text-xs uppercase tracking-wider border-b border-slate-800 pb-2">
-              Quick Links (त्वरित लिंक्स)
+              Quick Links
             </h4>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-xs font-semibold">
               <li>
                 <Link to="/" className="text-slate-400 hover:text-white transition-colors hover:underline flex items-center">
                   <span className="w-1.5 h-1.5 bg-brand-orange rounded-full mr-2" />
-                  <span>Home (होम)</span>
+                  <span>Home</span>
                 </Link>
               </li>
               <li>
                 <Link to="/emergency-electrician" className="text-red-400 font-bold hover:text-white transition-colors hover:underline flex items-center">
                   <span className="w-1.5 h-1.5 bg-red-500 rounded-full mr-2 animate-ping" />
-                  <span>24x7 Emergency Electrician (इमरजेंसी इलेक्ट्रीशियन)</span>
+                  <span>24x7 Emergency Electrician</span>
                 </Link>
               </li>
               <li>
                 <Link to="/book" className="text-emerald-400 font-bold hover:text-white transition-colors hover:underline flex items-center">
                   <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full mr-2 animate-pulse" />
-                  <span>Book Service (सर्विस बुकिंग)</span>
+                  <span>Book Service</span>
                 </Link>
               </li>
               <li>
                 <Link to="/we-serve" className="text-blue-400 font-bold hover:text-white transition-colors hover:underline flex items-center">
                   <span className="w-1.5 h-1.5 bg-blue-400 rounded-full mr-2" />
-                  <span>We Serve Areas (सर्विस एरिया)</span>
+                  <span>We Serve Areas</span>
                 </Link>
               </li>
               <li>
                 <Link to="/services" className="text-slate-400 hover:text-white transition-colors hover:underline flex items-center">
                   <span className="w-1.5 h-1.5 bg-brand-orange rounded-full mr-2" />
-                  <span>Our Services (सेवाएं)</span>
+                  <span>Our Services</span>
                 </Link>
               </li>
               <li>
                 <Link to="/ac-on-rent" className="text-slate-400 hover:text-white transition-colors hover:underline flex items-center">
                   <span className="w-1.5 h-1.5 bg-brand-orange rounded-full mr-2" />
-                  <span>AC on Rent (एसी किराए पर)</span>
+                  <span>AC on Rent</span>
                 </Link>
               </li>
               <li>
@@ -149,7 +149,7 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
               <li>
                 <Link to="/about" className="text-slate-400 hover:text-white transition-colors hover:underline flex items-center">
                   <span className="w-1.5 h-1.5 bg-brand-orange rounded-full mr-2" />
-                  <span>About Us (हमारे बारे में)</span>
+                  <span>About Us</span>
                 </Link>
               </li>
               <li>
@@ -161,31 +161,46 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
               <li>
                 <Link to="/reviews" className="text-slate-400 hover:text-white transition-colors hover:underline flex items-center">
                   <span className="w-1.5 h-1.5 bg-brand-orange rounded-full mr-2" />
-                  <span>Reviews (समीक्षाएं)</span>
+                  <span>Reviews</span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/videos" className="text-slate-400 hover:text-white transition-colors hover:underline flex items-center">
+                  <span className="w-1.5 h-1.5 bg-red-500 rounded-full mr-2" />
+                  <span>Videos</span>
                 </Link>
               </li>
               <li>
                 <Link to="/faq" className="text-slate-400 hover:text-white transition-colors hover:underline flex items-center">
                   <span className="w-1.5 h-1.5 bg-brand-orange rounded-full mr-2" />
-                  <span>FAQs (सामान्य प्रश्न)</span>
+                  <span>FAQs</span>
                 </Link>
               </li>
               <li>
                 <Link to="/privacy-policy" className="text-slate-400 hover:text-white transition-colors hover:underline flex items-center">
                   <span className="w-1.5 h-1.5 bg-brand-orange rounded-full mr-2" />
-                  <span>Privacy (गोपनीयता)</span>
+                  <span>Privacy Policy</span>
                 </Link>
               </li>
               <li>
                 <Link to="/terms-and-cond" className="text-slate-400 hover:text-white transition-colors hover:underline flex items-center">
                   <span className="w-1.5 h-1.5 bg-brand-orange rounded-full mr-2" />
-                  <span>Terms (नियम व शर्तें)</span>
+                  <span>Terms &amp; Conditions</span>
                 </Link>
               </li>
               <li>
                 <Link to="/admin" className="text-amber-400 font-bold hover:text-amber-300 transition-colors hover:underline flex items-center">
                   <span className="w-1.5 h-1.5 bg-amber-400 rounded-full mr-2 animate-pulse" />
-                  <span>Staff & Admin Portal (एडमिन पोर्टल)</span>
+                  <span>Staff &amp; Admin Portal</span>
+                </Link>
+              </li>
+              <li className="sm:col-span-2 pt-2">
+                <Link
+                  to="/careers"
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-brand-orange/15 hover:bg-brand-orange border border-brand-orange/40 text-brand-orange hover:text-white text-xs font-black transition-all duration-200 shadow-sm active:scale-95"
+                >
+                  <Wrench size={14} />
+                  <span>Join as Technician</span>
                 </Link>
               </li>
             </ul>
@@ -267,10 +282,42 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
                   className="inline-flex items-center justify-center space-x-2 bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 py-2.5 rounded-2xl text-xs font-black transition-all duration-200 shadow-lg hover:shadow-card-hover active:scale-95 cursor-pointer w-full sm:w-auto z-10"
                 >
                   <ShoppingBag size={14} fill="currentColor" />
-                  <span>Visit Shop (शॉप स्टोर खोलें)</span>
+                  <span>Visit Shop</span>
                 </Link>
               </div>
               
+              <div className="pt-3 border-t border-slate-800/40 text-left space-y-2">
+                <span className="text-[9px] text-slate-400 font-black uppercase tracking-wider block">
+                  Follow Official Pages:
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href="https://www.youtube.com/@kselectricalandacservices"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="KS Electrical & AC Services on YouTube"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-600/15 hover:bg-red-600 border border-red-500/30 text-red-400 hover:text-white text-[11px] font-bold transition-colors"
+                  >
+                    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true">
+                      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                    </svg>
+                    <span>YouTube</span>
+                  </a>
+                  <a
+                    href="https://www.facebook.com/share/1P3kESXTp8/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="KS Electrical & AC Services on Facebook"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600/15 hover:bg-blue-600 border border-blue-500/30 text-blue-400 hover:text-white text-[11px] font-bold transition-colors"
+                  >
+                    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true">
+                      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                    </svg>
+                    <span>Facebook</span>
+                  </a>
+                </div>
+              </div>
+
               <div className="pt-3 border-t border-slate-800/40 text-left space-y-1">
                 <span className="text-[9px] text-brand-orange font-black uppercase tracking-wider block">
                   Our Top Service Areas &amp; Societies:

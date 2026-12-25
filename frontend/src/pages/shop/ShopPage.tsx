@@ -10,7 +10,7 @@ interface ShopPageProps {
 }
 
 const CATEGORIES: { value: ProductCategory | 'All'; label: string; emoji: string }[] = [
-  { value: 'All',           label: 'सभी Products',   emoji: '🛒' },
+  { value: 'All',           label: 'All Products',    emoji: '🛒' },
   { value: 'Electrical',    label: 'Electrical',     emoji: '⚡' },
   { value: 'Lighting',      label: 'Lighting',       emoji: '💡' },
   { value: 'AC Parts',      label: 'AC Parts',       emoji: '❄️' },
@@ -133,7 +133,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({ isLoggedIn }) => {
         {loading && (
           <div className="flex flex-col items-center justify-center py-20 text-gray-400">
             <Loader size={32} className="animate-spin mb-3 text-blue-400" />
-            <p className="text-sm">Products load हो रहे हैं...</p>
+            <p className="text-sm">Loading products...</p>
           </div>
         )}
 

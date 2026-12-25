@@ -267,14 +267,19 @@ export const Customers: React.FC<CustomersProps> = ({
                         </span>
                       </td>
 
-                      {/* Contact */}
-                      <td className="px-6 py-4 align-top min-w-[170px]">
+                      {/* Contact (Admin-only private view: phone + email) */}
+                      <td className="px-6 py-4 align-top min-w-[180px]">
                         <a
                           href={`tel:${c.phone}`}
                           className="text-xs font-black text-blue-600 block hover:underline"
                         >
                           📞 +91 {c.phone}
                         </a>
+                        {c.email && (
+                          <span className="text-[10px] text-slate-500 font-semibold block truncate max-w-[190px] mt-0.5" title={c.email}>
+                            ✉️ {c.email}
+                          </span>
+                        )}
                         <div className="flex items-center gap-2 mt-1">
                           <a
                             href={`https://wa.me/91${cleanPhone(c.phone)}?text=${encodeURIComponent(`नमस्ते ${c.name || ''}, KS Electrical & AC Services से संपर्क कर रहे हैं।`)}`}
@@ -386,6 +391,9 @@ export const Customers: React.FC<CustomersProps> = ({
                 <div>
                   <h3 className="text-base font-black text-slate-900">{selectedCustomer.name || 'Customer'}</h3>
                   <p className="text-xs text-blue-600 font-bold">📞 +91 {selectedCustomer.phone}</p>
+                  {selectedCustomer.email && (
+                    <p className="text-[11px] text-slate-500 font-semibold">✉️ {selectedCustomer.email}</p>
+                  )}
                 </div>
               </div>
               <button

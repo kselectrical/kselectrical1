@@ -21,7 +21,7 @@ const EMERGENCY_SERVICES: EmergencyTypeOption[] = [
   {
     id: 'power-failure',
     title: 'Complete Power Failure & Blackout',
-    hindiTitle: 'पूरे घर का पावर कट / ब्लैकआउट',
+    hindiTitle: 'Full Home Blackout & Phase Check',
     description: 'Total electricity loss in flat or house while neighbors have power. Quick meter & DB phase check.',
     icon: <Power size={26} className="text-amber-500" />,
     urgency: 'CRITICAL'
@@ -29,7 +29,7 @@ const EMERGENCY_SERVICES: EmergencyTypeOption[] = [
   {
     id: 'short-circuit',
     title: 'Short Circuit & Burning Wire Smell',
-    hindiTitle: 'शॉर्ट सर्किट और जलने की बदबू',
+    hindiTitle: 'Immediate Fault Isolation & Safety Fix',
     description: 'Sparks, smoke, or burning plastic odor coming from switchboards, sockets, or main lines.',
     icon: <Flame size={26} className="text-red-500 animate-pulse" />,
     urgency: 'CRITICAL'
@@ -37,7 +37,7 @@ const EMERGENCY_SERVICES: EmergencyTypeOption[] = [
   {
     id: 'mcb-tripping',
     title: 'MCB / ELCB Constant Tripping',
-    hindiTitle: 'MCB बार-बार ट्रिप होना',
+    hindiTitle: 'Earth Fault & Overload Repair',
     description: 'Main breaker trips immediately when switched ON due to hidden neutral ground fault or overload.',
     icon: <Zap size={26} className="text-yellow-500" />,
     urgency: 'HIGH'
@@ -45,7 +45,7 @@ const EMERGENCY_SERVICES: EmergencyTypeOption[] = [
   {
     id: 'hazard-sparking',
     title: 'Fire Hazard & Sparking Switchboard',
-    hindiTitle: 'चिंगारी और स्विचबोर्ड में स्पार्किंग',
+    hindiTitle: 'Urgent Switchboard & Socket Repair',
     description: 'Heavy sparking behind AC switches, water heater sockets, or main distribution breaker panel.',
     icon: <ShieldAlert size={26} className="text-orange-500" />,
     urgency: 'CRITICAL'
@@ -53,7 +53,7 @@ const EMERGENCY_SERVICES: EmergencyTypeOption[] = [
   {
     id: 'night-emergency',
     title: 'Midnight 24x7 Night Emergency Visit',
-    hindiTitle: 'रात 10 बजे से 24x7 ऑन-कॉल सर्विस',
+    hindiTitle: 'On-Call Night Dispatch (10 PM – 6 AM)',
     description: 'Urgent electrician dispatch between 10 PM to 6 AM for power restored before morning.',
     icon: <Clock size={26} className="text-blue-500" />,
     urgency: 'HIGH'
@@ -61,7 +61,7 @@ const EMERGENCY_SERVICES: EmergencyTypeOption[] = [
   {
     id: 'db-box-failure',
     title: 'Main Meter & DB Box Overload',
-    hindiTitle: 'मेन मीटर और डिस्ट्रीब्यूशन बॉक्स ब्रेकडाउन',
+    hindiTitle: 'Breaker Panel & Busbar Repair',
     description: 'Melting copper busbars, burnt main neutral lines, or tripped RCCB in high-rise apartments.',
     icon: <AlertTriangle size={26} className="text-red-500" />,
     urgency: 'CRITICAL'
@@ -106,6 +106,15 @@ export const EmergencyElectricianPage: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successBookingId, setSuccessBookingId] = useState<string | null>(null);
+  const [confirmedEmergency, setConfirmedEmergency] = useState<{
+    id: string;
+    name: string;
+    service: string;
+    address: string;
+    area: string;
+    time: string;
+    optionalWaUrl: string;
+  } | null>(null);
   const [submitError, setSubmitError] = useState<string>('');
   const [fallbackWaUrl, setFallbackWaUrl] = useState<string>('');
 
@@ -159,11 +168,18 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
       });
 
       setSuccessBookingId(saved.id);
-      const waUrl = buildEmergencyWaUrl(emergencyTitle, saved.id);
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      setConfirmedEmergency({
+        id: saved.id,
+        name: saved.customerName,
+        service: emergencyTitle,
+        address: saved.address,
+        area: saved.selectedLocation,
+        time: saved.dateTime,
+        optionalWaUrl: buildEmergencyWaUrl(emergencyTitle, saved.id),
+      });
     } catch (err) {
       console.error("Emergency booking failed", err);
-      setSubmitError('बुकिंग सर्वर पर सेव नहीं हो सकी। बिना समय गंवाए नीचे WhatsApp या कॉल बटन से तुरंत संपर्क करें।');
+      setSubmitError('Could not save your booking right now. Please contact us immediately via Call or WhatsApp below.');
       setFallbackWaUrl(buildEmergencyWaUrl(emergencyTitle));
     } finally {
       setIsSubmitting(false);
@@ -380,28 +396,71 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
             </div>
 
             {successBookingId ? (
-              <div className="p-8 bg-emerald-950/60 border border-emerald-500/40 rounded-2xl text-center space-y-4">
+              <div className="p-6 sm:p-8 bg-emerald-950/60 border border-emerald-500/40 rounded-2xl text-center space-y-4">
                 <CheckCircle2 size={48} className="text-emerald-400 mx-auto" />
-                <h3 className="text-xl font-bold text-white">Emergency Request Received #{successBookingId}</h3>
-                <p className="text-slate-300 text-xs max-w-md mx-auto">
-                  Our emergency dispatch manager is calling your phone now. Nearest technician dispatched to your location.
-                </p>
-
-                <div className="bg-amber-950/70 border border-amber-500/50 rounded-xl p-4 text-left space-y-1.5 max-w-md mx-auto">
-                  <div className="flex items-center gap-1.5 text-amber-400 font-black text-xs uppercase">
-                    <span>⚠️</span>
-                    <span>ज़रूरी सूचना / Price Confirmation Notice</span>
-                  </div>
-                  <p className="text-xs font-bold text-amber-200 leading-snug">
-                    🇮🇳 <strong>कन्फर्म प्राइस फोन करके पता कर लें:</strong> कृपया काम शुरू होने से पहले कॉल (+91 75000 12911) पर फाइनल इमरजेंसी चार्ज जरूर कन्फर्म कर लें।
-                  </p>
-                  <p className="text-[11px] font-medium text-slate-300 leading-snug">
-                    🌐 <strong>Please confirm final price over phone:</strong> Verify final charges with the technician based on on-site inspection before work starts.
+                <div className="space-y-1.5">
+                  <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-mono font-bold">
+                    Booking ID: {successBookingId}
+                  </span>
+                  <h3 className="text-2xl font-black text-white">Booking Confirmed!</h3>
+                  <p className="text-emerald-200 text-sm font-bold max-w-md mx-auto">
+                    Our team will call you shortly and dispatch the nearest emergency technician.
                   </p>
                 </div>
+
+                {confirmedEmergency && (
+                  <div className="bg-slate-900/90 border border-slate-700 rounded-xl p-4 text-left text-xs space-y-2 max-w-md mx-auto">
+                    <div className="flex justify-between gap-2 border-b border-slate-800 pb-1.5">
+                      <span className="text-slate-400 font-semibold">Name:</span>
+                      <span className="text-white font-bold text-right">{confirmedEmergency.name}</span>
+                    </div>
+                    <div className="flex justify-between gap-2 border-b border-slate-800 pb-1.5">
+                      <span className="text-slate-400 font-semibold">Service:</span>
+                      <span className="text-red-300 font-bold text-right">{confirmedEmergency.service}</span>
+                    </div>
+                    <div className="flex justify-between gap-2 border-b border-slate-800 pb-1.5">
+                      <span className="text-slate-400 font-semibold shrink-0">Address:</span>
+                      <span className="text-white font-bold text-right">{confirmedEmergency.address} ({confirmedEmergency.area})</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-400 font-semibold">Time:</span>
+                      <span className="text-amber-300 font-bold text-right">{confirmedEmergency.time}</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="pt-1 space-y-2">
+                  <p className="text-[11px] font-bold text-slate-300">
+                    Need to speak right away? Call or WhatsApp us
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <a
+                      href={`tel:+91${primaryPhone || '7500012911'}`}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors"
+                    >
+                      <PhoneCall size={13} />
+                      <span>Call (+91 {primaryPhone || '7500012911'})</span>
+                    </a>
+                    {confirmedEmergency?.optionalWaUrl && (
+                      <a
+                        href={confirmedEmergency.optionalWaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-400/40 text-emerald-300 text-xs font-bold transition-colors"
+                      >
+                        <MessageSquare size={13} />
+                        <span>WhatsApp (Optional)</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+
                 <button
-                  onClick={() => setSuccessBookingId(null)}
-                  className="px-6 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold"
+                  onClick={() => {
+                    setSuccessBookingId(null);
+                    setConfirmedEmergency(null);
+                  }}
+                  className="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold cursor-pointer"
                 >
                   Submit Another Request
                 </button>
@@ -413,7 +472,7 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
                   {/* Name */}
                   <div className="space-y-1.5">
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-300">
-                      Your Name (आपका नाम) *
+                      Your Name *
                     </label>
                     <input
                       type="text"
@@ -428,7 +487,7 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
                   {/* Phone */}
                   <div className="space-y-1.5">
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-300">
-                      Mobile Number (मोबाइल नंबर) *
+                      Mobile Number *
                     </label>
                     <input
                       type="tel"

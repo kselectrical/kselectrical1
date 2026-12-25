@@ -3,11 +3,11 @@ import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { BookingForm } from '../components/BookingForm';
 import { Breadcrumbs } from '../components/Breadcrumbs';
-import { MessageCircle, Phone, ChevronDown, ChevronUp, Zap, AlertCircle } from 'lucide-react';
+import { MessageCircle, Phone, ChevronDown, ChevronUp, Zap, AlertCircle, CheckCircle2 } from 'lucide-react';
 import type { CartItem } from '../types';
 import type { BusinessConfig } from '../data';
 import type { BookingData } from '../firebase';
-import { getCustomerByPhoneFromDb, auth, isFirebaseConfigured } from '../firebase';
+import { getCustomerByPhoneFromDb, getUserProfileFromFirestore, auth, isFirebaseConfigured } from '../firebase';
 import { trackLeadEvent } from '../utils/analytics';
 
 
@@ -15,7 +15,7 @@ interface CheckoutPageProps {
   cart: Record<string, CartItem>;
   onClearCart: () => void;
   selectedLocation: string;
-  onSubmitBooking: (bookingDetails: Omit<BookingData, 'id' | 'createdAt' | 'status'>) => Promise<void>;
+  onSubmitBooking: (bookingDetails: Omit<BookingData, 'id' | 'createdAt' | 'status'>) => Promise<BookingData | void>;
   businessConfig: BusinessConfig;
 }
 
@@ -63,9 +63,20 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   });
   const [qSlot, setQSlot] = useState('');
 
-  // Fix #2: Store fetched customer so handleWhatsAppBook can use it (was a closure race condition)
+  // Fix #2: Store fetched customer so handleQuickBooking can use it (was a closure race condition)
   const [fetchedCustomer, setFetchedCustomer] = useState<{ name?: string; address?: string } | null>(null);
   const [fallbackWhatsappUrl, setFallbackWhatsappUrl] = useState<string>('');
+  const [confirmedBooking, setConfirmedBooking] = useState<{
+    id: string;
+    customerName: string;
+    phone: string;
+    address: string;
+    area: string;
+    services: string;
+    dateTime: string;
+    subtotal: number;
+    optionalWaUrl: string;
+  } | null>(null);
 
   // Validation error state
   const [nameError, setNameError] = useState(false);
@@ -84,14 +95,18 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     ? cartItems.map(i => i.serviceName).join(', ')
     : 'Home Service';
 
-  // Auto-fill customer details from active auth session
+  // Auto-fill customer details strictly from authenticated UID-keyed profile
   useEffect(() => {
     if (isFirebaseConfigured && auth) {
-      const unsubscribe = auth.onAuthStateChanged((u) => {
-        if (u) {
-          if (u.displayName) setQName(u.displayName);
-          const phone = u.email && u.email.endsWith('@kselectrical.in') ? u.email.split('@')[0] : '';
-          if (phone) setQPhone(phone);
+      const unsubscribe = auth.onAuthStateChanged(async (u) => {
+        if (u && !u.isAnonymous) {
+          if (u.displayName) setQName((prev: string) => prev || u.displayName || '');
+          const profile = await getUserProfileFromFirestore(u.uid);
+          if (profile) {
+            if (profile.name) setQName((prev: string) => prev || profile.name);
+            if (profile.phone) setQPhone((prev: string) => prev || profile.phone);
+            if (profile.address) setQAddress((prev: string) => prev || profile.address);
+          }
         }
       });
       return () => unsubscribe();
@@ -183,35 +198,51 @@ Please dispatch a technician. Thank you!`;
     const whatsappUrl = `https://api.whatsapp.com/send?phone=91${primaryPhone}&text=${encodeURIComponent(msg)}`;
 
     try {
-      // 3. WAIT for Firestore booking + customer sync to complete BEFORE opening WhatsApp
-      //    so the network request is not cut mid-flight by navigation.
-      await onSubmitBooking({
-        customerName: qName.trim() || fetchedCustomer?.name || 'Customer',
+      // 3. WAIT for Firestore booking save to complete (triggers background Telegram alert)
+      const customerNameVal = qName.trim() || fetchedCustomer?.name || 'Customer';
+      const addressVal = qAddress.trim() || fetchedCustomer?.address || 'To be confirmed on call';
+      const areaVal = selectedLocation || 'Noida Extension';
+      const slotVal = qSlot ? `Today (${qSlot})` : 'Immediate / Earliest Slot';
+      const totalVal = cartSubtotal || 299;
+
+      const saved = await onSubmitBooking({
+        customerName: customerNameVal,
         phone: qPhone.trim(),
-        address: qAddress.trim() || fetchedCustomer?.address || 'Address to be confirmed on call',
-        selectedLocation: selectedLocation || 'Noida Extension',
-        dateTime: qSlot ? `Today (${qSlot})` : 'Immediate / Earliest Slot',
+        address: addressVal,
+        selectedLocation: areaVal,
+        dateTime: slotVal,
         urgency: 'ROUTINE',
         items: bookingItems,
-        subtotal: cartSubtotal || 299
+        subtotal: totalVal
       });
       console.log('✅ Booking saved to Firestore successfully.');
 
       // 4. Fire GA4 lead event
       trackLeadEvent({
-        method: 'whatsapp',
+        method: 'form',
         service: serviceNames,
         page: window.location.pathname,
       });
 
-      // 5. All data saved — clear cart & open WhatsApp safely
+      // 5. Show on-site confirmation screen (NO auto WhatsApp redirect)
+      setConfirmedBooking({
+        id: (saved && saved.id) ? saved.id : `BK-${Date.now().toString().slice(-6)}`,
+        customerName: customerNameVal,
+        phone: qPhone.trim(),
+        address: addressVal,
+        area: areaVal,
+        services: serviceNames,
+        dateTime: slotVal,
+        subtotal: totalVal,
+        optionalWaUrl: whatsappUrl,
+      });
       onClearCart();
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
 
     } catch (err) {
-      console.error('❌ Booking save failed. WhatsApp NOT auto-opened:', err);
+      console.error('❌ Booking save failed:', err);
       setFallbackWhatsappUrl(whatsappUrl);
-      setSubmitError('बुकिंग सर्वर पर सेव नहीं हो सकी। कृपया दोबारा प्रयास करें या नीचे दिए गए WhatsApp / कॉल विकल्प से तुरंत बुक करें।');
+      setSubmitError('Could not save your booking right now. Please try again or use Call / WhatsApp below.');
     } finally {
       // Always reset loading state
       setIsSubmitting(false);
@@ -240,10 +271,92 @@ Please dispatch a technician. Thank you!`;
 
       <Breadcrumbs items={[{ label: 'Book a Service' }]} />
 
-      {/* ── Quick 1-Step WhatsApp Booking ── */}
+      {/* ── Quick 1-Step On-Site Booking ── */}
       <div className="bg-gradient-to-br from-emerald-50 to-white border-b border-emerald-100 py-10 px-4">
         <div className="max-w-xl mx-auto space-y-5">
 
+          {confirmedBooking ? (
+            <div className="bg-white border border-emerald-200 rounded-3xl shadow-lg p-6 sm:p-8 text-center space-y-5">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
+                <CheckCircle2 size={36} />
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="inline-block bg-blue-50 border border-blue-200 text-brand-blue text-xs font-black px-3 py-1 rounded-full font-mono">
+                  Booking ID: {confirmedBooking.id}
+                </span>
+                <h1 className="text-2xl font-black text-emerald-800 tracking-tight">
+                  Booking Confirmed!
+                </h1>
+                <p className="text-sm font-bold text-slate-700">
+                  Our team will call you shortly to confirm technician visit timing.
+                </p>
+              </div>
+
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-left text-xs space-y-2.5">
+                <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                  <span className="text-slate-500 font-bold">Name:</span>
+                  <span className="text-slate-900 font-black text-right">{confirmedBooking.customerName}</span>
+                </div>
+                <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                  <span className="text-slate-500 font-bold">Mobile:</span>
+                  <span className="text-slate-900 font-black text-right">+91 {confirmedBooking.phone}</span>
+                </div>
+                <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                  <span className="text-slate-500 font-bold shrink-0">Service:</span>
+                  <span className="text-slate-900 font-black text-right">{confirmedBooking.services}</span>
+                </div>
+                <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                  <span className="text-slate-500 font-bold shrink-0">Address:</span>
+                  <span className="text-slate-900 font-bold text-right">
+                    {confirmedBooking.address} ({confirmedBooking.area})
+                  </span>
+                </div>
+                <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                  <span className="text-slate-500 font-bold">Time Slot:</span>
+                  <span className="text-brand-blue font-black text-right">{confirmedBooking.dateTime}</span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500 font-bold">Estimated Total:</span>
+                  <span className="text-emerald-700 font-black text-sm">₹{confirmedBooking.subtotal}</span>
+                </div>
+              </div>
+
+              <div className="pt-1 space-y-2">
+                <p className="text-[11px] font-bold text-slate-500">
+                  Need to speak right away? Call or WhatsApp us
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <a
+                    href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
+                    onClick={handleCallClick}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors"
+                  >
+                    <Phone size={13} />
+                    <span>Call (+91 {businessConfig.contacts[0] || '7500012911'})</span>
+                  </a>
+                  <a
+                    href={confirmedBooking.optionalWaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold transition-colors"
+                  >
+                    <MessageCircle size={13} />
+                    <span>WhatsApp (Optional)</span>
+                  </a>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigate('/services')}
+                className="text-xs font-bold text-slate-500 hover:text-slate-800 underline cursor-pointer"
+              >
+                Browse More Services
+              </button>
+            </div>
+          ) : (
+            <>
           {/* Header */}
           <div className="text-center space-y-1">
             <span className="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full">
@@ -254,7 +367,7 @@ Please dispatch a technician. Thank you!`;
               Quick 1-Step Booking
             </h1>
             <p className="text-xs text-gray-500 font-medium">
-              Fill 4 fields &amp; tap WhatsApp — our operator calls to confirm. No registration needed.
+              Fill 4 quick fields and confirm — our team will call you shortly.
             </p>
           </div>
 
@@ -363,12 +476,12 @@ Please dispatch a technician. Thank you!`;
                     className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-sm transition-all"
                   >
                     <MessageCircle size={15} className="fill-white shrink-0" />
-                    <span>WhatsApp से सीधे बुकिंग भेजें</span>
+                    <span>Send Booking via WhatsApp</span>
                   </a>
                 )}
               </div>
             )}
-            {/* WhatsApp button — disabled while saving to Firestore to prevent race condition */}
+            {/* Submit Booking button — disabled while saving to Firestore */}
             <button
               type="button"
               onClick={handleWhatsAppBook}
@@ -390,8 +503,8 @@ Please dispatch a technician. Thank you!`;
                 </>
               ) : (
                 <>
-                  <MessageCircle size={17} className="fill-white shrink-0" />
-                  Book Instantly via WhatsApp
+                  <CheckCircle2 size={17} className="shrink-0" />
+                  <span>Confirm Booking</span>
                 </>
               )}
             </button>
@@ -399,10 +512,10 @@ Please dispatch a technician. Thank you!`;
             <a
               href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
               onClick={handleCallClick}
-              className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-sm transition-all cursor-pointer"
+              className="flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs transition-all cursor-pointer"
             >
-              <Phone size={15} />
-              Call Now: +91 {businessConfig.contacts[0] || '7500012911'}
+              <Phone size={14} />
+              Need to speak right away? Call: +91 {businessConfig.contacts[0] || '7500012911'}
             </a>
 
             {/* Trust badge */}
@@ -426,6 +539,8 @@ Please dispatch a technician. Thank you!`;
               )}
             </button>
           </div>
+            </>
+          )}
         </div>
       </div>
 

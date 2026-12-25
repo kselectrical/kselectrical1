@@ -11,6 +11,7 @@ import {
 } from 'firebase/auth';
 import type { TechnicalService } from './types';
 import type { BusinessConfig } from './data';
+import { sendTelegramBookingAlert } from './utils/telegramAlert';
 
 export interface BookingData {
   id: string;
@@ -30,17 +31,34 @@ export interface BookingData {
   subtotal: number;
   status: 'Pending' | 'Completed' | 'Cancelled';
   createdAt: string;
+  updatedAt?: string;
   urgency?: 'ROUTINE' | 'EMERGENCY' | string;
   email?: string;
+  ownerUid?: string;
+  assignedTechnicianEmail?: string;
+  assignedTechnicianUid?: string;
+  assignedTechnicianName?: string;
   termsAndConditions?: string;
   problemDescription?: string;
   photoBase64?: string;
   sourceType?: 'booking' | 'invoice';
 }
 
+export interface UserAccountProfile {
+  uid: string;
+  name: string;
+  email: string;
+  phone: string;
+  photoUrl?: string;
+  address?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface CustomerUser {
   name: string;
   phone: string;
+  uid?: string;
   email?: string;
   photoUrl?: string;
   address: string;
@@ -179,6 +197,19 @@ export const normalizePhone = (phone: string): string => {
   if (!phone) return '';
   const digits = phone.replace(/\D/g, '');
   return digits.length > 10 ? digits.slice(-10) : digits;
+};
+
+/** Validate Indian 10-digit mobile number starting with 6-9 */
+export const isValidIndianPhone = (phone?: string): boolean => {
+  const clean = normalizePhone(phone || '');
+  return /^[6-9]\d{9}$/.test(clean);
+};
+
+const PRIMARY_ADMIN_EMAILS = ['kselectrical004@gmail.com', 'kaushindrasingh04@gmail.com'];
+
+const isPrimaryAdminSync = (email?: string | null): boolean => {
+  if (!email) return false;
+  return PRIMARY_ADMIN_EMAILS.includes(email.trim().toLowerCase());
 };
 
 import type { Firestore } from 'firebase/firestore';
@@ -386,7 +417,7 @@ export const saveBusinessConfigToDb = async (config: BusinessConfig): Promise<vo
       console.log("☁️ Branding synced to Firestore.");
 
       // Log to audit_logs
-      const activeEmail = auth?.currentUser?.email || 'admin@kselectrical.in';
+      const activeEmail = auth?.currentUser?.email || 'system';
       const auditRef = doc(collection(db, 'audit_logs'));
       await setDoc(auditRef, {
         id: auditRef.id,
@@ -406,27 +437,75 @@ export const saveBusinessConfigToDb = async (config: BusinessConfig): Promise<vo
    3. SERVICES CATALOG & CATEGORIES COLLECTIONS
    ========================================== */
 
+export const getSmartServiceFallbackImage = (serviceName: string = '', category: string = ''): string => {
+  const name = serviceName.toLowerCase();
+  const cat = category.toLowerCase();
+  if (name.includes('ac') || cat.includes('ac')) {
+    if (name.includes('gas') || name.includes('refill')) return '/images/services/svc_ac_gas_refill.webp';
+    if (name.includes('uninstall')) return '/images/services/svc_ac_uninstall.webp';
+    if (name.includes('install')) return '/images/services/ac-installation-noida-extension.webp';
+    if (name.includes('jet') || name.includes('clean') || name.includes('wash') || name.includes('service')) {
+      return '/images/services/ac-service-gaur-city.webp';
+    }
+    return '/images/services/ac-repair-greater-noida.webp';
+  }
+  if (name.includes('ro') || name.includes('purifier')) {
+    if (name.includes('uninstall')) return '/images/services/svc_app_ro_uninstall.webp';
+    if (name.includes('filter')) return '/images/services/svc_ro_filter_service.webp';
+    if (name.includes('install')) return '/images/services/ro_service.webp';
+    return '/images/services/ro-water-purifier-repair-noida-extension.webp';
+  }
+  if (name.includes('washing')) {
+    if (name.includes('uninstall')) return '/images/services/svc_app_washing_uninstall.webp';
+    if (name.includes('tub') || name.includes('clean')) return '/images/services/svc_washing_tub_clean.webp';
+    if (name.includes('service')) return '/images/services/washing-machine-service-greater-noida.webp';
+    return '/images/services/washing-machine-repair-gaur-city.webp';
+  }
+  if (name.includes('fridge') || name.includes('refrigerator')) {
+    if (name.includes('gas')) return '/images/services/refrigerator-gas-charging-greater-noida.webp';
+    if (name.includes('clean') || name.includes('service')) return '/images/services/refrigerator-service-gaur-city.webp';
+    return '/images/services/fridge-repair-greater-noida.webp';
+  }
+  if (name.includes('geyser') || name.includes('water heater')) {
+    if (name.includes('uninstall')) return '/images/services/svc_app_geyser_uninstall.webp';
+    if (name.includes('descal')) return '/images/services/svc_geyser_descaling.webp';
+    if (name.includes('service')) return '/images/services/geyser-service-greater-noida.webp';
+    return '/images/services/geyser-repair-noida-extension.webp';
+  }
+  if (name.includes('chimney')) {
+    if (name.includes('uninstall')) return '/images/services/svc_app_chimney_uninstall.webp';
+    if (name.includes('install')) return '/images/services/kitchen-chimney-installation-gaur-city.webp';
+    if (name.includes('clean')) return '/images/services/chimney-cleaning-service-greater-noida.webp';
+    return '/images/services/kitchen-chimney-repair-gaur-city.webp';
+  }
+  if (name.includes('microwave')) {
+    if (name.includes('clean')) return '/images/services/svc_microwave_cleaning.webp';
+    return '/images/services/microwave-repair-greater-noida.webp';
+  }
+  if (name.includes('pigeon') || name.includes('net')) return '/images/services/balcony-pigeon-net-installation-greater-noida.webp';
+  if (name.includes('plumb')) return '/images/services/plumbing.webp';
+  if (name.includes('carpent')) return '/images/services/carpentry.webp';
+  if (name.includes('ceiling') || name.includes('gypsum')) return '/images/services/false_ceiling.webp';
+  if (name.includes('fan') || cat.includes('fan')) return '/images/services/ceiling-fan-repair-greater-noida.webp';
+  if (name.includes('chandelier')) return '/images/services/chandelier-installation-noida-extension.webp';
+  if (name.includes('light') || name.includes('bulb') || name.includes('tube') || cat.includes('light')) {
+    return '/images/services/ceiling-panel-light-installation-gaur-city.webp';
+  }
+  if (name.includes('mcb') || name.includes('distribution')) return '/images/services/svc_mcb_upgrade.webp';
+  if (name.includes('inverter') || name.includes('battery')) return '/images/services/inverter-battery-service-greater-noida.webp';
+  if (name.includes('doorbell') || name.includes('intercom')) return '/images/services/doorbell-repair-greater-noida.webp';
+  if (name.includes('switch') || name.includes('board') || name.includes('modular')) {
+    return '/images/services/switchboard-repair-greater-noida.webp';
+  }
+  if (name.includes('wiring') || name.includes('circuit')) return '/images/services/svc_house_wiring.webp';
+  return '/images/services/ac-service-gaur-city.webp';
+};
+
 export const loadServicesFromDb = async (initialServices: TechnicalService[]): Promise<TechnicalService[]> => {
   const initialMap = new Map(initialServices.map(s => [s.id, s]));
   const nameMap = new Map(initialServices.map(s => [s.name?.toLowerCase(), s]));
-
-  const getSmartFallbackImage = (serviceName: string = '', category: string = '') => {
-    const name = serviceName.toLowerCase();
-    const cat = category.toLowerCase();
-    if (name.includes('switch') || name.includes('board') || name.includes('modular')) {
-      return '/images/services/switchboard-repair-greater-noida.webp';
-    }
-    if (name.includes('chandelier') || name.includes('light') || cat.includes('light')) {
-      return '/images/services/chandelier-installation-noida-extension.webp';
-    }
-    if (name.includes('fan') || cat.includes('fan')) {
-      return '/images/services/ceiling-fan-repair-greater-noida.webp';
-    }
-    if (name.includes('ac') || cat.includes('ac')) {
-      return '/images/services/ac-repair-greater-noida.webp';
-    }
-    return '/images/services/switchboard-repair-greater-noida.webp';
-  };
+  const knownValidUrls = new Set(initialServices.map(s => s.imageUrl).filter(Boolean));
+  const getSmartFallbackImage = getSmartServiceFallbackImage;
 
   if (isFirebaseConfigured && db) {
     try {
@@ -436,11 +515,14 @@ export const loadServicesFromDb = async (initialServices: TechnicalService[]): P
         snap.forEach(doc => {
           const s = doc.data() as TechnicalService;
           const fallback = initialMap.get(s.id) || nameMap.get(s.name?.toLowerCase());
+          const hasValidKnownUrl =
+            Boolean(s.imageUrl) &&
+            (knownValidUrls.has(s.imageUrl) || s.imageUrl.startsWith('https://'));
+
           if (fallback) {
-            // Preserve admin-edited imageUrl if present; only fill when missing
-            if (!s.imageUrl) s.imageUrl = fallback.imageUrl;
+            if (!s.imageUrl || !hasValidKnownUrl) s.imageUrl = fallback.imageUrl;
             if (!s.code) s.code = fallback.code;
-          } else if (!s.imageUrl || !s.imageUrl.startsWith('/images/services/')) {
+          } else if (!hasValidKnownUrl) {
             s.imageUrl = getSmartFallbackImage(s.name, s.category);
           }
           loaded.push(s);
@@ -540,7 +622,7 @@ export const saveServicesToDb = async (services: TechnicalService[]): Promise<vo
         oldServicesMap.set(data.id, data);
       });
 
-      const activeEmail = auth?.currentUser?.email || 'admin@kselectrical.in';
+      const activeEmail = auth?.currentUser?.email || 'system';
       const newIds = new Set(services.map(s => s.id));
 
       // 2. Scan for creations, edits, and price changes
@@ -627,18 +709,101 @@ export const saveServicesToDb = async (services: TechnicalService[]): Promise<vo
   localStorage.setItem('ks_services', JSON.stringify(services));
 };
 
+/**
+ * Replaces the Firestore `services` collection with the canonical default rate card from `data.ts`.
+ * Removes obsolete legacy service records whose IDs are no longer present in `defaultServices`.
+ * Admin-only (enforced by Firestore rules and UI guard).
+ */
+export const syncDefaultRateCardToFirestore = async (
+  defaultServices: TechnicalService[]
+): Promise<{ updated: number; deleted: number }> => {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error('Firebase is not configured.');
+  }
+  if (!auth?.currentUser) {
+    throw new Error('Admin login is required to sync the rate card.');
+  }
+
+  const snap = await getDocs(collection(db, 'services'));
+  const defaultIds = new Set(defaultServices.map(s => s.id));
+  const obsoleteIds: string[] = [];
+
+  snap.forEach(existingDoc => {
+    if (!defaultIds.has(existingDoc.id)) {
+      obsoleteIds.push(existingDoc.id);
+    }
+  });
+
+  const BATCH_LIMIT = 450;
+  const _db = db;
+
+  for (let i = 0; i < defaultServices.length; i += BATCH_LIMIT) {
+    const batch = writeBatch(_db);
+    defaultServices.slice(i, i + BATCH_LIMIT).forEach(service => {
+      batch.set(doc(_db, 'services', service.id), service);
+    });
+    await batch.commit();
+  }
+
+  for (let i = 0; i < obsoleteIds.length; i += BATCH_LIMIT) {
+    const batch = writeBatch(_db);
+    obsoleteIds.slice(i, i + BATCH_LIMIT).forEach(oldId => {
+      batch.delete(doc(_db, 'services', oldId));
+    });
+    await batch.commit();
+  }
+
+  try {
+    const auditRef = doc(collection(_db, 'audit_logs'));
+    await setDoc(auditRef, {
+      id: auditRef.id,
+      action: 'rate_card_synced',
+      details: `Synced default rate card (${defaultServices.length} services updated, ${obsoleteIds.length} obsolete removed).`,
+      changedBy: auth.currentUser.email || 'admin',
+      timestamp: new Date().toISOString()
+    });
+  } catch (err) {
+    console.warn('Audit log write skipped during rate card sync:', err);
+  }
+
+  localStorage.setItem('ks_services', JSON.stringify(defaultServices));
+  return { updated: defaultServices.length, deleted: obsoleteIds.length };
+};
+
 /* ==========================================
    4. BOOKINGS COLLECTION (Online Reservations)
    ========================================== */
 
 export const saveBookingToCloud = async (booking: Omit<BookingData, 'id' | 'createdAt' | 'status'>): Promise<BookingData> => {
+  const currentAuthUser = auth?.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null;
+  const authEmail = currentAuthUser?.email ? currentAuthUser.email.trim().toLowerCase() : '';
+  const isCurrentAdmin = isPrimaryAdminSync(authEmail);
+
+  const normalizedBookingPhone = normalizePhone(booking.phone);
   const newBooking: BookingData = {
     ...booking,
+    phone: normalizedBookingPhone || booking.phone.trim(),
     id: `BK-${Date.now().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`,
     sourceType: 'booking',
     status: 'Pending',
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
+    // Bind authenticated customer ownership strictly to Firebase UID & verified Google email.
+    // Never let an unauthenticated guest attach spoofed ownerUid/email.
+    ...(currentAuthUser && !isCurrentAdmin ? { ownerUid: currentAuthUser.uid } : {}),
+    ...(currentAuthUser && authEmail && !isCurrentAdmin ? { email: authEmail } : {}),
   };
+
+  if (!currentAuthUser || isCurrentAdmin) {
+    delete newBooking.ownerUid;
+    if (!isCurrentAdmin) {
+      delete newBooking.email;
+    }
+  }
+
+  // Never allow client booking creation to self-assign a technician
+  delete newBooking.assignedTechnicianEmail;
+  delete newBooking.assignedTechnicianUid;
+  delete newBooking.assignedTechnicianName;
 
   if (!isFirebaseConfigured || !db) {
     throw new Error('Booking database is not configured or unavailable.');
@@ -648,10 +813,27 @@ export const saveBookingToCloud = async (booking: Omit<BookingData, 'id' | 'crea
     // 1. Save booking to 'bookings' collection
     await setDoc(doc(db, 'bookings', newBooking.id), sanitizeForFirestore(newBooking));
     console.log(`☁️ Booking ${newBooking.id} saved to Firestore (Online Request).`);
+
+    // 1b. Fire-and-forget Telegram alert via Google Apps Script Web App (never blocks customer UI)
+    sendTelegramBookingAlert({
+      id: newBooking.id,
+      customerName: newBooking.customerName,
+      phone: newBooking.phone,
+      area: newBooking.selectedLocation || '',
+      address: newBooking.address || '',
+      services: (newBooking.items || [])
+        .map((item) =>
+          item.quantity > 1 ? `${item.serviceName} x${item.quantity}` : item.serviceName
+        )
+        .join(', '),
+      preferredDateTime: newBooking.dateTime || '',
+      subtotal: Number(newBooking.subtotal || 0),
+    });
     
-    // 2. Create/Update Customer Record in 'Customers' collection (best-effort so guest repeat-update rule never blocks booking)
+    // 2. Sync Customer Record in 'Customers' collection only for authenticated owners
+    //    (prevents unauthenticated spoofing or overwriting another customer's profile)
     const phoneKey = normalizePhone(newBooking.phone);
-    if (phoneKey) {
+    if (phoneKey && currentAuthUser && !isCurrentAdmin) {
       try {
         const custRef = doc(db, 'Customers', phoneKey);
         let existingData: CustomerUser | null = null;
@@ -661,41 +843,49 @@ export const saveBookingToCloud = async (booking: Omit<BookingData, 'id' | 'crea
             existingData = custSnap.data() as CustomerUser;
           }
         } catch (readErr) {
-          console.warn("Could not read customer pre-check, will merge directly:", readErr);
+          console.warn("Could not read customer pre-check, skipping directory overwrite:", readErr);
         }
-        
-        const newServiceItems = newBooking.items.map(item => ({
-          serviceId: item.serviceId,
-          serviceName: item.serviceName,
-          date: newBooking.createdAt,
-          price: item.price,
-          source: 'booking' as const,
-          referenceId: newBooking.id
-        }));
 
-        const activeEmail = auth?.currentUser?.email || '';
-        const currentBookings = (existingData?.totalBookings || 0) + 1;
-        const currentInvoices = existingData?.totalInvoices || 0;
-        const recordType: 'booking' | 'invoice' | 'both' = currentInvoices > 0 ? 'both' : 'booking';
+        // Only update Customers/{phone} if it doesn't exist or belongs to this uid/email
+        const belongsToUser =
+          !existingData ||
+          existingData.uid === currentAuthUser.uid ||
+          (!!authEmail && !!existingData.email && existingData.email.toLowerCase() === authEmail);
 
-        const fullCustomer: CustomerUser = {
-          name: newBooking.customerName || existingData?.name || 'Customer',
-          phone: phoneKey,
-          ...(activeEmail && { email: activeEmail }),
-          address: newBooking.address && !newBooking.address.includes('pending')
-            ? newBooking.address
-            : (existingData?.address || newBooking.address || ''),
-          serviceHistory: [...(existingData?.serviceHistory || []), ...newServiceItems],
-          lastBookingDate: newBooking.createdAt,
-          totalBookings: currentBookings,
-          totalInvoices: currentInvoices,
-          recordType,
-          lastSource: 'booking',
-          joinedAt: existingData?.joinedAt || new Date().toISOString()
-        };
+        if (belongsToUser) {
+          const newServiceItems = newBooking.items.map(item => ({
+            serviceId: item.serviceId,
+            serviceName: item.serviceName,
+            date: newBooking.createdAt,
+            price: item.price,
+            source: 'booking' as const,
+            referenceId: newBooking.id
+          }));
 
-        await setDoc(custRef, sanitizeForFirestore(fullCustomer), { merge: true });
-        console.log(`☁️ Customer directory record synced for phone: ${phoneKey} (Booking Request)`);
+          const currentBookings = (existingData?.totalBookings || 0) + 1;
+          const currentInvoices = existingData?.totalInvoices || 0;
+          const recordType: 'booking' | 'invoice' | 'both' = currentInvoices > 0 ? 'both' : 'booking';
+
+          const fullCustomer: CustomerUser = {
+            name: newBooking.customerName || existingData?.name || 'Customer',
+            phone: phoneKey,
+            uid: currentAuthUser.uid,
+            ...(authEmail && { email: authEmail }),
+            address: newBooking.address && !newBooking.address.includes('pending')
+              ? newBooking.address
+              : (existingData?.address || newBooking.address || ''),
+            serviceHistory: [...(existingData?.serviceHistory || []), ...newServiceItems],
+            lastBookingDate: newBooking.createdAt,
+            totalBookings: currentBookings,
+            totalInvoices: currentInvoices,
+            recordType,
+            lastSource: 'booking',
+            joinedAt: existingData?.joinedAt || new Date().toISOString()
+          };
+
+          await setDoc(custRef, sanitizeForFirestore(fullCustomer), { merge: true });
+          console.log(`☁️ Customer directory record synced for phone: ${phoneKey} (Booking Request)`);
+        }
       } catch (custErr) {
         console.warn("Customer directory record sync skipped/failed (booking itself saved):", custErr);
       }
@@ -711,7 +901,7 @@ export const saveBookingToCloud = async (booking: Omit<BookingData, 'id' | 'crea
 export const updateBookingStatusInCloud = async (bookingId: string, newStatus: 'Pending' | 'Completed' | 'Cancelled'): Promise<void> => {
   if (isFirebaseConfigured && db) {
     try {
-      const activeEmail = auth?.currentUser?.email || 'admin@kselectrical.in';
+      const activeEmail = auth?.currentUser?.email || 'system';
 
       const bookingRef = doc(db, 'bookings', bookingId);
       const bookingSnap = await getDoc(bookingRef);
@@ -788,47 +978,113 @@ export const getBookingsFromCloud = async (): Promise<BookingData[]> => {
   return [];
 };
 
-export const getBookingsForCustomerFromCloud = async (phone: string, email?: string): Promise<BookingData[]> => {
+export const assignTechnicianToBookingInCloud = async (
+  bookingId: string,
+  technician: { email?: string; uid?: string; name: string } | null
+): Promise<void> => {
+  if (!isFirebaseConfigured || !db) return;
+  const bookingRef = doc(db, 'bookings', bookingId);
+  const payload = technician
+    ? {
+        assignedTechnicianEmail: technician.email ? technician.email.trim().toLowerCase() : '',
+        assignedTechnicianUid: technician.uid || '',
+        assignedTechnicianName: technician.name.trim(),
+        updatedAt: new Date().toISOString(),
+      }
+    : {
+        assignedTechnicianEmail: '',
+        assignedTechnicianUid: '',
+        assignedTechnicianName: '',
+        updatedAt: new Date().toISOString(),
+      };
+  await setDoc(bookingRef, sanitizeForFirestore(payload), { merge: true });
+};
+
+export const getBookingsForCustomerFromCloud = async (
+  _phone: string,
+  email?: string,
+  uid?: string
+): Promise<BookingData[]> => {
   if (isFirebaseConfigured && db) {
     try {
       const bookingsCol = collection(db, 'bookings');
-      const cleanPhone = phone.trim();
-      
       const queries = [];
-      // 1. Query by exact phone number
-      if (cleanPhone) {
-        queries.push(getDocs(query(bookingsCol, where('phone', '==', cleanPhone))));
-        // Also query with country code prefix (+91) if not already present
-        if (!cleanPhone.startsWith('+91') && cleanPhone.length === 10) {
-          queries.push(getDocs(query(bookingsCol, where('phone', '==', '+91' + cleanPhone))));
-        } else if (cleanPhone.startsWith('+91') && cleanPhone.length === 13) {
-          queries.push(getDocs(query(bookingsCol, where('phone', '==', cleanPhone.slice(-10)))));
-        }
+
+      // Query strictly by verified ownerUid and verified email so rules never deny or leak
+      const effectiveUid = uid || auth?.currentUser?.uid || '';
+      const effectiveEmail = (email || auth?.currentUser?.email || '').trim().toLowerCase();
+
+      if (effectiveUid) {
+        queries.push(getDocs(query(bookingsCol, where('ownerUid', '==', effectiveUid))));
       }
-      
-      // 2. Query by email if available
-      if (email && email.trim()) {
-        queries.push(getDocs(query(bookingsCol, where('email', '==', email.trim()))));
+      if (effectiveEmail && auth?.currentUser?.emailVerified) {
+        queries.push(getDocs(query(bookingsCol, where('email', '==', effectiveEmail))));
       }
-      
-      const results = await Promise.all(queries);
+
+      if (queries.length === 0) return [];
+
+      const results = await Promise.allSettled(queries);
       const bookingsMap = new Map<string, BookingData>();
       
-      results.forEach(snap => {
-        snap.forEach(doc => {
-          const data = doc.data() as BookingData;
-          bookingsMap.set(data.id, data);
-        });
+      results.forEach(res => {
+        if (res.status === 'fulfilled') {
+          res.value.forEach(docSnap => {
+            const data = docSnap.data() as BookingData;
+            const id = data.id || docSnap.id;
+            bookingsMap.set(id, { ...data, id, sourceType: 'booking' });
+          });
+        }
       });
       
       const bookings = Array.from(bookingsMap.values());
-      // Sort newest first
       return bookings.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     } catch (e) {
       console.error("Error fetching customer bookings from Firestore:", e);
     }
   }
   return [];
+};
+
+export const getBookingsForTechnicianFromCloud = async (
+  email?: string,
+  uid?: string
+): Promise<BookingData[]> => {
+  if (!isFirebaseConfigured || !db) return [];
+  try {
+    const bookingsCol = collection(db, 'bookings');
+    const queries = [];
+    const effectiveEmail = (email || auth?.currentUser?.email || '').trim().toLowerCase();
+    const effectiveUid = uid || auth?.currentUser?.uid || '';
+
+    if (effectiveEmail) {
+      queries.push(getDocs(query(bookingsCol, where('assignedTechnicianEmail', '==', effectiveEmail))));
+    }
+    if (effectiveUid) {
+      queries.push(getDocs(query(bookingsCol, where('assignedTechnicianUid', '==', effectiveUid))));
+    }
+
+    if (queries.length === 0) return [];
+
+    const results = await Promise.allSettled(queries);
+    const bookingsMap = new Map<string, BookingData>();
+
+    results.forEach(res => {
+      if (res.status === 'fulfilled') {
+        res.value.forEach(docSnap => {
+          const data = docSnap.data() as BookingData;
+          const id = data.id || docSnap.id;
+          bookingsMap.set(id, { ...data, id, sourceType: 'booking' });
+        });
+      }
+    });
+
+    return Array.from(bookingsMap.values()).sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  } catch (e) {
+    console.error("Error fetching technician assigned bookings:", e);
+    return [];
+  }
 };
 
 /* ==========================================
@@ -847,7 +1103,7 @@ export const saveInvoiceToCloud = async (invoice: BookingData): Promise<void> =>
       await setDoc(doc(db, 'invoices', taggedInvoice.id), sanitizeForFirestore(taggedInvoice));
       console.log(`☁️ Manual Invoice ${taggedInvoice.id} saved to Firestore.`);
 
-      const activeEmail = auth?.currentUser?.email || 'admin@kselectrical.in';
+      const activeEmail = auth?.currentUser?.email || 'system';
 
       // 2. Save to 'invoice_history'
       const historyRef = doc(collection(db, 'invoice_history'));
@@ -951,7 +1207,7 @@ export const updateInvoiceInCloud = async (invoice: BookingData): Promise<void> 
 
   if (isFirebaseConfigured && db) {
     try {
-      const activeEmail = auth?.currentUser?.email || 'admin@kselectrical.in';
+      const activeEmail = auth?.currentUser?.email || 'system';
 
       // Overwrite the invoice doc (keeping same ID)
       await setDoc(doc(db, 'invoices', taggedInvoice.id), sanitizeForFirestore(taggedInvoice));
@@ -1014,23 +1270,99 @@ export const getInvoicesFromCloud = async (): Promise<BookingData[]> => {
    6. CUSTOMERS COLLECTION
    ========================================== */
 
+/* ==========================================
+   6. USERS (UID-KEYED) & CUSTOMERS COLLECTIONS
+   ========================================== */
+
+export const getUserProfileFromFirestore = async (uid: string): Promise<UserAccountProfile | null> => {
+  if (!uid || !isFirebaseConfigured || !db) return null;
+  try {
+    const snap = await getDoc(doc(db, 'users', uid));
+    if (snap.exists()) {
+      return snap.data() as UserAccountProfile;
+    }
+  } catch (e) {
+    console.error("Error fetching user account profile from Firestore:", e);
+  }
+  return null;
+};
+
+export const saveUserPhoneProfile = async (params: {
+  uid: string;
+  name: string;
+  email: string;
+  phone: string;
+  photoUrl?: string;
+  address?: string;
+}): Promise<UserAccountProfile> => {
+  const cleanPhone = normalizePhone(params.phone);
+  if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+    throw new Error('Please enter a valid 10-digit mobile number starting with 6-9.');
+  }
+  const cleanEmail = (params.email || '').trim().toLowerCase();
+  const now = new Date().toISOString();
+
+  let existing: UserAccountProfile | null = null;
+  if (isFirebaseConfigured && db) {
+    existing = await getUserProfileFromFirestore(params.uid);
+  }
+
+  const profile: UserAccountProfile = {
+    uid: params.uid,
+    name: (params.name || existing?.name || 'Customer').trim(),
+    email: cleanEmail || existing?.email || '',
+    phone: cleanPhone,
+    photoUrl: params.photoUrl || existing?.photoUrl || '/profile.webp',
+    address: params.address !== undefined ? params.address.trim() : (existing?.address || ''),
+    createdAt: existing?.createdAt || now,
+    updatedAt: now,
+  };
+
+  if (isFirebaseConfigured && db) {
+    await setDoc(doc(db, 'users', params.uid), sanitizeForFirestore(profile), { merge: true });
+
+    // Best-effort sync to Customers/{phone} ONLY if it does not belong to another UID/email.
+    // Never fail login if a legacy admin-only record already exists under this phone.
+    try {
+      await saveCustomerToCloud({
+        name: profile.name,
+        phone: cleanPhone,
+        email: profile.email,
+        uid: params.uid,
+        photoUrl: profile.photoUrl,
+        address: profile.address,
+      });
+    } catch (custErr) {
+      console.warn('Customer directory sync skipped (users/{uid} saved cleanly):', custErr);
+    }
+  }
+
+  return profile;
+};
+
 export const saveCustomerToCloud = async (user: {
   name: string;
   phone: string;
+  uid?: string;
   photoUrl?: string;
   address?: string;
   email?: string;
 }): Promise<CustomerUser> => {
   const phoneKey = normalizePhone(user.phone);
   const joinedAt = new Date().toISOString();
+  const currentAuthUser = auth?.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null;
+  const isCurrentAdmin = isPrimaryAdminSync(currentAuthUser?.email);
+  const ownerUid = user.uid || (!isCurrentAdmin && currentAuthUser ? currentAuthUser.uid : undefined);
+  const normalizedEmail = user.email ? user.email.trim().toLowerCase() : undefined;
   
   const customer: CustomerUser = {
     name: user.name,
     phone: phoneKey,
+    ...(ownerUid && { uid: ownerUid }),
     photoUrl: user.photoUrl || '/profile.webp',
     joinedAt,
     address: user.address || '',
-    email: user.email,
+    ...(normalizedEmail && { email: normalizedEmail }),
     serviceHistory: [],
     totalBookings: 0,
     totalInvoices: 0,
@@ -1038,7 +1370,7 @@ export const saveCustomerToCloud = async (user: {
     lastBookingDate: joinedAt
   };
 
-  if (isFirebaseConfigured && db && phoneKey) {
+  if (isFirebaseConfigured && db && phoneKey && currentAuthUser) {
     try {
       const docRef = doc(db, 'Customers', phoneKey);
       let existingData: CustomerUser | null = null;
@@ -1048,14 +1380,25 @@ export const saveCustomerToCloud = async (user: {
           existingData = existing.data() as CustomerUser;
         }
       } catch (readErr) {
-        console.warn("Could not read customer pre-check, will merge directly:", readErr);
+        console.warn("Could not read customer pre-check, skipping unsafe overwrite:", readErr);
+      }
+
+      if (!isCurrentAdmin && existingData) {
+        const belongsToCaller =
+          existingData.uid === currentAuthUser.uid ||
+          (!!currentAuthUser.email && !!existingData.email &&
+            existingData.email.toLowerCase() === currentAuthUser.email.toLowerCase());
+        if (!belongsToCaller) {
+          return customer;
+        }
       }
       
       const currentJoinedAt = existingData?.joinedAt || joinedAt;
       const address = user.address && !user.address.includes('pending')
         ? user.address
         : (existingData?.address || user.address || '');
-      const email = user.email || existingData?.email || undefined;
+      const email = normalizedEmail || existingData?.email || undefined;
+      const resolvedUid = ownerUid || existingData?.uid || undefined;
       const serviceHistory = existingData?.serviceHistory || [];
       const totalBookings = existingData?.totalBookings || 0;
       const totalInvoices = existingData?.totalInvoices || 0;
@@ -1067,6 +1410,7 @@ export const saveCustomerToCloud = async (user: {
       const fullCustomer: CustomerUser = {
         name: finalName,
         phone: phoneKey,
+        ...(resolvedUid && { uid: resolvedUid }),
         photoUrl: user.photoUrl || existingData?.photoUrl || '/profile.webp',
         joinedAt: currentJoinedAt,
         address,
@@ -1431,7 +1775,7 @@ export const runMigrationToFirestore = async (): Promise<{ success: boolean; mig
           id: docRef.id,
           action: log.action || 'price_changed',
           details: log.details || `Price of ${log.serviceName || ''} changed from ₹${log.oldPrice || 0} to ₹${log.newPrice || 0}`,
-          changedBy: log.changedBy || 'admin@kselectrical.in',
+          changedBy: log.changedBy || 'system',
           timestamp: log.timestamp || new Date().toISOString()
         });
         count++;
@@ -1572,8 +1916,15 @@ export const deleteProductFromDb = async (id: string): Promise<boolean> => {
 /** Place a new order */
 export const saveOrderToDb = async (order: ProductOrder): Promise<boolean> => {
   let cloudSaved = false;
-  const updatedOrder = {
+  const currentAuthUser = auth?.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null;
+  const authEmail = currentAuthUser?.email ? currentAuthUser.email.trim().toLowerCase() : '';
+  const isCurrentAdmin = isPrimaryAdminSync(authEmail);
+
+  const updatedOrder: ProductOrder = {
     ...order,
+    phone: normalizePhone(order.phone),
+    ...(currentAuthUser && !isCurrentAdmin ? { ownerUid: currentAuthUser.uid } : {}),
+    ...(currentAuthUser && authEmail && !isCurrentAdmin ? { email: authEmail } : {}),
     createdAt: order.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -1584,21 +1935,17 @@ export const saveOrderToDb = async (order: ProductOrder): Promise<boolean> => {
       await setDoc(doc(db, 'orders', order.id), sanitizedDoc);
       cloudSaved = true;
 
-      if (order.phone) {
-        const rawPhone = order.phone.trim().replace(/\D/g, '');
-        const tenDigits = rawPhone.length >= 10 ? rawPhone.slice(-10) : rawPhone;
-        if (tenDigits) {
-          try {
-            const custRef = doc(db, 'Customers', tenDigits);
-            await setDoc(custRef, sanitizeForFirestore({
-              name: order.customerName,
-              phone: tenDigits,
-              address: order.address,
-              lastBookingDate: updatedOrder.createdAt
-            }), { merge: true });
-          } catch (custErr) {
-            console.warn('Customer directory sync from order error:', custErr);
-          }
+      if (updatedOrder.phone && currentAuthUser && !isCurrentAdmin) {
+        try {
+          await saveCustomerToCloud({
+            name: updatedOrder.customerName,
+            phone: updatedOrder.phone,
+            uid: currentAuthUser.uid,
+            email: authEmail,
+            address: updatedOrder.address,
+          });
+        } catch (custErr) {
+          console.warn('Customer directory sync from order error:', custErr);
         }
       }
     } catch (e) {
@@ -1658,10 +2005,70 @@ export const getAllOrdersFromDb = async (): Promise<ProductOrder[]> => {
   return finalOrders;
 };
 
-/** Get orders for a specific customer by phone without leaking global store orders */
+/** Get orders strictly belonging to the signed-in customer via uid / verified email */
+export const getOrdersForCustomerFromCloud = async (uid?: string, email?: string): Promise<ProductOrder[]> => {
+  const orders: ProductOrder[] = [];
+  if (isFirebaseConfigured && db) {
+    try {
+      const ordersCol = collection(db, 'orders');
+      const queries = [];
+      const effectiveUid = uid || auth?.currentUser?.uid || '';
+      const effectiveEmail = (email || auth?.currentUser?.email || '').trim().toLowerCase();
+
+      if (effectiveUid) {
+        queries.push(getDocs(query(ordersCol, where('ownerUid', '==', effectiveUid))));
+      }
+      if (effectiveEmail && auth?.currentUser?.emailVerified) {
+        queries.push(getDocs(query(ordersCol, where('email', '==', effectiveEmail))));
+      }
+
+      if (queries.length > 0) {
+        const results = await Promise.allSettled(queries);
+        const map = new Map<string, ProductOrder>();
+        results.forEach(res => {
+          if (res.status === 'fulfilled') {
+            res.value.forEach(d => {
+              const data = { id: d.id, ...d.data() } as ProductOrder;
+              map.set(data.id, data);
+            });
+          }
+        });
+        orders.push(...map.values());
+      }
+    } catch (e) {
+      console.error('getOrdersForCustomerFromCloud query error:', e);
+    }
+  }
+
+  // Include local orders belonging strictly to this uid/email (never arbitrary shared phones)
+  const localStr = localStorage.getItem('ks_product_orders');
+  if (localStr) {
+    try {
+      const effectiveUid = uid || auth?.currentUser?.uid || '';
+      const effectiveEmail = (email || auth?.currentUser?.email || '').trim().toLowerCase();
+      const localOrders = JSON.parse(localStr) as ProductOrder[];
+      localOrders.forEach(o => {
+        const matchesUid = effectiveUid && o.ownerUid === effectiveUid;
+        const matchesEmail = effectiveEmail && o.email && o.email.toLowerCase() === effectiveEmail;
+        if ((matchesUid || matchesEmail) && !orders.some(existing => existing.id === o.id)) {
+          orders.push(o);
+        }
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  return orders.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+};
+
+/** Get orders by phone — strictly Admin-only in Firestore; customers must use getOrdersForCustomerFromCloud */
 export const getOrdersByPhoneFromDb = async (phone: string): Promise<ProductOrder[]> => {
-  const rawClean = phone.trim().replace(/\D/g, '');
-  const targetTen = rawClean.length >= 10 ? rawClean.slice(-10) : rawClean;
+  const targetTen = normalizePhone(phone);
+  const currentEmail = auth?.currentUser?.email?.toLowerCase() || '';
+  if (!targetTen || !isPrimaryAdminSync(currentEmail)) {
+    return getOrdersForCustomerFromCloud(auth?.currentUser?.uid, auth?.currentUser?.email || undefined);
+  }
 
   const orders: ProductOrder[] = [];
   if (isFirebaseConfigured && db) {
@@ -1671,41 +2078,8 @@ export const getOrdersByPhoneFromDb = async (phone: string): Promise<ProductOrde
       snap.forEach(d => {
         orders.push({ id: d.id, ...d.data() } as ProductOrder);
       });
-
-      if (rawClean !== targetTen) {
-        const snapRaw = await getDocs(query(ordersCol, where('phone', '==', rawClean)));
-        snapRaw.forEach(d => {
-          if (!orders.some(o => o.id === d.id)) {
-            orders.push({ id: d.id, ...d.data() } as ProductOrder);
-          }
-        });
-      }
-
-      const snapPlus = await getDocs(query(ordersCol, where('phone', '==', `+91${targetTen}`)));
-      snapPlus.forEach(d => {
-        if (!orders.some(o => o.id === d.id)) {
-          orders.push({ id: d.id, ...d.data() } as ProductOrder);
-        }
-      });
     } catch (e) {
       console.error('getOrdersByPhoneFromDb query error:', e);
-    }
-  }
-
-  // Also check local cache if offline or simulating
-  const localStr = localStorage.getItem('ks_product_orders');
-  if (localStr) {
-    try {
-      const localOrders = JSON.parse(localStr) as ProductOrder[];
-      localOrders.forEach(o => {
-        const oClean = (o.phone || '').replace(/\D/g, '');
-        const oTen = oClean.length >= 10 ? oClean.slice(-10) : oClean;
-        if (oTen === targetTen && !orders.some(existing => existing.id === o.id)) {
-          orders.push(o);
-        }
-      });
-    } catch (err) {
-      console.error(err);
     }
   }
 
@@ -1754,23 +2128,18 @@ export interface CustomerRecord {
   photoUrl?: string;
 }
 
-/** Get customer profile by 10-digit phone number from Firestore (only when authenticated) or local session */
+/** Get customer profile by 10-digit phone number — Admin-only for Firestore directory lookups;
+ *  regular customers receive only their own active session profile. */
 export const getCustomerByPhoneFromDb = async (phone: string): Promise<CustomerRecord | null> => {
-  const rawClean = phone.trim().replace(/\D/g, '');
-  const tenDigits = rawClean.length >= 10 ? rawClean.slice(-10) : rawClean;
+  const tenDigits = normalizePhone(phone);
   if (!tenDigits || tenDigits.length !== 10) return null;
 
-  // Only query protected Firestore customer/order/booking records when authenticated
-  const currentEmail = auth?.currentUser?.email?.toLowerCase() || '';
-  const isOwnerOrAdmin = !!(
-    auth?.currentUser &&
-    (currentEmail === `${tenDigits}@kselectrical.in` ||
-     currentEmail === 'kaushindrasingh04@gmail.com' ||
-     currentEmail === 'kselectrical004@gmail.com')
-  );
+  const currentAuthUser = auth?.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null;
+  const currentEmail = currentAuthUser?.email?.toLowerCase() || '';
+  const isAdminUser = isPrimaryAdminSync(currentEmail);
 
-  // 1. Check Cloud Firestore Customers collection
-  if (isFirebaseConfigured && db && isOwnerOrAdmin) {
+  // Admin can look up any customer record in Firestore Customers/{phone}
+  if (isFirebaseConfigured && db && isAdminUser) {
     try {
       let docRef = doc(db, 'Customers', tenDigits);
       let docSnap = await getDoc(docRef);
@@ -1785,7 +2154,7 @@ export const getCustomerByPhoneFromDb = async (phone: string): Promise<CustomerR
             name: data.name || '',
             phone: tenDigits,
             address: data.address || '',
-            email: data.email || `${tenDigits}@kselectrical.in`,
+            email: data.email || undefined,
             photoUrl: data.photoUrl || '/profile.webp'
           };
         }
@@ -1795,88 +2164,40 @@ export const getCustomerByPhoneFromDb = async (phone: string): Promise<CustomerR
     }
   }
 
-  // 2. Check past orders for customer name and address (only when authenticated owner/admin)
-  if (isOwnerOrAdmin) {
+  // Authenticated non-admin customer: only return their own UID-keyed profile if phone matches
+  if (isFirebaseConfigured && db && currentAuthUser && !isAdminUser) {
     try {
-      const orders = await getOrdersByPhoneFromDb(tenDigits);
-      if (orders && orders.length > 0) {
-        const lastOrder = orders[0];
-        if (lastOrder.customerName || lastOrder.address) {
-          return {
-            name: lastOrder.customerName || '',
-            phone: tenDigits,
-            address: lastOrder.address || '',
-            email: `${tenDigits}@kselectrical.in`,
-            photoUrl: '/profile.webp'
-          };
-        }
+      const userProfile = await getUserProfileFromFirestore(currentAuthUser.uid);
+      if (userProfile && normalizePhone(userProfile.phone) === tenDigits) {
+        return {
+          name: userProfile.name,
+          phone: tenDigits,
+          address: userProfile.address || '',
+          email: userProfile.email,
+          photoUrl: userProfile.photoUrl || '/profile.webp'
+        };
       }
     } catch (err) {
-      console.warn('getCustomerByPhoneFromDb orders lookup error:', err);
+      console.warn('getCustomerByPhoneFromDb user profile lookup error:', err);
     }
-
-    // 3. Check past bookings for customer name and address
-    try {
-      const bookings = await getBookingsForCustomerFromCloud(tenDigits);
-      if (bookings && bookings.length > 0) {
-        const lastBooking = bookings[0];
-        if (lastBooking.customerName || lastBooking.address) {
-          return {
-            name: lastBooking.customerName || '',
-            phone: tenDigits,
-            address: lastBooking.address || '',
-            email: lastBooking.email || `${tenDigits}@kselectrical.in`,
-            photoUrl: '/profile.webp'
-          };
-        }
-      }
-    } catch (err) {
-      console.warn('getCustomerByPhoneFromDb bookings lookup error:', err);
-    }
-  }
-
-  // 4. Check local session
-  try {
-    const sessionStr = localStorage.getItem('ks_auth_session');
-    if (sessionStr) {
-      const session = JSON.parse(sessionStr);
-      if (session?.currentUser?.phone?.replace(/\D/g, '').slice(-10) === tenDigits) {
-        return session.currentUser;
-      }
-    }
-  } catch (err) {
-    console.warn('localStorage lookup error:', err);
   }
 
   return null;
 };
 
 /**
- * Check if a phone or email belongs to an authorized technician in Firestore
+ * Check if a verified Google email belongs to an authorized technician in Firestore.
+ * Uses direct document lookup technicians/{email} so non-admins never list the collection.
  */
-export const isTechnicianUser = async (phone?: string, email?: string): Promise<boolean> => {
-  if (!isFirebaseConfigured || !db) return false;
-  try {
-    const cleanPhone = phone ? phone.replace(/\D/g, '').slice(-10) : '';
-    if (cleanPhone) {
-      const qPhone = query(collection(db, 'technicians'), where('phone', '==', cleanPhone));
-      const snap = await getDocs(qPhone);
-      if (!snap.empty) return true;
-    }
-    if (email) {
-      if (email.endsWith('@kselectrical.in')) {
-        const emailPhone = email.split('@')[0].replace(/\D/g, '').slice(-10);
-        if (emailPhone) {
-          const qEmailPhone = query(collection(db, 'technicians'), where('phone', '==', emailPhone));
-          const snap2 = await getDocs(qEmailPhone);
-          if (!snap2.empty) return true;
-        }
-      }
-      const qEmail = query(collection(db, 'technicians'), where('email', '==', email.toLowerCase()));
-      const snap3 = await getDocs(qEmail);
-      if (!snap3.empty) return true;
-    }
+export const isTechnicianUser = async (email?: string): Promise<boolean> => {
+  if (!isFirebaseConfigured || !db || !email) return false;
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail || !cleanEmail.includes('@') || cleanEmail.endsWith('@kselectrical.in')) {
     return false;
+  }
+  try {
+    const snap = await getDoc(doc(db, 'technicians', cleanEmail));
+    return snap.exists();
   } catch (err) {
     console.warn('isTechnicianUser check failed:', err);
     return false;

@@ -5,10 +5,10 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
 import { 
   loadServicesFromDb, getBookingsFromCloud, saveBookingToCloud,
-  loadBusinessConfigFromDb, saveCustomerToCloud, getCustomersFromFirestore,
-  getCustomerProfileFromFirestore, getInvoicesFromCloud, signOutUser, auth,
+  loadBusinessConfigFromDb, getCustomersFromFirestore,
+  getUserProfileFromFirestore, isValidIndianPhone, getInvoicesFromCloud, signOutUser, auth,
   isFirebaseConfigured, isAdminEmail, isTechnicianUser, runMigrationToFirestore, loadCategoriesFromDb,
-  saveAdminLogToCloud, getAssetPath, db, getBookingsForCustomerFromCloud
+  saveAdminLogToCloud, getAssetPath, db, getBookingsForCustomerFromCloud, getBookingsForTechnicianFromCloud
 } from './firebase';
 import { servicesData, businessConfig } from './data';
 import { serviceCatalog } from './serviceCatalog';
@@ -23,6 +23,7 @@ import { AdminLayout } from './layouts/AdminLayout';
 
 // Shared Components
 import { LoginModal } from './components/LoginModal';
+import { PhoneRequiredModal } from './components/PhoneRequiredModal';
 import { CustomerProfileModal } from './components/CustomerProfileModal';
 import { PriceConfirmationModal } from './components/PriceConfirmationModal';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
@@ -73,6 +74,7 @@ const NotFound = lazyWithRetry(() => import('./pages/NotFound'), 'NotFound');
 const ReviewsPage = lazyWithRetry(() => import('./pages/ReviewsPage'), 'ReviewsPage');
 const BlogPage = lazyWithRetry(() => import('./pages/BlogPage').then(m => ({ default: m.BlogPage })), 'BlogPage');
 const BlogPostPage = lazyWithRetry(() => import('./pages/BlogPostPage').then(m => ({ default: m.BlogPostPage })), 'BlogPostPage');
+const VideosPage = lazyWithRetry(() => import('./pages/VideosPage'), 'VideosPage');
 const CareersPage = lazyWithRetry(() => import('./pages/CareersPage').then(m => ({ default: m.CareersPage })), 'CareersPage');
 const AntiDiscriminationPage = lazyWithRetry(() => import('./pages/AntiDiscriminationPage').then(m => ({ default: m.AntiDiscriminationPage })), 'AntiDiscriminationPage');
 
@@ -102,6 +104,7 @@ const Requests = lazyWithRetry(() => import('./pages/admin/Requests'), 'AdminReq
 const BillBook = lazyWithRetry(() => import('./pages/admin/BillBook'), 'AdminBillBook');
 const CreateManualInvoice = lazyWithRetry(() => import('./pages/admin/CreateManualInvoice'), 'CreateManualInvoice');
 const AdminProducts = lazyWithRetry(() => import('./pages/admin/Products'), 'AdminProducts');
+const AddTechnician = lazyWithRetry(() => import('./pages/admin/AddTechnician'), 'AddTechnician');
 const ShopPage = lazyWithRetry(() => import('./pages/shop/ShopPage'), 'ShopPage');
 const ProductDetail = lazyWithRetry(() => import('./pages/shop/ProductDetail'), 'ProductDetail');
 const ShopCheckoutPage = lazyWithRetry(() => import('./pages/shop/ShopCheckoutPage'), 'ShopCheckoutPage');
@@ -348,7 +351,7 @@ const App: React.FC = () => {
     const saved = localStorage.getItem('ks_auth_session');
     return saved ? JSON.parse(saved).userRole : null;
   });
-  const [currentUser, setCurrentUser] = useState<{ name: string; email?: string; photoUrl: string; phone?: string; address?: string } | null>(() => {
+  const [currentUser, setCurrentUser] = useState<{ uid?: string; name: string; email?: string; photoUrl: string; phone?: string; address?: string } | null>(() => {
     const saved = localStorage.getItem('ks_auth_session');
     return saved ? JSON.parse(saved).currentUser : null;
   });
@@ -357,6 +360,7 @@ const App: React.FC = () => {
   const [showPriceConfirmModal, setShowPriceConfirmModal] = useState(false);
   const [loginTriggerSource, setLoginTriggerSource] = useState<'navbar' | 'checkout' | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [phoneCheckDone, setPhoneCheckDone] = useState(false);
 
   // Sync / Real-time Datastores State
   const [services, setServices] = useState<TechnicalService[]>(servicesData);
@@ -494,20 +498,21 @@ const App: React.FC = () => {
             const custs = await getCustomersFromFirestore();
             setCustomers(custs);
           } else if (userRole === 'technician') {
-            // Technician: Load assigned active service requests
-            const rawBks = await getBookingsFromCloud();
-            const cleanBks = (rawBks || [])
-              .filter(b => b && b.id)
-              .map(b => ({ ...b, sourceType: 'booking' as const }));
-            setCustomerRequests(cleanBks);
-            setBookings(cleanBks);
+            // Technician: Load ONLY bookings explicitly assigned to this technician
+            const assignedBks = await getBookingsForTechnicianFromCloud(
+              currentUser.email || '',
+              currentUser.uid || ''
+            );
+            setCustomerRequests(assignedBks);
+            setBookings(assignedBks);
             setInvoices([]);
             setCustomers([]);
           } else if (userRole === 'customer') {
-            // Customer: Load only their specific bookings
+            // Customer: Load only bookings owned by their UID / verified Google email
             const customerBookings = await getBookingsForCustomerFromCloud(
               currentUser.phone || '',
-              currentUser.email || ''
+              currentUser.email || '',
+              currentUser.uid || ''
             );
             setCustomerRequests(customerBookings);
             setBookings(customerBookings);
@@ -546,7 +551,7 @@ const App: React.FC = () => {
         setIsAuthLoading(true);
         try {
           if (firebaseUser) {
-            const email = firebaseUser.email || '';
+            const email = (firebaseUser.email || '').trim().toLowerCase();
             const name = firebaseUser.displayName || 'User';
             const photoUrl = firebaseUser.photoURL || '/profile.webp';
             
@@ -558,62 +563,62 @@ const App: React.FC = () => {
               console.warn("Stale session parse failed:", e);
             }
             
-            // Verify admin role strictly from Firebase Auth email (never trust localStorage/anonymous session)
-            const isAdmin = !firebaseUser.isAnonymous && (await isAdminEmail(email));
+            // Verify admin role strictly from verified Firebase Auth email (never trust localStorage/anonymous session)
+            const isAdmin = !firebaseUser.isAnonymous && firebaseUser.emailVerified && (await isAdminEmail(email));
             
             let role: 'customer' | 'admin' | 'technician' = 'customer';
-            let activeUser;
+            let activeUser: { uid: string; name: string; email: string; photoUrl: string; phone?: string; address?: string };
             if (isAdmin) {
               role = 'admin';
-              activeUser = parsed?.currentUser || { name, email, photoUrl };
+              activeUser = {
+                uid: firebaseUser.uid,
+                name: parsed?.currentUser?.name || name,
+                email,
+                photoUrl,
+              };
               setIsLoggedIn(true);
               setUserRole('admin');
               setCurrentUser(activeUser);
+              setPhoneCheckDone(true);
               if (email) {
                 await saveAdminLogToCloud(email, 'admin_refresh');
               }
             } else {
-              let phone = email.endsWith('@kselectrical.in') ? email.split('@')[0] : (firebaseUser.phoneNumber || parsed?.currentUser?.phone || '');
-              if (!phone && email) {
-                const savedPhone = localStorage.getItem(`ks_customer_phone_${email}`) || localStorage.getItem('ks_last_customer_phone');
-                if (savedPhone) phone = savedPhone;
-              }
-
-              // Verify technician role directly from Firestore technicians collection (never trust localStorage)
-              const isTech = !firebaseUser.isAnonymous && (await isTechnicianUser(phone, email));
+              // Verify technician role directly from Firestore technicians/{email} (verified Google email only)
+              const isTech = !firebaseUser.isAnonymous && firebaseUser.emailVerified && (await isTechnicianUser(email));
 
               if (isTech) {
                 role = 'technician';
-                activeUser = parsed?.currentUser || { name, email, photoUrl, phone };
+                activeUser = {
+                  uid: firebaseUser.uid,
+                  name: parsed?.currentUser?.name || name,
+                  email,
+                  photoUrl,
+                };
                 setIsLoggedIn(true);
                 setUserRole('technician');
                 setCurrentUser(activeUser);
+                setPhoneCheckDone(true);
               } else {
-                // It is a customer — fetch fresh profile directly from Cloud Firestore
+                // Customer: fetch UID-keyed profile from Firestore users/{uid}
                 role = 'customer';
+                const userProfile = await getUserProfileFromFirestore(firebaseUser.uid);
+                const savedPhone = userProfile?.phone && isValidIndianPhone(userProfile.phone)
+                  ? userProfile.phone
+                  : '';
 
-                let custName = parsed?.currentUser?.name || name;
-                let custAddress = parsed?.currentUser?.address || '';
-                let custPhoto = photoUrl;
-
-                if (phone) {
-                  const profile = await getCustomerProfileFromFirestore(phone);
-                  if (profile) {
-                    custName = profile.name || custName;
-                    custAddress = profile.address || custAddress;
-                    custPhoto = profile.photoUrl || custPhoto;
-                  }
-                }
-
-                activeUser = { name: custName, email, photoUrl: custPhoto, phone, address: custAddress };
+                activeUser = {
+                  uid: firebaseUser.uid,
+                  name: userProfile?.name || name,
+                  email,
+                  photoUrl: userProfile?.photoUrl || photoUrl,
+                  ...(savedPhone ? { phone: savedPhone } : {}),
+                  address: userProfile?.address || '',
+                };
                 setIsLoggedIn(true);
                 setUserRole('customer');
                 setCurrentUser(activeUser);
-
-                if (phone) {
-                  localStorage.setItem('ks_last_customer_phone', phone);
-                  if (email) localStorage.setItem(`ks_customer_phone_${email}`, phone);
-                }
+                setPhoneCheckDone(true);
               }
             }
             localStorage.setItem('ks_auth_session', JSON.stringify({
@@ -630,27 +635,21 @@ const App: React.FC = () => {
             } catch (e) {
               console.warn("Stale session parse failed:", e);
             }
-            if (parsed && parsed.isBackupAdmin) {
-              // Only allow client-side admin session bypass if running in local fallback mode (Firebase not active)
-              if (!isFirebaseConfigured) {
-                setIsLoggedIn(true);
-                setUserRole('admin');
-                setCurrentUser(parsed.currentUser);
-              } else {
-                setIsLoggedIn(false);
-                setUserRole(null);
-                setCurrentUser(null);
-                localStorage.removeItem('ks_auth_session');
-              }
+            if (parsed && parsed.isBackupAdmin && !isFirebaseConfigured) {
+              setIsLoggedIn(true);
+              setUserRole('admin');
+              setCurrentUser(parsed.currentUser);
             } else {
               setIsLoggedIn(false);
               setUserRole(null);
               setCurrentUser(null);
               localStorage.removeItem('ks_auth_session');
             }
+            setPhoneCheckDone(true);
           }
         } catch (authErr) {
           console.error("Auth state handling error:", authErr);
+          setPhoneCheckDone(true);
         } finally {
           setIsAuthLoading(false);
         }
@@ -667,6 +666,7 @@ const App: React.FC = () => {
         }, 0);
       }
       setTimeout(() => {
+        setPhoneCheckDone(true);
         setIsAuthLoading(false);
       }, 50);
     }
@@ -761,12 +761,13 @@ const App: React.FC = () => {
   };
 
   const handleLoginSuccess = (
-    role: 'customer' | 'admin', 
-    user?: { name: string; email: string; photoUrl: string; phone?: string },
+    role: 'customer' | 'admin' | 'technician', 
+    user?: { uid?: string; name: string; email: string; photoUrl: string; phone?: string; address?: string },
     isBackupAdmin: boolean = false
   ) => {
     setIsLoggedIn(true);
     setUserRole(role);
+    setPhoneCheckDone(true);
     
     // Create admin user object if missing
     const activeUser = user || (role === 'admin' ? {
@@ -777,7 +778,6 @@ const App: React.FC = () => {
 
     if (activeUser) {
       setCurrentUser(activeUser);
-      // Persist local backup session or regular session
       localStorage.setItem('ks_auth_session', JSON.stringify({
         isLoggedIn: true,
         userRole: role,
@@ -787,14 +787,6 @@ const App: React.FC = () => {
 
       if (role === 'admin') {
         saveAdminLogToCloud(activeUser.email, 'admin_login');
-      } else if (role === 'customer' && activeUser && activeUser.phone) {
-        saveCustomerToCloud({
-          name: activeUser.name,
-          phone: activeUser.phone,
-          photoUrl: activeUser.photoUrl
-        }).then(() => {
-          getCustomersFromFirestore().then(setCustomers);
-        });
       }
     }
     
@@ -803,6 +795,8 @@ const App: React.FC = () => {
     setTimeout(() => {
       if (role === 'admin') {
         navigate('/admin/dashboard');
+      } else if (role === 'technician') {
+        navigate('/technician/dashboard');
       } else if (loginTriggerSource === 'checkout') {
         navigate('/checkout');
       }
@@ -810,43 +804,50 @@ const App: React.FC = () => {
     }, 100);
   };
 
-  const handleUpdateCurrentUser = (updatedUser: { name: string; email?: string; photoUrl: string; phone?: string; address?: string }) => {
+  const handleUpdateCurrentUser = (updatedUser: { uid?: string; name: string; email?: string; photoUrl: string; phone?: string; address?: string }) => {
     setCurrentUser(updatedUser);
     const saved = localStorage.getItem('ks_auth_session');
     const parsed = saved ? JSON.parse(saved) : {};
     parsed.currentUser = updatedUser;
     localStorage.setItem('ks_auth_session', JSON.stringify(parsed));
-
-    if (updatedUser.phone) {
-      localStorage.setItem('ks_last_customer_phone', updatedUser.phone);
-      if (updatedUser.email) {
-        localStorage.setItem(`ks_customer_phone_${updatedUser.email}`, updatedUser.phone);
-      }
-    }
   };
 
   const handleLogout = async () => {
-    const activeEmail = currentUser?.email || 'kaushindrasingh04@gmail.com';
-    if (userRole === 'admin') {
+    const activeEmail = currentUser?.email || '';
+    if (userRole === 'admin' && activeEmail) {
       await saveAdminLogToCloud(activeEmail, 'admin_logout');
     }
     await signOutUser();
     setIsLoggedIn(false);
     setUserRole(null);
     setCurrentUser(null);
+    setPhoneCheckDone(true);
     localStorage.removeItem('ks_auth_session');
     navigate('/');
   };
 
-  const handleBookingSubmit = async (bookingDetails: Omit<BookingData, 'id' | 'createdAt' | 'status'>) => {
+  const handleBookingSubmit = async (bookingDetails: Omit<BookingData, 'id' | 'createdAt' | 'status'>): Promise<BookingData> => {
     const saved = await saveBookingToCloud(bookingDetails);
     setCustomerRequests(prev => [saved, ...prev]);
     setBookings(prev => [saved, ...prev]);
-    setShowPriceConfirmModal(true);
-    getCustomersFromFirestore().then(custs => {
-      if (custs && custs.length > 0) setCustomers(custs);
-    }).catch(console.warn);
+    if (userRole === 'admin') {
+      getCustomersFromFirestore().then(custs => {
+        if (custs && custs.length > 0) setCustomers(custs);
+      }).catch(console.warn);
+    }
+    return saved;
   };
+
+  // True when a Google-logged-in customer still owes their mandatory 10-digit mobile number
+  const customerHasValidPhone = isValidIndianPhone(currentUser?.phone);
+  const needsMandatoryPhone =
+    isFirebaseConfigured &&
+    !isAuthLoading &&
+    phoneCheckDone &&
+    isLoggedIn &&
+    userRole === 'customer' &&
+    Boolean(currentUser?.uid) &&
+    !customerHasValidPhone;
 
   // Used by BookServicePage after it already persisted the booking via saveBookingToCloud (prevents duplicate BK-... writes)
   const handleBookingRecorded = (saved: BookingData) => {
@@ -1088,7 +1089,7 @@ const App: React.FC = () => {
 
           <div class="summary-payment-wrapper">
             <div class="payment-card" style="flex: 1; min-height: 80px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; text-align: left;">
-              <div class="section-title" style="font-size: 8.5px; font-weight: 900; color: #475569; border-bottom: 1px dashed #cbd5e1; padding-bottom: 4px; margin-bottom: 6px; text-transform: uppercase;">Terms & Conditions / Warranty (नियम, शर्तें एवं वारंटी)</div>
+              <div class="section-title" style="font-size: 8.5px; font-weight: 900; color: #475569; border-bottom: 1px dashed #cbd5e1; padding-bottom: 4px; margin-bottom: 6px; text-transform: uppercase;">Terms & Conditions / Warranty</div>
               <div style="font-size: 8.5px; color: #4b5563; line-height: 1.45; white-space: pre-line; font-weight: 550;">${escapeHtml(booking.termsAndConditions || `1. 30-Day doorstep warranty applies on AC repairs.\n2. Kindly check all fittings and cooling before final handoff.\n3. Physical damage or third-party repair voids warranty.`)}</div>
             </div>
             
@@ -1366,18 +1367,28 @@ const App: React.FC = () => {
               <CustomerLoginPage
                 onLoginSuccess={handleLoginSuccess}
                 isLoggedIn={isLoggedIn && userRole === 'customer'}
+                hasValidPhone={customerHasValidPhone}
               />
             } />
 
             <Route path="/customer/dashboard" element={
-              <CustomerDashboard 
-                currentUser={currentUser}
-                bookings={bookings}
-                services={services}
-                onLogout={handleLogout}
-                onUpdateCurrentUser={handleUpdateCurrentUser}
-                handleGenerateInvoice={handleGenerateInvoice}
-              />
+              needsMandatoryPhone ? (
+                <div className="min-h-[60vh] bg-slate-50 flex items-center justify-center p-6">
+                  <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full text-center space-y-2 shadow-sm">
+                    <h2 className="text-base font-black text-slate-900">Please enter your 10-digit mobile number to continue.</h2>
+                    <p className="text-xs text-slate-500 font-medium">Your dashboard will open as soon as your mobile number is saved.</p>
+                  </div>
+                </div>
+              ) : (
+                <CustomerDashboard 
+                  currentUser={currentUser}
+                  bookings={bookings}
+                  services={services}
+                  onLogout={handleLogout}
+                  onUpdateCurrentUser={handleUpdateCurrentUser}
+                  handleGenerateInvoice={handleGenerateInvoice}
+                />
+              )
             } />
 
             <Route path="/shop" element={
@@ -1440,6 +1451,7 @@ const App: React.FC = () => {
 
             {/* Informational Pages */}
             <Route path="/reviews" element={<ReviewsPage />} />
+            <Route path="/videos" element={<VideosPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage businessConfig={businessConfigState} />} />
             <Route path="/faq" element={<FAQPage />} />
@@ -1449,7 +1461,7 @@ const App: React.FC = () => {
             <Route path="/blog/ac-cooling-kam-kyun-kar-raha-hai" element={<Navigate to="/blog/why-ac-cooling-drops" replace />} />
             <Route path="/blog/ac-low-cooling-problem" element={<Navigate to="/blog/why-ac-cooling-drops" replace />} />
             <Route path="/blog/:slug" element={<BlogPostPage />} />
-            <Route path="/careers" element={<CareersPage />} />
+            <Route path="/careers" element={<CareersPage businessConfig={businessConfigState} />} />
             <Route path="/anti-discrimination" element={<AntiDiscriminationPage />} />
 
             {/* Dynamic Local City SEO Landing Page */}
@@ -1549,16 +1561,38 @@ const App: React.FC = () => {
               />
             } />
             <Route path="/admin/products" element={<AdminProducts />} />
+            <Route path="/admin/technicians/add" element={<AddTechnician />} />
+            <Route path="/admin/technicians/edit/:techId" element={<AddTechnician />} />
           </Route>
         </Routes>
       </Suspense>
 
-      {/* Phone Login Modal */}
+      {/* Google Login Modal */}
       <LoginModal
         isOpen={showLoginModal}
         onClose={() => setShowLoginModal(false)}
         onLoginSuccess={handleLoginSuccess}
       />
+
+      {/* Compulsory Mobile Number Gate after Google Sign-In */}
+      {needsMandatoryPhone && currentUser && currentUser.uid && (
+        <PhoneRequiredModal
+          isOpen={true}
+          uid={currentUser.uid}
+          name={currentUser.name || 'Customer'}
+          email={currentUser.email || ''}
+          photoUrl={currentUser.photoUrl}
+          address={currentUser.address}
+          onPhoneSaved={(savedPhone) => {
+            handleUpdateCurrentUser({ ...currentUser, phone: savedPhone });
+            if (loginTriggerSource === 'checkout') {
+              navigate('/checkout');
+              setLoginTriggerSource(null);
+            }
+          }}
+          onSignOut={handleLogout}
+        />
+      )}
 
       {/* Customer Profile Modal */}
       <CustomerProfileModal
@@ -1575,8 +1609,18 @@ const App: React.FC = () => {
         onClose={() => setShowPriceConfirmModal(false)}
       />
 
-      {/* 1-Click Floating WhatsApp Help Widget */}
-      <FloatingWhatsApp />
+      {/* 1-Click Floating WhatsApp Help Widget (shifts above mobile cart bar, hidden on checkout/book/admin) */}
+      <FloatingWhatsApp
+        hasCartItems={cartCount > 0}
+        hidden={
+          location.pathname === '/checkout' ||
+          location.pathname === '/book' ||
+          location.pathname === '/schedule' ||
+          location.pathname === '/book-service' ||
+          location.pathname === '/schedule-service' ||
+          location.pathname.startsWith('/admin')
+        }
+      />
 
       {/* Mobile Sticky Bottom Checkout Bar */}
       {showMobileCartBar && (

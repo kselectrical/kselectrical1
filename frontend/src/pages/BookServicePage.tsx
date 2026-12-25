@@ -8,7 +8,7 @@ import {
   AlertCircle, ArrowRight, Check, Zap, MessageSquare, PhoneCall
 } from 'lucide-react';
 import { businessConfig } from '../data';
-import { auth, isFirebaseConfigured, getCustomerByPhoneFromDb, saveBookingToCloud } from '../firebase';
+import { auth, isFirebaseConfigured, getCustomerByPhoneFromDb, getUserProfileFromFirestore, saveBookingToCloud } from '../firebase';
 import type { BookingData } from '../firebase';
 
 const LOCATIONS = ['Greater Noida', 'Gaur City', 'Noida Extension', 'Ghaziabad', 'Delhi NCR'];
@@ -76,9 +76,6 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
   });
 
   const [phone, setPhone] = useState(() => {
-    if (isFirebaseConfigured && auth?.currentUser?.email?.endsWith('@kselectrical.in')) {
-      return auth.currentUser.email.split('@')[0];
-    }
     const savedCust = localStorage.getItem('ks_customer_session');
     if (savedCust) {
       try {
@@ -90,6 +87,19 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
     }
     return '';
   });
+
+  // Hydrate authenticated Google user's saved phone & profile from users/{uid}
+  React.useEffect(() => {
+    if (!isFirebaseConfigured || !auth?.currentUser || auth.currentUser.isAnonymous) return;
+    let active = true;
+    getUserProfileFromFirestore(auth.currentUser.uid).then(profile => {
+      if (!active || !profile) return;
+      if (profile.name) setName((prev: string) => prev || profile.name);
+      if (profile.phone) setPhone((prev: string) => prev || profile.phone);
+      if (profile.address) setAddress((prev: string) => prev || profile.address);
+    });
+    return () => { active = false; };
+  }, []);
 
   const [location, setLocation] = useState(LOCATIONS[0] || 'Greater Noida');
   const [address, setAddress] = useState(() => {
@@ -389,7 +399,7 @@ Please confirm technician dispatch. Thank you!`;
     } catch (err) {
       console.error("Booking error:", err);
       setFallbackWhatsappUrl(buildWhatsappUrl('Direct WhatsApp Fallback'));
-      setErrors({ form: 'बुकिंग सर्वर पर सेव नहीं हो सकी। कृपया दोबारा प्रयास करें या नीचे WhatsApp / कॉल से तुरंत बुक करें।' });
+      setErrors({ form: 'Could not save your booking right now. Please try again or use Call / WhatsApp below.' });
     } finally {
       setIsSubmitting(false);
     }
@@ -439,30 +449,40 @@ Please confirm technician dispatch. Thank you!`;
               </div>
 
               <div>
-                <span className="px-3 py-1 rounded-md bg-emerald-50 text-emerald-700 font-extrabold text-xs tracking-wider uppercase border border-emerald-200">
-                  Booking Confirmed #{submittedBooking.id}
+                <span className="px-3 py-1 rounded-md bg-emerald-50 text-emerald-700 font-extrabold text-xs tracking-wider uppercase border border-emerald-200 font-mono">
+                  Booking ID: {submittedBooking.id}
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">
-                  Service Request Received!
+                <h2 className="text-2xl sm:text-3xl font-black text-emerald-800 mt-3">
+                  Booking Confirmed!
                 </h2>
-                <p className="text-slate-600 text-sm mt-2 max-w-md mx-auto">
-                  Thank you, <strong className="text-slate-900">{submittedBooking.customerName}</strong>! Your doorstep service schedule is recorded under Booking ID <span className="font-mono font-bold text-brand-blue">{submittedBooking.id}</span>.
+                <p className="text-slate-700 text-sm font-bold mt-2 max-w-md mx-auto">
+                  Thank you, <strong className="text-slate-900">{submittedBooking.customerName}</strong>! Our team will call you shortly to confirm technician dispatch timing.
                 </p>
               </div>
 
               {/* Booking Summary Box */}
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-left text-xs sm:text-sm space-y-2.5">
-                <div className="flex justify-between border-b border-slate-200 pb-2">
-                  <span className="text-slate-500 font-medium">Service Region:</span>
-                  <span className="font-bold text-slate-800">{submittedBooking.selectedLocation}</span>
+                <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                  <span className="text-slate-500 font-medium">Name:</span>
+                  <span className="font-bold text-slate-800 text-right">{submittedBooking.customerName}</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-200 pb-2">
-                  <span className="text-slate-500 font-medium">Scheduled Date & Time:</span>
-                  <span className="font-bold text-slate-800">{submittedBooking.dateTime}</span>
-                </div>
-                <div className="flex justify-between border-b border-slate-200 pb-2">
+                <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
                   <span className="text-slate-500 font-medium">Mobile Number:</span>
-                  <span className="font-bold text-slate-800">+91 {submittedBooking.phone}</span>
+                  <span className="font-bold text-slate-800 text-right">+91 {submittedBooking.phone}</span>
+                </div>
+                <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                  <span className="text-slate-500 font-medium shrink-0">Address:</span>
+                  <span className="font-bold text-slate-800 text-right">
+                    {submittedBooking.address} ({submittedBooking.selectedLocation})
+                  </span>
+                </div>
+                <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                  <span className="text-slate-500 font-medium">Time Slot:</span>
+                  <span className="font-bold text-brand-blue text-right">{submittedBooking.dateTime}</span>
+                </div>
+                <div className="flex justify-between gap-2 border-b border-slate-200 pb-2">
+                  <span className="text-slate-500 font-medium">Estimated Total:</span>
+                  <span className="font-black text-emerald-700 text-right">₹{submittedBooking.subtotal}</span>
                 </div>
                 <div>
                   <span className="text-slate-500 font-medium block mb-1">Services:</span>
@@ -476,38 +496,36 @@ Please confirm technician dispatch. Thank you!`;
                 </div>
               </div>
 
-              {/* Prominent Bilingual Price Confirmation Box */}
-              <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 text-left space-y-2 shadow-sm">
-                <div className="flex items-center gap-2 text-amber-800 font-black text-xs uppercase">
-                  <span className="text-base">⚠️</span>
-                  <span>ज़रूरी सूचना / Important Price Confirmation Notice</span>
-                </div>
-                <p className="text-xs sm:text-sm font-bold text-slate-800 leading-snug">
-                  🇮🇳 <strong>कन्फर्म प्राइस फोन करके पता कर लें:</strong> कृपया काम शुरू होने से पहले हमारे हेल्पलाइन नंबर (+91 75000 12911) पर कॉल करके फाइनल प्राइस जरूर कन्फर्म कर लें।
-                </p>
-                <p className="text-xs font-medium text-slate-600 leading-snug">
-                  🌐 <strong>Please confirm final price over phone:</strong> Kindly call our technician / helpline to verify the exact final price based on inspection before work begins.
+              {/* Price Notice */}
+              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-left space-y-1">
+                <p className="text-xs font-bold text-amber-900 leading-snug">
+                  <strong>Price Notice:</strong> Please confirm the final inspection-based price by calling (+91 {businessConfig.contacts[0] || '7500012911'}) or with the technician before work begins.
                 </p>
               </div>
 
-              {/* Instant WhatsApp / Call CTAs */}
-              <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
-                <a
-                  href={whatsappLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold text-sm transition-all shadow-md hover:scale-[1.02] active:scale-95"
-                >
-                  <MessageSquare size={18} />
-                  Send WhatsApp Confirmation
-                </a>
-                <a
-                  href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-extrabold text-sm transition-all shadow-md hover:scale-[1.02] active:scale-95"
-                >
-                  <PhoneCall size={18} />
-                  Call Support (+91 75000 12911)
-                </a>
+              {/* Optional Call / WhatsApp Button */}
+              <div className="pt-1 space-y-2">
+                <p className="text-[11px] font-bold text-slate-500">
+                  Need to speak right away? Call or WhatsApp us
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <a
+                    href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors"
+                  >
+                    <PhoneCall size={13} />
+                    <span>Call (+91 {businessConfig.contacts[0] || '7500012911'})</span>
+                  </a>
+                  <a
+                    href={whatsappLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs transition-colors"
+                  >
+                    <MessageSquare size={13} />
+                    <span>WhatsApp (Optional)</span>
+                  </a>
+                </div>
               </div>
 
               <button
@@ -536,7 +554,7 @@ Please confirm technician dispatch. Thank you!`;
                     1
                   </div>
                   <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                    Customer Information (आपकी जानकारी)
+                    Customer Information
                   </h2>
                 </div>
 
@@ -544,7 +562,7 @@ Please confirm technician dispatch. Thank you!`;
                   {/* Name Input */}
                   <div className="space-y-1.5">
                     <label htmlFor="input-name" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Customer Name (नाम) <span className="text-red-500">*</span>
+                      Customer Name <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
                       <User size={18} className="absolute left-3.5 top-3.5 text-slate-400" />
@@ -568,7 +586,7 @@ Please confirm technician dispatch. Thank you!`;
                   {/* Mobile Number Input */}
                   <div id="field-phone" className="space-y-1.5">
                     <label htmlFor="input-phone" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Mobile Number (मोबाइल नंबर) <span className="text-red-500">*</span>
+                      Mobile Number <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
                       <span className="absolute left-3.5 top-3 text-xs font-extrabold text-slate-500 select-none">
@@ -598,7 +616,7 @@ Please confirm technician dispatch. Thank you!`;
                     2
                   </div>
                   <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                    Location & Address (लोकेशन और पता)
+                    Location &amp; Address
                   </h2>
                 </div>
 
@@ -606,7 +624,7 @@ Please confirm technician dispatch. Thank you!`;
                   {/* Location Area Selector */}
                   <div className="space-y-1.5 sm:col-span-1">
                     <label htmlFor="input-location" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Service Region (लोकेशन) <span className="text-red-500">*</span>
+                      Service Region <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
                       <MapPin size={18} className="absolute left-3.5 top-3.5 text-slate-400" />
@@ -628,7 +646,7 @@ Please confirm technician dispatch. Thank you!`;
                   {/* Full Street Address */}
                   <div className="space-y-1.5 sm:col-span-2">
                     <label htmlFor="input-address" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Full Address (पूरा पता) <span className="text-red-500">*</span>
+                      Full Address <span className="text-red-500">*</span>
                     </label>
                     <input
                       id="input-address"
@@ -656,7 +674,7 @@ Please confirm technician dispatch. Thank you!`;
                   </div>
                   <div>
                     <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                      Select Required Service (कौन-सी सर्विस चाहिए)
+                      Select Required Service
                     </h2>
                     <p className="text-slate-500 text-xs">Select one or multiple services needed for your visit</p>
                   </div>
@@ -723,7 +741,7 @@ Please confirm technician dispatch. Thank you!`;
                     4
                   </div>
                   <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                    Preferred Date & Time (पसंदीदा तारीख और समय)
+                    Preferred Date &amp; Time
                   </h2>
                 </div>
 
@@ -731,7 +749,7 @@ Please confirm technician dispatch. Thank you!`;
                   {/* Date Chips */}
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                      Select Date (तारीख) <span className="text-red-500">*</span>
+                      Select Date <span className="text-red-500">*</span>
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {dateChips.map((chip) => (
@@ -772,7 +790,7 @@ Please confirm technician dispatch. Thank you!`;
                   {/* Time Slots Grid */}
                   <div id="field-timeSlot">
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                      Select Time Slot (समय) <span className="text-red-500">*</span>
+                      Select Time Slot <span className="text-red-500">*</span>
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {TIME_SLOTS.map((slot) => {
@@ -813,7 +831,7 @@ Please confirm technician dispatch. Thank you!`;
                   </div>
                   <div>
                     <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                      Problem Description (समस्या का विवरण)
+                      Problem Description
                     </h2>
                     <p className="text-slate-500 text-xs">Help technician prepare appropriate tools & spare parts</p>
                   </div>
@@ -860,7 +878,7 @@ Please confirm technician dispatch. Thank you!`;
                       6
                     </div>
                     <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                      Photo Upload (फोटो अपलोड)
+                      Photo Upload
                     </h2>
                   </div>
                   <span className="text-xs font-extrabold px-2.5 py-1 rounded-md bg-slate-100 text-slate-500 uppercase tracking-wider">
@@ -956,7 +974,7 @@ Please confirm technician dispatch. Thank you!`;
                           className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-sm transition-all"
                         >
                           <MessageSquare size={15} />
-                          <span>WhatsApp से तुरंत बुक करें</span>
+                          <span>Book via WhatsApp</span>
                         </a>
                       )}
                       <a

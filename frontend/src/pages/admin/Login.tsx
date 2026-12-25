@@ -7,8 +7,8 @@ import { auth, googleProvider, isFirebaseConfigured, isAdminEmail } from '../../
 
 interface LoginProps {
   isLoggedIn: boolean;
-  userRole: 'customer' | 'admin' | null;
-  onLoginSuccess: (role: 'customer' | 'admin', user?: { name: string; email: string; photoUrl: string }, isBackupAdmin?: boolean) => void;
+  userRole: 'customer' | 'admin' | 'technician' | null;
+  onLoginSuccess: (role: 'customer' | 'admin' | 'technician', user?: { name: string; email: string; photoUrl: string }, isBackupAdmin?: boolean) => void;
 }
 
 export const Login: React.FC<LoginProps> = ({ isLoggedIn, userRole, onLoginSuccess }) => {

@@ -334,7 +334,7 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
                         {soc.name}
                       </h3>
                       <p className="text-[11px] font-bold text-slate-400">
-                        {soc.hindiName} • {soc.sector}
+                        {soc.sector} • {soc.zone}
                       </p>
                     </div>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded text-[10px] font-black shrink-0">
@@ -475,7 +475,7 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
         </div>
 
         <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white">
-          We Serve (हमारे सर्विस एरिया एवं सोसायटियां)
+          Areas &amp; Societies We Serve
         </h1>
 
         <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
@@ -573,7 +573,7 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
                     {soc.name}
                   </h3>
                   <p className="text-[11px] font-bold text-slate-500 mt-0.5">
-                    {soc.hindiName} ({soc.sector})
+                    {soc.sector}
                   </p>
                 </div>
 

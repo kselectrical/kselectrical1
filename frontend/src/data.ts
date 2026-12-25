@@ -30,25 +30,25 @@ export const businessConfig: BusinessConfig = {
 export const servicesData: TechnicalService[] = [
   {
     "id": "ac-repair",
-    "name": "AC Repair & Diagnostics",
+    "name": "AC Repair & Check-up",
     "code": "AC-REP",
     "category": "AC Services",
-    "subcategory": "Repair",
-    "description": "Expert diagnostics for AC cooling failure, compressor fault, capacitor replacement, PCB check, and cooling performance test.",
+    "subcategory": "Repair & Gas Refill",
+    "description": "Inspection & diagnosis only — adjusted in final bill if repair is availed. Covers cooling check, compressor/capacitor test, PCB scan, and fault report. Spare parts and gas are extra.",
     "iconName": "Wind",
     "duration": "45 mins",
-    "rating": "4.8 ★ (1.2k reviews)",
+    "rating": "4.8 ★",
     "price": 299,
-    "warranty": "30 Days Warranty",
+    "warranty": "30 Days Repair Warranty",
     "imageUrl": "/images/services/ac-repair-greater-noida.webp",
     "specifications": [
       {
-        "label": "Cooling Guarantee",
-        "value": "30 Days"
+        "label": "Fee Policy",
+        "value": "Adjusted if repair availed"
       },
       {
-        "label": "Technician Skill",
-        "value": "Certified Expert"
+        "label": "Exclusions",
+        "value": "Parts & gas billed extra"
       },
       {
         "label": "Diagnosis Tool",
@@ -61,50 +61,50 @@ export const servicesData: TechnicalService[] = [
     "name": "AC Installation (Split)",
     "code": "AC-INST",
     "category": "AC Services",
-    "subcategory": "Installation",
-    "description": "Wall-mounting split AC indoor & outdoor units, bracket setup, copper piping insulation, drain ducting, and gas level check.",
+    "subcategory": "Installation / Uninstallation",
+    "description": "Standard Split AC indoor & outdoor unit mounting labour, drain setup, wiring hookup, and trial run. Copper pipe, wall stand, core cutting, and gas top-up are billed separately if required.",
     "iconName": "Settings",
-    "duration": "1–2 hours",
-    "rating": "4.9 ★ (840 reviews)",
-    "price": 1099,
-    "warranty": "90 Days Warranty",
+    "duration": "1.5–2 hours",
+    "rating": "4.8 ★",
+    "price": 1299,
+    "warranty": "30 Days Install Warranty",
     "imageUrl": "/images/services/ac-installation-noida-extension.webp",
     "specifications": [
       {
-        "label": "Gas Top-up Check",
-        "value": "Included"
+        "label": "Scope",
+        "value": "Standard mounting labour"
       },
       {
-        "label": "Bracket Material",
-        "value": "Galvanized steel"
+        "label": "Materials",
+        "value": "Pipe & stand billed extra"
       },
       {
-        "label": "Pipe Insulation",
-        "value": "Included"
+        "label": "Trial Check",
+        "value": "Cooling & drain tested"
       }
     ]
   },
   {
     "id": "ac-uninstallation",
-    "name": "AC Uninstallation",
+    "name": "AC Uninstallation (Split)",
     "code": "AC-UNINST",
     "category": "AC Services",
-    "subcategory": "Uninstallation",
-    "description": "Safe removal of split AC indoor and outdoor units, gas recovery, pipe capping, and dismounting of wall brackets.",
+    "subcategory": "Installation / Uninstallation",
+    "description": "Safe removal of Split AC indoor & outdoor units, pump-down gas lock (for working units), pipe capping, and dismounting of wall bracket.",
     "iconName": "Wind",
-    "duration": "1 hour",
-    "rating": "4.8 ★ (520 reviews)",
+    "duration": "45–60 mins",
+    "rating": "4.8 ★",
     "price": 699,
-    "warranty": "15 Days Warranty",
+    "warranty": "15 Days Service Warranty",
     "imageUrl": "/images/services/svc_ac_uninstall.webp",
     "specifications": [
       {
-        "label": "Gas Recovery",
-        "value": "Safe vacuum process"
+        "label": "Gas Lock",
+        "value": "Pump-down (working units)"
       },
       {
         "label": "Bracket Removal",
-        "value": "Wall patch included"
+        "value": "Included"
       },
       {
         "label": "Pipe Capping",
@@ -114,29 +114,29 @@ export const servicesData: TechnicalService[] = [
   },
   {
     "id": "ac-wet-clean",
-    "name": "AC Jet Wash & Service",
+    "name": "AC Jet Wash & Service (Split)",
     "code": "AC-WET",
     "category": "AC Services",
     "subcategory": "Service",
-    "description": "Deep high-pressure water jet wash of AC coils, blower drum, filter mats, and outdoor cooling fins for maximum cooling.",
+    "description": "High-pressure indoor coil and blower jet wash with waterproof protective jacket, drain tray flush, filter wash, and outdoor condenser cleaning. Gas and spare parts are not included.",
     "iconName": "Droplets",
-    "duration": "40 mins",
-    "rating": "4.9 ★ (2.1k reviews)",
-    "price": 399,
-    "warranty": "30 Days Warranty",
+    "duration": "45–60 mins",
+    "rating": "4.8 ★",
+    "price": 499,
+    "warranty": "30 Days Service Warranty",
     "imageUrl": "/images/services/ac-service-gaur-city.webp",
     "specifications": [
       {
-        "label": "Jet Pressure",
-        "value": "120 Bar"
+        "label": "Cleaning Method",
+        "value": "Jet pump + AC jacket"
       },
       {
-        "label": "Sanitizer Spray",
-        "value": "Eco-friendly"
+        "label": "Outdoor Unit",
+        "value": "Fin wash included"
       },
       {
-        "label": "Airflow Boost",
-        "value": "Up to +35%"
+        "label": "Exclusions",
+        "value": "Gas & spares excluded"
       }
     ]
   },
@@ -145,54 +145,54 @@ export const servicesData: TechnicalService[] = [
     "name": "AC Gas Refill (R32/R22)",
     "code": "AC-GAS",
     "category": "AC Services",
-    "subcategory": "Service",
-    "description": "Leak detection with halogen sensor, gas refilling with R32 or R22 refrigerant, pressure balancing, and cooling test.",
+    "subcategory": "Repair & Gas Refill",
+    "description": "Complete R32 or R22 refrigerant gas charging with pressure gauge check and cooling test. Coil brazing/leak repair and spare parts are quoted separately after inspection.",
     "iconName": "Droplets",
     "duration": "1–1.5 hours",
-    "rating": "4.9 ★ (980 reviews)",
-    "price": 1499,
-    "warranty": "60 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 2799,
+    "warranty": "60 Days Gas Warranty",
     "imageUrl": "/images/services/svc_ac_gas_refill.webp",
     "specifications": [
       {
         "label": "Gas Type",
-        "value": "R32 / R22 / R410A"
+        "value": "R32 / R22"
       },
       {
-        "label": "Leak Detection",
-        "value": "Halogen sensor test"
+        "label": "Leak Check",
+        "value": "Pressure test included"
       },
       {
-        "label": "Pressure Check",
-        "value": "Manifold gauge"
+        "label": "Exclusions",
+        "value": "Brazing/coil repair extra"
       }
     ]
   },
   {
     "id": "fan-basic-install",
-    "name": "Basic Fan Installation",
+    "name": "Basic / Wall / Exhaust Fan Installation",
     "code": "FAN-B-INST",
     "category": "Fan Services",
     "subcategory": "Basic Fan",
-    "description": "Installing standard ceiling fan or exhaust fan, wiring connection, regulator fitting, and running balance check.",
+    "description": "Standard mounting labour for ceiling, wall, or exhaust fan, wiring hookup, and balance check. Regulator, fasteners, or extra wire are billed separately if needed.",
     "iconName": "Zap",
     "duration": "30 mins",
-    "rating": "4.9 ★ (1.4k reviews)",
+    "rating": "4.8 ★",
     "price": 99,
-    "warranty": "30 Days Warranty",
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/ceiling-fan-repair-greater-noida.webp",
     "specifications": [
       {
         "label": "Fan Type",
-        "value": "Standard ceiling / exhaust"
+        "value": "Ceiling / wall / exhaust"
       },
       {
-        "label": "Regulator Wiring",
-        "value": "Included"
+        "label": "Scope",
+        "value": "Mounting labour only"
       },
       {
         "label": "Balance Check",
-        "value": "Wobble-free verified"
+        "value": "Included"
       }
     ]
   },
@@ -202,12 +202,12 @@ export const servicesData: TechnicalService[] = [
     "code": "FAN-B-UNINST",
     "category": "Fan Services",
     "subcategory": "Basic Fan",
-    "description": "Safe removal of ceiling or exhaust fan, wire capping, and canopy fitting to cover the outlet.",
+    "description": "Safe removal of ceiling, wall, or exhaust fan with wire taping/capping and canopy cover placement.",
     "iconName": "Zap",
     "duration": "20 mins",
-    "rating": "4.8 ★ (610 reviews)",
+    "rating": "4.8 ★",
     "price": 99,
-    "warranty": "15 Days Warranty",
+    "warranty": "15 Days Service Warranty",
     "imageUrl": "/images/services/svc_fan_basic_uninstall.webp",
     "specifications": [
       {
@@ -219,8 +219,8 @@ export const servicesData: TechnicalService[] = [
         "value": "Included"
       },
       {
-        "label": "Ceiling Damage",
-        "value": "Minimal, patch-ready"
+        "label": "Scope",
+        "value": "Labour only"
       }
     ]
   },
@@ -230,25 +230,25 @@ export const servicesData: TechnicalService[] = [
     "code": "FAN-B-REP",
     "category": "Fan Services",
     "subcategory": "Basic Fan",
-    "description": "Diagnosing ceiling or exhaust fan speed issues, capacitor replacement, motor winding check, and noise elimination.",
+    "description": "Inspection & repair labour only for slow speed, noise, or non-starting ceiling/exhaust fan. Capacitor, bearing, or winding parts are billed separately after approval.",
     "iconName": "Zap",
     "duration": "40 mins",
-    "rating": "4.9 ★ (1.1k reviews)",
+    "rating": "4.8 ★",
     "price": 149,
-    "warranty": "30 Days Warranty",
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/svc_fan_basic_repair.webp",
     "specifications": [
       {
-        "label": "Capacitor Spec",
-        "value": "2.5 mfd heavy-duty"
+        "label": "Scope",
+        "value": "Check-up & repair labour"
       },
       {
-        "label": "Motor Winding",
-        "value": "Copper-wire checked"
+        "label": "Exclusions",
+        "value": "Capacitor/bearing extra"
       },
       {
-        "label": "Noise Standard",
-        "value": "< 45 dB silent run"
+        "label": "Test Run",
+        "value": "Speed & noise checked"
       }
     ]
   },
@@ -258,25 +258,25 @@ export const servicesData: TechnicalService[] = [
     "code": "FAN-BLDC-INST",
     "category": "Fan Services",
     "subcategory": "BLDC Fan",
-    "description": "Installing energy-saving BLDC smart fan with remote receiver wiring, remote pairing, and speed setting configuration.",
+    "description": "Standard installation labour for BLDC smart ceiling fan, remote receiver connection, remote pairing, and speed test.",
     "iconName": "Zap",
     "duration": "40 mins",
-    "rating": "4.9 ★ (780 reviews)",
-    "price": 249,
-    "warranty": "30 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 199,
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/bldc-fan-service-gaur-city.webp",
     "specifications": [
       {
         "label": "Fan Type",
-        "value": "BLDC Brushless motor"
+        "value": "BLDC smart fan"
       },
       {
         "label": "Remote Pairing",
         "value": "Included"
       },
       {
-        "label": "Energy Saving",
-        "value": "Up to 65% vs normal"
+        "label": "Scope",
+        "value": "Mounting labour only"
       }
     ]
   },
@@ -289,7 +289,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Safe removal of BLDC fan with receiver module, careful wire labeling, and canopy closure.",
     "iconName": "Zap",
     "duration": "30 mins",
-    "rating": "4.8 ★ (290 reviews)",
+    "rating": "4.8 ★",
     "price": 149,
     "warranty": "15 Days Warranty",
     "imageUrl": "/images/services/svc_fan_bldc_uninstall.webp",
@@ -317,7 +317,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Cleaning BLDC fan blades, checking remote receiver module, inspecting motor bearings, and verifying all speed settings.",
     "iconName": "Zap",
     "duration": "30 mins",
-    "rating": "4.8 ★ (190 reviews)",
+    "rating": "4.8 ★",
     "price": 199,
     "warranty": "30 Days Warranty",
     "imageUrl": "/images/services/svc_fan_bldc_service.webp",
@@ -342,12 +342,12 @@ export const servicesData: TechnicalService[] = [
     "code": "FAN-DEC-INST",
     "category": "Fan Services",
     "subcategory": "Fancy / Decorative Fan",
-    "description": "Installing designer or decorative ceiling fans with wooden/acrylic blades, LED light kit wiring, and careful canopy fitting.",
+    "description": "Standard mounting labour for decorative or designer ceiling fans, LED light kit hookup (if provided), and balance check.",
     "iconName": "Zap",
     "duration": "1 hour",
-    "rating": "4.9 ★ (410 reviews)",
-    "price": 469,
-    "warranty": "30 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 399,
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/fancy-fan-installation-noida-extension.webp",
     "specifications": [
       {
@@ -373,7 +373,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Careful dismounting of decorative fan with blade protectors, LED module disconnect, and safe packing guidance.",
     "iconName": "Zap",
     "duration": "40 mins",
-    "rating": "4.8 ★ (150 reviews)",
+    "rating": "4.8 ★",
     "price": 249,
     "warranty": "15 Days Warranty",
     "imageUrl": "/images/services/svc_fan_fancy_uninstall.webp",
@@ -401,7 +401,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Repairing speed issues, LED light flickering, blade wobble correction, capacitor check, and remote pairing for decorative fans.",
     "iconName": "Zap",
     "duration": "45 mins",
-    "rating": "4.8 ★ (210 reviews)",
+    "rating": "4.8 ★",
     "price": 299,
     "warranty": "30 Days Warranty",
     "imageUrl": "/images/services/svc_fan_fancy_repair.webp",
@@ -426,12 +426,12 @@ export const servicesData: TechnicalService[] = [
     "code": "LGT-BH-INST",
     "category": "Light Services",
     "subcategory": "Bulb Holder",
-    "description": "Installing ceiling rose bulb holder, connecting live/neutral/earth wires, and checking circuit for safe operation.",
+    "description": "Mounting labour for ceiling rose or batten bulb holder with live/neutral wiring check. Holder part is extra if not provided.",
     "iconName": "Zap",
     "duration": "15 mins",
-    "rating": "4.9 ★ (920 reviews)",
-    "price": 49,
-    "warranty": "15 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 79,
+    "warranty": "15 Days Labour Warranty",
     "imageUrl": "/images/services/bulb-holder-repair-greater-noida.webp",
     "specifications": [
       {
@@ -439,8 +439,8 @@ export const servicesData: TechnicalService[] = [
         "value": "B22 / E27 standard"
       },
       {
-        "label": "Wire Connection",
-        "value": "Live/Neutral/Earth"
+        "label": "Scope",
+        "value": "Labour only"
       },
       {
         "label": "Safety Check",
@@ -454,12 +454,12 @@ export const servicesData: TechnicalService[] = [
     "code": "LGT-BH-REP",
     "category": "Light Services",
     "subcategory": "Bulb Holder",
-    "description": "Fixing loose holder connections, burnt terminals, spark issues, and replacing faulty ceiling rose or batten holders.",
+    "description": "Repair labour for loose holder connections or burnt terminals. Replacement holder/part is billed separately if required.",
     "iconName": "Zap",
     "duration": "15 mins",
-    "rating": "4.8 ★ (430 reviews)",
-    "price": 69,
-    "warranty": "15 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 79,
+    "warranty": "15 Days Labour Warranty",
     "imageUrl": "/images/services/svc_light_bulb_repair.webp",
     "specifications": [
       {
@@ -485,7 +485,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Mounting LED tube batten on ceiling or wall, wiring connection, switch loop, and illumination check.",
     "iconName": "Zap",
     "duration": "20 mins",
-    "rating": "4.9 ★ (1.1k reviews)",
+    "rating": "4.8 ★",
     "price": 99,
     "warranty": "30 Days Warranty",
     "imageUrl": "/images/services/tube-light-installation-greater-noida.webp",
@@ -513,7 +513,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Fixing flickering tube lights, replacing LED drivers, starter and choke replacement, and wiring checks.",
     "iconName": "Zap",
     "duration": "20 mins",
-    "rating": "4.8 ★ (540 reviews)",
+    "rating": "4.8 ★",
     "price": 99,
     "warranty": "30 Days Warranty",
     "imageUrl": "/images/services/svc_light_tube_repair.webp",
@@ -541,7 +541,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Safe removal of tube light or batten fitting, wire capping, and ceiling clip removal without surface damage.",
     "iconName": "Zap",
     "duration": "15 mins",
-    "rating": "4.8 ★ (240 reviews)",
+    "rating": "4.8 ★",
     "price": 79,
     "warranty": "15 Days Warranty",
     "imageUrl": "/images/services/svc_light_tube_uninstall.webp",
@@ -569,7 +569,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Installing decorative wall sconces, fancy LED panels, and profile lights with wiring, switch connection, and leveling.",
     "iconName": "Zap",
     "duration": "30 mins",
-    "rating": "4.9 ★ (490 reviews)",
+    "rating": "4.8 ★",
     "price": 149,
     "warranty": "30 Days Warranty",
     "imageUrl": "/images/services/fancy-light-repair-noida-extension.webp",
@@ -597,7 +597,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Diagnosing and repairing flickering fancy lights, LED strip driver replacement, loose connections, and dimmer faults.",
     "iconName": "Zap",
     "duration": "30 mins",
-    "rating": "4.8 ★ (270 reviews)",
+    "rating": "4.8 ★",
     "price": 149,
     "warranty": "30 Days Warranty",
     "imageUrl": "/images/services/svc_light_fancy_repair.webp",
@@ -622,12 +622,12 @@ export const servicesData: TechnicalService[] = [
     "code": "LGT-CL-INST",
     "category": "Light Services",
     "subcategory": "Ceiling Light",
-    "description": "Mounting round or square LED panel lights on false ceiling, POP surface, or gypsum, with wiring and dimmer setup.",
+    "description": "Mounting labour for round or square LED panel lights on false ceiling, POP, or wall surface. Light fixture and wiring materials extra.",
     "iconName": "Zap",
     "duration": "25 mins",
-    "rating": "4.9 ★ (680 reviews)",
-    "price": 89,
-    "warranty": "30 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 129,
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/ceiling-panel-light-installation-gaur-city.webp",
     "specifications": [
       {
@@ -639,8 +639,8 @@ export const servicesData: TechnicalService[] = [
         "value": "POP / gypsum / direct"
       },
       {
-        "label": "Dimmer Ready",
-        "value": "Optional"
+        "label": "Scope",
+        "value": "Labour only"
       }
     ]
   },
@@ -650,12 +650,12 @@ export const servicesData: TechnicalService[] = [
     "code": "LGT-CH-INST",
     "category": "Light Services",
     "subcategory": "Ceiling Light",
-    "description": "Safe hanging of heavy chandeliers with ceiling anchor bolt, earthing, canopy fitting, and all-bulb illumination test.",
+    "description": "Mounting labour for chandeliers and hanging lights with ceiling anchor check and illumination test. Heavy fastener/scaffolding charged extra if needed.",
     "iconName": "Zap",
     "duration": "1–2 hours",
-    "rating": "4.9 ★ (340 reviews)",
-    "price": 499,
-    "warranty": "30 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 749,
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/chandelier-installation-noida-extension.webp",
     "specifications": [
       {
@@ -681,7 +681,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Fixing non-working ceiling lights, LED driver change, wiring faults, and loose canopy or mount bracket tightening.",
     "iconName": "Zap",
     "duration": "25 mins",
-    "rating": "4.8 ★ (380 reviews)",
+    "rating": "4.8 ★",
     "price": 129,
     "warranty": "30 Days Warranty",
     "imageUrl": "/images/services/svc_light_ceiling_repair.webp",
@@ -706,25 +706,25 @@ export const servicesData: TechnicalService[] = [
     "code": "ELE-SWT",
     "category": "Electrician Services",
     "subcategory": "Switch & Socket",
-    "description": "Replacing modular switches, multi-pin sockets, indicator lights, plug tops, and modular grid box repairs.",
+    "description": "Labour for repairing or replacing a modular switch, socket, or indicator. New switches, sockets, or plates are billed separately.",
     "iconName": "Zap",
     "duration": "20 mins",
-    "rating": "4.9 ★ (920 reviews)",
-    "price": 69,
-    "warranty": "30 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 79,
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/switchboard-repair-greater-noida.webp",
     "specifications": [
       {
-        "label": "Safety Standard",
-        "value": "IS-Mark certified"
+        "label": "Scope",
+        "value": "Labour only"
       },
       {
-        "label": "Load Threshold",
-        "value": "Up to 16A slots"
+        "label": "Load Rating",
+        "value": "6A / 16A modular"
       },
       {
-        "label": "Grid Testing",
-        "value": "Included"
+        "label": "Parts",
+        "value": "Billed extra if needed"
       }
     ]
   },
@@ -734,109 +734,137 @@ export const servicesData: TechnicalService[] = [
     "code": "ELE-SBD",
     "category": "Electrician Services",
     "subcategory": "Switch & Socket",
-    "description": "Repairing or replacing full modular switchboard panels, main board wiring, circuit tracing, and load balancing.",
+    "description": "Inspection & repair labour for modular switchboard faults and loose internal wiring. Replacement switches, plates, or wires are extra.",
     "iconName": "Zap",
     "duration": "30 mins",
-    "rating": "4.9 ★ (680 reviews)",
-    "price": 99,
-    "warranty": "30 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 149,
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/svc_elec_switchboard_repair.webp",
     "specifications": [
       {
-        "label": "Board Grade",
-        "value": "Modular PVC/metal"
+        "label": "Scope",
+        "value": "Repair labour only"
       },
       {
         "label": "Load Balance",
         "value": "Checked"
       },
       {
-        "label": "Circuit Trace",
-        "value": "Megger digital scan"
+        "label": "Parts",
+        "value": "Billed extra if needed"
       }
     ]
   },
   {
     "id": "elec-newbox-install",
-    "name": "New Switchbox Installation",
+    "name": "External Switchbox Installation",
     "code": "ELE-NSW",
     "category": "Electrician Services",
     "subcategory": "Switch & Socket",
-    "description": "Installing new electrical switchbox at desired location — chiseling, conduit laying, wiring, and modular fitting.",
+    "description": "Mounting & wiring labour for a surface/external switchbox. Box, conduits, wires, and modular fittings are billed separately.",
     "iconName": "Settings",
-    "duration": "1.5 hours",
-    "rating": "4.8 ★ (340 reviews)",
-    "price": 149,
-    "warranty": "60 Days Warranty",
+    "duration": "45–60 mins",
+    "rating": "4.8 ★",
+    "price": 199,
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/svc_elec_newbox_install.webp",
     "specifications": [
       {
-        "label": "Conduit Laying",
-        "value": "Concealed / surface"
+        "label": "Type",
+        "value": "External / surface mount"
       },
       {
-        "label": "Wire Grade",
-        "value": "FR-LSH Grade 1"
+        "label": "Scope",
+        "value": "Labour only"
       },
       {
-        "label": "Modular Frame",
-        "value": "Fitted & tested"
+        "label": "Materials",
+        "value": "Box & wire billed extra"
       }
     ]
   },
   {
     "id": "elec-mcb",
-    "name": "MCB & Distribution Box Upgrade",
+    "name": "MCB Replacement & Installation",
     "code": "ELE-MCB",
     "category": "Electrician Services",
     "subcategory": "MCB & Wiring",
-    "description": "Replacing old fuses with smart MCBs, RCCB shock protector installation, sub-distribution board fitting, and earth check.",
+    "description": "Labour for replacing or installing a single/double-pole MCB inside an existing DB box. MCB unit cost is billed separately.",
     "iconName": "Settings",
-    "duration": "1 hour",
-    "rating": "4.9 ★ (720 reviews)",
-    "price": 399,
-    "warranty": "90 Days Warranty",
+    "duration": "30–45 mins",
+    "rating": "4.8 ★",
+    "price": 169,
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/svc_mcb_upgrade.webp",
     "specifications": [
       {
-        "label": "Trip Response",
-        "value": "< 30ms verified"
+        "label": "Scope",
+        "value": "Installation labour only"
       },
       {
-        "label": "MCB Rating",
-        "value": "B-Curve residential"
+        "label": "Safety Check",
+        "value": "Tightness & trip test"
       },
       {
-        "label": "DB Box Grade",
-        "value": "Double-door metal"
+        "label": "Exclusions",
+        "value": "MCB unit billed extra"
+      }
+    ]
+  },
+  {
+    "id": "elec-main-board",
+    "name": "Main Board Installation & Repair",
+    "code": "ELE-MBD",
+    "category": "Electrician Services",
+    "subcategory": "MCB & Wiring",
+    "description": "Inspection & repair labour for main distribution board (DB), loose busbar, or MCB box fault. Replacement MCBs, RCCBs, and wires are extra.",
+    "iconName": "Settings",
+    "duration": "1 hour",
+    "rating": "4.8 ★",
+    "price": 299,
+    "warranty": "30 Days Labour Warranty",
+    "imageUrl": "/images/services/mcb-distribution-box-upgrade-gaur-city.webp",
+    "specifications": [
+      {
+        "label": "Scope",
+        "value": "DB labour / inspection"
+      },
+      {
+        "label": "Check",
+        "value": "Phase & load inspection"
+      },
+      {
+        "label": "Exclusions",
+        "value": "Breakers & wires extra"
       }
     ]
   },
   {
     "id": "elec-wiring",
-    "name": "House Wiring & Circuit Tracing",
+    "name": "House Wiring (Starts at ₹149 / 5m)",
     "code": "ELE-WIRE",
     "category": "Electrician Services",
     "subcategory": "MCB & Wiring",
-    "description": "Full residential wiring trace, earth leak detection, open circuit repair, short-circuit diagnostics, and conduit setup.",
+    "description": "Starts at ₹149 per 5 meters (labour only). Final quote depends on wire count, wall conduit/casing, and distance. Wires and conduits are billed separately.",
     "iconName": "Activity",
-    "duration": "2–4 hours",
-    "rating": "4.9 ★ (1.6k reviews)",
-    "price": 999,
-    "warranty": "90 Days Warranty",
+    "duration": "1–3 hours",
+    "rating": "4.8 ★",
+    "price": 149,
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/svc_house_wiring.webp",
     "specifications": [
       {
-        "label": "Wire Grade",
-        "value": "FR-LSH Grade 1"
+        "label": "Pricing Unit",
+        "value": "Starts at ₹149 / 5m"
       },
       {
-        "label": "Isolation Check",
-        "value": "Megger digital scan"
+        "label": "Scope",
+        "value": "Labour only"
       },
       {
-        "label": "Earthing Check",
-        "value": "Included"
+        "label": "Materials",
+        "value": "Wires & conduit extra"
       }
     ]
   },
@@ -849,7 +877,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Repairing multi-tune doorbells, wiring checks for digital doorbells, and troubleshooting intercom lines.",
     "iconName": "Phone",
     "duration": "30 mins",
-    "rating": "4.9 ★ (310 reviews)",
+    "rating": "4.8 ★",
     "price": 99,
     "warranty": "15 Days Warranty",
     "imageUrl": "/images/services/doorbell-repair-greater-noida.webp",
@@ -877,7 +905,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Inverter diagnostics, battery acid refilling, terminal corrosion cleaning, backup time check, and circuit repairs.",
     "iconName": "Activity",
     "duration": "45 mins",
-    "rating": "4.9 ★ (510 reviews)",
+    "rating": "4.8 ★",
     "price": 249,
     "warranty": "30 Days Warranty",
     "imageUrl": "/images/services/inverter-battery-service-greater-noida.webp",
@@ -898,29 +926,29 @@ export const servicesData: TechnicalService[] = [
   },
   {
     "id": "app-ro-repair",
-    "name": "RO Purifier Repair & Diagnostics",
+    "name": "RO Purifier Repair / Filter Check-up",
     "code": "APP-RO-REP",
     "category": "Appliance Repair",
     "subcategory": "Water Purifier",
-    "description": "Expert diagnostics for low water flow, taste issues, leakage, continuously running pump, or power supply failure.",
+    "description": "Inspection & diagnosis only — adjusted in final bill if repair is availed. Covers TDS check, pump/adapter test, and leak scan. Filters, membrane, and spare parts are extra.",
     "iconName": "Wrench",
     "duration": "45 mins",
-    "rating": "4.8 ★ (1.2k reviews)",
+    "rating": "4.8 ★",
     "price": 299,
-    "warranty": "30 Days Warranty",
+    "warranty": "30 Days Repair Warranty",
     "imageUrl": "/images/services/ro-water-purifier-repair-noida-extension.webp",
     "specifications": [
       {
-        "label": "Diagnostics",
-        "value": "Complete electrical scan"
+        "label": "Fee Policy",
+        "value": "Adjusted if repair availed"
       },
       {
-        "label": "Booster Pump Check",
-        "value": "Pressure gauge tested"
+        "label": "TDS Check",
+        "value": "Included"
       },
       {
-        "label": "Leak Fix",
-        "value": "Connector seals checked"
+        "label": "Exclusions",
+        "value": "Filters & membrane extra"
       }
     ]
   },
@@ -930,25 +958,25 @@ export const servicesData: TechnicalService[] = [
     "code": "APP-RO-SVC",
     "category": "Appliance Repair",
     "subcategory": "Water Purifier",
-    "description": "Caustic soda flushing, replacement of sediment and pre-carbon filters, checking RO membrane health, and TDS calibration.",
+    "description": "Internal tank/housing cleaning, TDS check, and filter change labour. Replacement sediment, carbon, or RO membrane cartridges are billed separately.",
     "iconName": "Droplets",
-    "duration": "1 hour",
-    "rating": "4.9 ★ (1.8k reviews)",
+    "duration": "45–60 mins",
+    "rating": "4.8 ★",
     "price": 399,
-    "warranty": "30 Days Warranty",
+    "warranty": "30 Days Service Warranty",
     "imageUrl": "/images/services/svc_ro_filter_service.webp",
     "specifications": [
       {
-        "label": "Sediment Filter",
-        "value": "Replaced (Premium)"
+        "label": "Scope",
+        "value": "Cleaning & service labour"
       },
       {
-        "label": "Pre-Carbon Filter",
-        "value": "Replaced (Premium)"
+        "label": "TDS Check",
+        "value": "Included"
       },
       {
-        "label": "TDS Calibration",
-        "value": "Target 80-120 ppm"
+        "label": "Exclusions",
+        "value": "Filter cartridges extra"
       }
     ]
   },
@@ -958,24 +986,24 @@ export const servicesData: TechnicalService[] = [
     "code": "APP-RO-INST",
     "category": "Appliance Repair",
     "subcategory": "Water Purifier",
-    "description": "Wall-mounting water purifier, connecting inlet diverter valve, waste water drain ducting, and initial water level testing.",
+    "description": "Standard wall-mounting labour, inlet/drain pipe hookup, and leak/TDS test. Extra diverter valves, pipe, or pre-filter housings are billed separately if needed.",
     "iconName": "Settings",
-    "duration": "1 hour",
-    "rating": "4.9 ★ (640 reviews)",
+    "duration": "45–60 mins",
+    "rating": "4.8 ★",
     "price": 499,
-    "warranty": "30 Days Warranty",
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/best-ro-service-greater-noida.webp",
     "specifications": [
       {
-        "label": "Wall Mount",
-        "value": "Secure anchor bolts"
+        "label": "Scope",
+        "value": "Standard install labour"
       },
       {
-        "label": "Diverter Valve",
-        "value": "Heavy-duty brass"
+        "label": "Exclusions",
+        "value": "Extra valve/pipe billed"
       },
       {
-        "label": "First Fill Run",
+        "label": "First Run",
         "value": "TDS & leak checked"
       }
     ]
@@ -986,12 +1014,12 @@ export const servicesData: TechnicalService[] = [
     "code": "APP-RO-UNINST",
     "category": "Appliance Repair",
     "subcategory": "Water Purifier",
-    "description": "Dismounting water purifier unit, safe removal of diverter valve, capping plumbing line, and draining internal storage tank.",
+    "description": "Safe dismounting of water purifier, internal tank drainage, and sealing/capping of inlet plumbing connection.",
     "iconName": "Wrench",
     "duration": "30 mins",
-    "rating": "4.8 ★ (280 reviews)",
-    "price": 299,
-    "warranty": "15 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 399,
+    "warranty": "15 Days Service Warranty",
     "imageUrl": "/images/services/svc_app_ro_uninstall.webp",
     "specifications": [
       {
@@ -1010,29 +1038,29 @@ export const servicesData: TechnicalService[] = [
   },
   {
     "id": "app-washing-repair",
-    "name": "Washing Machine Repair & Diagnostics",
+    "name": "Washing Machine Check-up & Repair",
     "code": "APP-WASH-REP",
     "category": "Appliance Repair",
     "subcategory": "Washing Machine",
-    "description": "Diagnosing drum spinning failure, extreme vibrations, drain pump blockage, water inlet failures, or digital PCB card faults.",
+    "description": "Inspection & diagnosis only — adjusted in final bill if repair is availed. Covers spin, drain, motor, and PCB fault check. Spare parts are billed separately.",
     "iconName": "Wrench",
-    "duration": "1 hour",
-    "rating": "4.8 ★ (1.4k reviews)",
+    "duration": "45–60 mins",
+    "rating": "4.8 ★",
     "price": 249,
-    "warranty": "30 Days Warranty",
+    "warranty": "30 Days Repair Warranty",
     "imageUrl": "/images/services/washing-machine-repair-gaur-city.webp",
     "specifications": [
       {
+        "label": "Fee Policy",
+        "value": "Adjusted if repair availed"
+      },
+      {
         "label": "Diagnostics",
-        "value": "Motor & sensor checks"
+        "value": "Motor, drain & PCB check"
       },
       {
-        "label": "PCB Card Scan",
-        "value": "Voltage & relays tested"
-      },
-      {
-        "label": "Parts Guarantee",
-        "value": "Genuine OEM spares"
+        "label": "Exclusions",
+        "value": "Spare parts billed extra"
       }
     ]
   },
@@ -1042,12 +1070,12 @@ export const servicesData: TechnicalService[] = [
     "code": "APP-WASH-INST",
     "category": "Appliance Repair",
     "subcategory": "Washing Machine",
-    "description": "Unboxing, transit bolt removal, levelling adjusters setup, inlet hose hookup to tap, drain pipe routing, and trial spin run.",
+    "description": "Standard unboxing, transit bolt removal, levelling, inlet/drain hose connection, and trial spin. Extra hose or plumbing fittings are billed separately.",
     "iconName": "Settings",
     "duration": "45 mins",
-    "rating": "4.9 ★ (880 reviews)",
+    "rating": "4.8 ★",
     "price": 399,
-    "warranty": "30 Days Warranty",
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/washing-machine-service-greater-noida.webp",
     "specifications": [
       {
@@ -1073,7 +1101,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Disconnecting water inlet hose and drain pipe, reinstalling transit bolts for safe transport, and packing cables securely.",
     "iconName": "Settings",
     "duration": "30 mins",
-    "rating": "4.8 ★ (320 reviews)",
+    "rating": "4.8 ★",
     "price": 199,
     "warranty": "15 Days Warranty",
     "imageUrl": "/images/services/svc_app_washing_uninstall.webp",
@@ -1094,85 +1122,85 @@ export const servicesData: TechnicalService[] = [
   },
   {
     "id": "app-washing-service",
-    "name": "Washing Machine Tub Deep Clean",
+    "name": "Washing Machine Jet / Tub Clean",
     "code": "APP-WASH-SVC",
     "category": "Appliance Repair",
     "subcategory": "Washing Machine",
-    "description": "Scale remover flush, lint filter cleaning, high-pressure jet washing of detergent drawer, and drum sanitization.",
+    "description": "Deep jet & drum descaling clean, lint filter wash, detergent tray cleaning, and tub sanitization. Spare parts are not included.",
     "iconName": "Droplets",
-    "duration": "1.5 hours",
-    "rating": "4.9 ★ (1.1k reviews)",
-    "price": 499,
-    "warranty": "30 Days Warranty",
+    "duration": "1–1.5 hours",
+    "rating": "4.8 ★",
+    "price": 999,
+    "warranty": "30 Days Service Warranty",
     "imageUrl": "/images/services/svc_washing_tub_clean.webp",
     "specifications": [
       {
         "label": "Scale Removal",
-        "value": "Eco tub cleaner"
+        "value": "Deep tub descaling"
       },
       {
-        "label": "Jet Spray Wash",
-        "value": "High pressure clean"
+        "label": "Jet Wash",
+        "value": "Drum & tray cleaned"
       },
       {
-        "label": "Bacterial Sanitizer",
-        "value": "Applied"
+        "label": "Exclusions",
+        "value": "Parts billed extra"
       }
     ]
   },
   {
     "id": "app-geyser-repair",
-    "name": "Geyser Repair & Diagnostics",
+    "name": "Geyser Repair & Check-up",
     "code": "APP-GEY-REP",
     "category": "Appliance Repair",
     "subcategory": "Geyser",
-    "description": "Diagnosing no-heating issues, water leakage from tank, thermostat tripping, power short circuits, or indicator light faults.",
+    "description": "Inspection & diagnosis only — adjusted in final bill if repair is availed. Covers heating, thermostat, leak, and tripping check. Spare parts are extra.",
     "iconName": "Wrench",
     "duration": "45 mins",
-    "rating": "4.8 ★ (1.2k reviews)",
-    "price": 299,
-    "warranty": "30 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 249,
+    "warranty": "30 Days Repair Warranty",
     "imageUrl": "/images/services/geyser-repair-noida-extension.webp",
     "specifications": [
       {
-        "label": "Thermostat Tripped",
-        "value": "Diagnosed & replaced"
+        "label": "Fee Policy",
+        "value": "Adjusted if repair availed"
       },
       {
-        "label": "Tank Leakage",
-        "value": "Connector seals checked"
+        "label": "Safety Check",
+        "value": "Thermostat & cutout"
       },
       {
-        "label": "Safety Cutout",
-        "value": "Verified"
+        "label": "Exclusions",
+        "value": "Element/parts extra"
       }
     ]
   },
   {
     "id": "app-geyser-service",
-    "name": "Geyser Descaling & Maintenance",
+    "name": "Geyser Descaling & Service",
     "code": "APP-GEY-SVC",
     "category": "Appliance Repair",
     "subcategory": "Geyser",
-    "description": "Draining geyser tank, chemical descaling of the heating element, anode rod status check, and pressure release valve test.",
+    "description": "Tank draining, heating element descaling, anode rod inspection, and safety valve check. Replacement element/rod/thermostat billed separately if needed.",
     "iconName": "Flame",
     "duration": "1 hour",
-    "rating": "4.9 ★ (1.4k reviews)",
+    "rating": "4.8 ★",
     "price": 599,
-    "warranty": "30 Days Warranty",
+    "warranty": "30 Days Service Warranty",
     "imageUrl": "/images/services/svc_geyser_descaling.webp",
     "specifications": [
       {
         "label": "Tank Descaling",
-        "value": "Acid-free chemical wash"
+        "value": "Element & tank flush"
       },
       {
         "label": "Anode Rod Check",
-        "value": "Corrosion scan"
+        "value": "Inspection included"
       },
       {
-        "label": "Element Cleaning",
-        "value": "Scale completely removed"
+        "label": "Exclusions",
+        "value": "Parts billed extra"
       }
     ]
   },
@@ -1182,25 +1210,25 @@ export const servicesData: TechnicalService[] = [
     "code": "APP-GEY-INST",
     "category": "Appliance Repair",
     "subcategory": "Geyser",
-    "description": "Secure wall mounting, connecting CPVC inlet/outlet connections, electrical connection, earthing safety check, and leak testing.",
+    "description": "Standard wall-mounting labour, inlet/outlet pipe hookup, electrical connection, and leak check. Extra pipes, valves, and fasteners billed separately.",
     "iconName": "Settings",
     "duration": "1 hour",
-    "rating": "4.9 ★ (920 reviews)",
+    "rating": "4.8 ★",
     "price": 499,
-    "warranty": "30 Days Warranty",
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/geyser-service-greater-noida.webp",
     "specifications": [
       {
-        "label": "Anchor Bolts",
-        "value": "Heavy-duty wall anchors"
+        "label": "Scope",
+        "value": "Standard install labour"
       },
       {
-        "label": "Earthing Safety",
-        "value": "Leakage current verified"
+        "label": "Safety Check",
+        "value": "Earthing & leak test"
       },
       {
-        "label": "Leakage Check",
-        "value": "Included"
+        "label": "Exclusions",
+        "value": "Pipes & fasteners extra"
       }
     ]
   },
@@ -1210,12 +1238,12 @@ export const servicesData: TechnicalService[] = [
     "code": "APP-GEY-UNINST",
     "category": "Appliance Repair",
     "subcategory": "Geyser",
-    "description": "Draining internal geyser tank safely, disconnecting inlet/outlet pipes, dismounting the unit, and capping connection valves.",
+    "description": "Safe tank drainage, pipe disconnection, wall dismounting, and outlet capping.",
     "iconName": "Settings",
     "duration": "30 mins",
-    "rating": "4.8 ★ (380 reviews)",
-    "price": 199,
-    "warranty": "15 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 349,
+    "warranty": "15 Days Service Warranty",
     "imageUrl": "/images/services/svc_app_geyser_uninstall.webp",
     "specifications": [
       {
@@ -1234,29 +1262,29 @@ export const servicesData: TechnicalService[] = [
   },
   {
     "id": "app-fridge-repair",
-    "name": "Refrigerator Repair & Diagnostics",
+    "name": "Refrigerator Check-up & Labour",
     "code": "APP-REF-REP",
     "category": "Appliance Repair",
     "subcategory": "Refrigerator",
-    "description": "Diagnosing no-cooling issues, compressor start failure, clicking noise, capillary blockage, or thermostat malfunction.",
+    "description": "Inspection & basic labour only — adjusted in final bill if repair is availed. Covers cooling check, relay/overload scan, and thermostat test. Gas charging and spare parts are extra.",
     "iconName": "Wrench",
-    "duration": "1 hour",
-    "rating": "4.8 ★ (1.1k reviews)",
+    "duration": "45–60 mins",
+    "rating": "4.8 ★",
     "price": 249,
-    "warranty": "30 Days Warranty",
+    "warranty": "30 Days Repair Warranty",
     "imageUrl": "/images/services/fridge-repair-greater-noida.webp",
     "specifications": [
       {
-        "label": "Relay Check",
-        "value": "Replaced if faulty"
+        "label": "Fee Policy",
+        "value": "Adjusted if repair availed"
       },
       {
-        "label": "Compressor Load",
-        "value": "Amperage tested"
+        "label": "Scope",
+        "value": "Check-up & basic labour"
       },
       {
-        "label": "Thermostat Scan",
-        "value": "Calibrated"
+        "label": "Exclusions",
+        "value": "Gas & spare parts extra"
       }
     ]
   },
@@ -1266,25 +1294,25 @@ export const servicesData: TechnicalService[] = [
     "code": "APP-REF-GAS-S",
     "category": "Appliance Repair",
     "subcategory": "Refrigerator",
-    "description": "Nitrogen pressure testing, leak detection, vacuuming, and eco-friendly R134a/R600a gas charging for single-door fridges.",
+    "description": "Vacuuming and R134a/R600a gas charging for single-door refrigerators with cooling test. Major leak brazing or compressor/relay parts are quoted separately.",
     "iconName": "Droplets",
     "duration": "1.5 hours",
-    "rating": "4.9 ★ (820 reviews)",
+    "rating": "4.8 ★",
     "price": 999,
-    "warranty": "90 Days Warranty",
+    "warranty": "60 Days Gas Warranty",
     "imageUrl": "/images/services/svc_fridge_gas_charging.webp",
     "specifications": [
       {
-        "label": "Gas Code",
-        "value": "R134a / R600a (Genuine)"
+        "label": "Gas Type",
+        "value": "R134a / R600a"
       },
       {
         "label": "Vacuum Process",
-        "value": "Deep vacuum pump run"
+        "value": "Included"
       },
       {
-        "label": "Leak Test",
-        "value": "Bubble & sensor verified"
+        "label": "Exclusions",
+        "value": "Coil/compressor parts extra"
       }
     ]
   },
@@ -1294,12 +1322,12 @@ export const servicesData: TechnicalService[] = [
     "code": "APP-REF-GAS-D",
     "category": "Appliance Repair",
     "subcategory": "Refrigerator",
-    "description": "Leak detection, nitrogen flush, condenser vacuuming, and gas refilling for double-door or frost-free refrigerators.",
+    "description": "Vacuuming and gas charging for double-door/frost-free refrigerators with cooling test. Major leak brazing or spare parts are quoted separately.",
     "iconName": "Droplets",
-    "duration": "2 hours",
-    "rating": "4.9 ★ (740 reviews)",
+    "duration": "1.5–2 hours",
+    "rating": "4.8 ★",
     "price": 1499,
-    "warranty": "90 Days Warranty",
+    "warranty": "60 Days Gas Warranty",
     "imageUrl": "/images/services/refrigerator-gas-charging-greater-noida.webp",
     "specifications": [
       {
@@ -1325,7 +1353,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Removing shelves, deep chemical sanitization, cleaning condenser coils from dust, and door gasket mould cleaning.",
     "iconName": "Droplets",
     "duration": "1.5 hours",
-    "rating": "4.9 ★ (580 reviews)",
+    "rating": "4.8 ★",
     "price": 299,
     "warranty": "30 Days Warranty",
     "imageUrl": "/images/services/refrigerator-service-gaur-city.webp",
@@ -1353,7 +1381,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Diagnosing magnetron failures, turntable motor replacement, spark issues, keyboard/button faults, or power fuse blows.",
     "iconName": "Wrench",
     "duration": "45 mins",
-    "rating": "4.8 ★ (510 reviews)",
+    "rating": "4.8 ★",
     "price": 299,
     "warranty": "30 Days Warranty",
     "imageUrl": "/images/services/microwave-repair-greater-noida.webp",
@@ -1381,7 +1409,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Eco-clean steam degreasing, carbon spot removal, high-temperature sanitization, and outer body polish.",
     "iconName": "Droplets",
     "duration": "30 mins",
-    "rating": "4.8 ★ (240 reviews)",
+    "rating": "4.8 ★",
     "price": 199,
     "warranty": "15 Days Warranty",
     "imageUrl": "/images/services/svc_microwave_cleaning.webp",
@@ -1402,29 +1430,29 @@ export const servicesData: TechnicalService[] = [
   },
   {
     "id": "app-chimney-repair",
-    "name": "Kitchen Chimney Repair & Diagnostics",
+    "name": "Kitchen Chimney Check-up",
     "code": "APP-CHM-REP",
     "category": "Appliance Repair",
     "subcategory": "Other Appliances",
-    "description": "Troubleshooting low suction power, motor jamming, push-button/touch control panel malfunction, or auto-clean coil failures.",
+    "description": "Inspection & diagnosis only — adjusted in final bill if repair is availed. Covers suction, motor, switch, and PCB check. Spare parts are extra.",
     "iconName": "Wrench",
-    "duration": "1 hour",
-    "rating": "4.8 ★ (620 reviews)",
-    "price": 299,
-    "warranty": "30 Days Warranty",
+    "duration": "45 mins",
+    "rating": "4.8 ★",
+    "price": 199,
+    "warranty": "30 Days Repair Warranty",
     "imageUrl": "/images/services/kitchen-chimney-repair-gaur-city.webp",
     "specifications": [
       {
-        "label": "Suction diagnostics",
-        "value": "Anemometer measured"
+        "label": "Fee Policy",
+        "value": "Adjusted if repair availed"
       },
       {
-        "label": "Motor winding",
-        "value": "Resistance scanned"
+        "label": "Scope",
+        "value": "Check-up & diagnosis"
       },
       {
-        "label": "Control card",
-        "value": "Checked and repaired"
+        "label": "Exclusions",
+        "value": "Motor/PCB parts extra"
       }
     ]
   },
@@ -1434,25 +1462,25 @@ export const servicesData: TechnicalService[] = [
     "code": "APP-CHM-INST",
     "category": "Appliance Repair",
     "subcategory": "Other Appliances",
-    "description": "Wall mounting chimney hood, drilling exhaust duct hole, routing flexible aluminium duct pipe, and initial speed testing.",
+    "description": "Standard wall-mounting labour, duct fitting, and speed test. Duct pipe, core cutting, and extra accessories are billed separately if needed.",
     "iconName": "Settings",
-    "duration": "1.5 hours",
-    "rating": "4.9 ★ (790 reviews)",
-    "price": 799,
-    "warranty": "90 Days Warranty",
+    "duration": "1–1.5 hours",
+    "rating": "4.8 ★",
+    "price": 649,
+    "warranty": "30 Days Labour Warranty",
     "imageUrl": "/images/services/kitchen-chimney-installation-gaur-city.webp",
     "specifications": [
       {
-        "label": "Drilling Mount",
-        "value": "Heavy-duty wall anchors"
+        "label": "Scope",
+        "value": "Standard install labour"
       },
       {
-        "label": "Duct Routing",
-        "value": "Standard aluminum pipe"
+        "label": "Exclusions",
+        "value": "Duct pipe & core cut extra"
       },
       {
-        "label": "Vibration Dampening",
-        "value": "Calibrated"
+        "label": "Test Run",
+        "value": "Suction & mount checked"
       }
     ]
   },
@@ -1462,12 +1490,12 @@ export const servicesData: TechnicalService[] = [
     "code": "APP-CHM-UNINST",
     "category": "Appliance Repair",
     "subcategory": "Other Appliances",
-    "description": "Carefully dismounting chimney hood from wall, removing flexible duct pipe, and safe sealing of duct hole.",
+    "description": "Safe dismounting of chimney hood from wall and removal of connected flexible duct pipe.",
     "iconName": "Settings",
     "duration": "45 mins",
-    "rating": "4.8 ★ (310 reviews)",
-    "price": 399,
-    "warranty": "15 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 449,
+    "warranty": "15 Days Service Warranty",
     "imageUrl": "/images/services/svc_app_chimney_uninstall.webp",
     "specifications": [
       {
@@ -1493,7 +1521,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Standard baffle & mesh filter cleaning, outer body degreasing, and basic suction inspection.",
     "iconName": "Flame",
     "duration": "1 hour",
-    "rating": "4.8 ★ (850 reviews)",
+    "rating": "4.8 ★",
     "price": 599,
     "warranty": "30 Days Warranty",
     "imageUrl": "/images/services/chimney-cleaning-service-greater-noida.webp",
@@ -1518,12 +1546,12 @@ export const servicesData: TechnicalService[] = [
     "code": "APP-CHM-SVC",
     "category": "Appliance Repair",
     "subcategory": "Other Appliances",
-    "description": "Full chimney dismantling, caustic soda chemical boil-wash of grease-clogged baffle filters, blower degreasing, and suction check.",
+    "description": "Full chimney dismantling, chemical degreasing of baffle filters, blower cleaning, outer body wipe, and suction test. Spare parts are not included.",
     "iconName": "Flame",
     "duration": "1.5 hours",
-    "rating": "4.9 ★ (1.2k reviews)",
-    "price": 1099,
-    "warranty": "30 Days Warranty",
+    "rating": "4.8 ★",
+    "price": 1199,
+    "warranty": "30 Days Service Warranty",
     "imageUrl": "/images/services/kitchen-chimney-repair-gaur-city.webp",
     "specifications": [
       {
@@ -1549,7 +1577,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Robust HDPE nylon safety nets, stainless steel anchor hooks, and pigeon bird-proofing layout grids for any balcony size.",
     "iconName": "Shield",
     "duration": "3 hours",
-    "rating": "4.9 ★ (640 reviews)",
+    "rating": "4.8 ★",
     "price": 1200,
     "warranty": "3 Year Warranty",
     "imageUrl": "/images/services/balcony-pigeon-net-installation-greater-noida.webp",
@@ -1577,7 +1605,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Faucet leak repair, sink pipe blockages, washbasin installations, and toilet flush valve checkups.",
     "iconName": "Wrench",
     "duration": "1 hour",
-    "rating": "4.7 ★ (1.1k reviews)",
+    "rating": "4.8 ★",
     "price": 199,
     "warranty": "15 Days Warranty",
     "imageUrl": "/images/services/plumbing-services-greater-noida.webp",
@@ -1605,7 +1633,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Replacing door locks, drawer slider fittings, kitchen cabinet hinge realignments, and minor wood fixes.",
     "iconName": "Hammer",
     "duration": "1.5 hours",
-    "rating": "4.8 ★ (820 reviews)",
+    "rating": "4.8 ★",
     "price": 249,
     "warranty": "15 Days Warranty",
     "imageUrl": "/images/services/carpentry-work-gaur-city.webp",
@@ -1616,7 +1644,7 @@ export const servicesData: TechnicalService[] = [
       },
       {
         "label": "Cutting Accuracy",
-        "value": "Under Â±0.5 mm"
+        "value": "Under ±0.5 mm"
       },
       {
         "label": "Polish Touch",
@@ -1633,7 +1661,7 @@ export const servicesData: TechnicalService[] = [
     "description": "Designing false ceilings, G.I. metallic support grids, gypsum paneling, cove light fittings, and finishing coat.",
     "iconName": "Layout",
     "duration": "2–3 Days",
-    "rating": "4.9 ★ (210 reviews)",
+    "rating": "4.8 ★",
     "price": 4999,
     "warranty": "5 Year Warranty",
     "imageUrl": "/images/services/gypsum-false-ceiling-noida-extension.webp",

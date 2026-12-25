@@ -6,7 +6,7 @@ import {
   CreditCard, Banknote, User, Phone, MapPin, QrCode, Upload, X, Image as ImageIcon,
   ExternalLink, ZoomIn, Copy, Check, Smartphone, Monitor
 } from 'lucide-react';
-import { saveOrderToDb, saveCustomerToCloud, getCustomerByPhoneFromDb } from '../../firebase';
+import { saveOrderToDb, getCustomerByPhoneFromDb, getUserProfileFromFirestore, auth, isFirebaseConfigured, isValidIndianPhone } from '../../firebase';
 import type { Product, ProductOrder, OrderItem } from '../../types';
 
 interface ShopCheckoutPageProps {
@@ -125,7 +125,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 10 * 1024 * 1024) {
-        alert('स्क्रीनशॉट 10MB से छोटा होना चाहिए।');
+        alert('Screenshot must be smaller than 10 MB.');
         return;
       }
       try {
@@ -144,13 +144,11 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
     e.preventDefault();
     if (!name.trim()) { setError('Please enter your full name.'); return; }
     const cleanPhone = phone.trim().replace(/\D/g, '');
-    if (cleanPhone.length !== 10) { setError('Please enter a valid 10-digit mobile number.'); return; }
+    if (!isValidIndianPhone(cleanPhone)) { setError('Please enter a valid 10-digit mobile number starting with 6-9.'); return; }
     if (!address.trim()) { setError('Please enter your delivery address.'); return; }
     if (cartItems.length === 0) { setError('Your cart is empty.'); return; }
 
     setError('');
-    const validPhone = cleanPhone.length >= 10 ? cleanPhone.slice(-10) : cleanPhone;
-    localStorage.setItem('ks_last_customer_phone', validPhone);
 
     if (paymentMethod === 'UPI') {
       setShowUpiModal(true);
@@ -209,34 +207,12 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
       notes: notes.trim() ? `[${method}] ${notes.trim()}` : `[${method}]`,
     };
 
-    // 1. Save order to Cloud Firestore AND LocalStorage fallback
+    // 1. Save order to Cloud Firestore (attaches ownerUid & verified email when signed in)
     const success = await saveOrderToDb(orderData);
 
-    // 2. Save customer record to Cloud Firestore Customers collection
-    try {
-      await saveCustomerToCloud({
-        name: name.trim(),
-        phone: cleanPhone,
-        photoUrl: '/profile.webp'
-      });
-    } catch (err) {
-      console.warn("Could not sync customer directory from order:", err);
-    }
-
-    // 3. Only update existing authenticated session if already logged in (never fabricate a logged-in session)
-    const sessionStr = localStorage.getItem('ks_auth_session');
-    if (sessionStr) {
-      try {
-        const session = JSON.parse(sessionStr);
-        if (session && session.isLoggedIn && session.currentUser) {
-          session.currentUser.phone = cleanPhone;
-          session.currentUser.name = name.trim();
-          session.currentUser.address = address.trim();
-          localStorage.setItem('ks_auth_session', JSON.stringify(session));
-        }
-      } catch (e) {
-        console.warn("Session update error:", e);
-      }
+    // 2. Hydrate phone from verified user profile only (never mutate auth session with arbitrary checkout phone)
+    if (isFirebaseConfigured && auth?.currentUser && !auth.currentUser.isAnonymous) {
+      await getUserProfileFromFirestore(auth.currentUser.uid).catch(() => null);
     }
 
     setLoading(false);
@@ -298,7 +274,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
               <span className="text-gray-500">Payment Status:</span>
               <span className={`font-bold ${placedOrder.paymentStatus === 'Paid' ? 'text-emerald-700' : 'text-amber-700'}`}>
                 {placedOrder.paymentStatus === 'Paid'
-                  ? '✅ Paid (भुगतान प्राप्त हुआ)'
+                  ? 'Paid'
                   : placedOrder.paymentMethod === 'UPI'
                   ? '⏳ Verification Pending (UTR Submitted)'
                   : '⏳ Pay on Delivery'}
@@ -341,8 +317,8 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
         {checkoutHelmet}
         <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4 text-center">
           <ShoppingBag size={48} className="text-gray-300 mb-3" />
-          <h2 className="text-xl font-bold text-gray-800 mb-1">आपकी Cart खाली है</h2>
-          <p className="text-sm text-gray-500 mb-6">कृपया store से products पसंद करके cart में जोड़ें।</p>
+          <h2 className="text-xl font-bold text-gray-800 mb-1">Your Cart is Empty</h2>
+          <p className="text-sm text-gray-500 mb-6">Please add products from the store to continue checkout.</p>
           <Link
             to="/shop"
             className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition-all shadow-md"
@@ -393,12 +369,12 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
 
               <div className="space-y-4 text-sm">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">पूरा नाम (Full Name) *</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Full Name *</label>
                   <div className="relative">
                     <input
                       type="text"
                       required
-                      placeholder="उदा. राहुल शर्मा"
+                      placeholder="e.g. Rahul Sharma"
                       value={name}
                       onChange={e => setName(e.target.value)}
                       className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm font-medium"
@@ -408,13 +384,13 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">मोबाइल नंबर (Phone Number) *</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Phone Number *</label>
                   <div className="relative">
                     <input
                       type="tel"
                       required
                       maxLength={10}
-                      placeholder="उदा. 9876543210"
+                      placeholder="e.g. 9876543210"
                       value={phone}
                       onChange={e => handlePhoneInputChange(e.target.value)}
                       className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm font-medium"
@@ -424,12 +400,12 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">डिलीवरी का पता (Complete Address) *</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Delivery Address *</label>
                   <div className="relative">
                     <textarea
                       required
                       rows={3}
-                      placeholder="घर का नंबर, स्ट्रीट, लैंडमार्क और एरिया का नाम लिखें..."
+                      placeholder="House/flat number, street, landmark, and area..."
                       value={address}
                       onChange={e => setAddress(e.target.value)}
                       className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm font-medium"
@@ -439,7 +415,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">कोई स्पेशल नोट / निर्देश (Optional)</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Special Note / Instructions (Optional)</label>
                   <input
                     type="text"
                     placeholder="e.g. Please deliver after 5:00 PM"
@@ -470,7 +446,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
                 >
                   <Banknote size={24} />
                   <span className="text-xs font-black">Cash on Delivery</span>
-                  <span className="text-[10px] text-gray-500">सामान मिलने पर नकद दें</span>
+                  <span className="text-[10px] text-gray-500">Pay cash upon delivery</span>
                 </button>
 
                 <button
@@ -484,7 +460,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
                 >
                   <QrCode size={24} />
                   <span className="text-xs font-black">UPI / Scan & Pay</span>
-                  <span className="text-[10px] text-gray-500">Paytm / GPay से ऑनलाइन दें</span>
+                  <span className="text-[10px] text-gray-500">Pay online via Paytm / GPay</span>
                 </button>
               </div>
             </div>
@@ -563,7 +539,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
                 <span>100% Genuine Guaranteed</span>
               </div>
               <p className="text-[11px] text-blue-700">
-                ऑर्डर कंफर्मेशन SMS और कॉल हमारे एग्जीक्यूटिव द्वारा दिया जाएगा।
+                Order confirmation SMS and a follow-up call will be shared by our team.
               </p>
             </div>
           </div>
@@ -597,7 +573,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
 
             {/* Amount Badge */}
             <div className="bg-blue-50 border border-blue-200 rounded-2xl p-3 text-center flex items-center justify-between px-6">
-              <span className="text-xs text-blue-700 font-bold uppercase">कुल देय राशि</span>
+              <span className="text-xs text-blue-700 font-bold uppercase">Total Payable</span>
               <span className="text-2xl font-black text-blue-800">₹{totalAmount}</span>
             </div>
 
@@ -646,7 +622,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
                     className="absolute bottom-6 right-6 bg-slate-900/90 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-lg transition-all cursor-pointer"
                   >
                     <ZoomIn size={16} />
-                    <span>फुलस्क्रीन में देखें (Zoom)</span>
+                    <span>View Fullscreen (Zoom)</span>
                   </button>
                 </div>
 
@@ -686,7 +662,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
                       alt="Payment Proof Preview" 
                       className="w-36 h-36 object-contain mx-auto rounded-lg border border-slate-300 shadow-xs bg-white" 
                     />
-                    <span className="text-[11px] text-emerald-700 font-black mt-1 block">✅ स्क्रीनशॉट लोड हो गया है</span>
+                    <span className="text-[11px] text-emerald-700 font-black mt-1 block">Screenshot attached</span>
                   </div>
                 )}
               </div>
@@ -694,11 +670,11 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
               <div>
                 <label className="block text-xs font-bold text-slate-800 mb-1 flex items-center gap-1">
                   <ImageIcon size={14} className="text-blue-600" />
-                  <span>2. UTR / Transaction Reference ID (12 अंकों का नंबर)</span>
+                  <span>2. UTR / Transaction Reference ID (12-digit number)</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="उदा. 402398402934"
+                  placeholder="e.g. 402398402934"
                   value={utrNumber}
                   onChange={e => setUtrNumber(e.target.value)}
                   className="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none"
@@ -738,7 +714,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
                 onClick={() => setShowUpiModal(false)}
                 className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer"
               >
-                वापस जाएं (Cancel)
+                Cancel &amp; Go Back
               </button>
             </div>
 
