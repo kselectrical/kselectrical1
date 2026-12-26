@@ -51,7 +51,7 @@ export const AddTechnician: React.FC = () => {
   const isEditMode = Boolean(techId);
   const decodedTechId = techId ? decodeURIComponent(techId) : '';
 
-  const [loadingExisting, setLoadingExisting] = useState(isEditMode);
+  const [loadingExisting, setLoadingExisting] = useState(Boolean(isEditMode && decodedTechId && db));
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -96,7 +96,6 @@ export const AddTechnician: React.FC = () => {
 
   useEffect(() => {
     if (!isEditMode || !decodedTechId || !db) {
-      setLoadingExisting(false);
       return;
     }
 

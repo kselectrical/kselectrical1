@@ -994,7 +994,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 style={{ left: `${sliderPosition}%` }}
               >
                 <img
-                  src="/ro_service_pro.webp"
+                  src="/images/slider/slide_ac_service.webp"
                   alt="Clean AC indoor cooling coil after deep jet wash service by KS Electrical"
                   loading="lazy"
                   width={576}

@@ -45,12 +45,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
     initialTab === 'reviews' || initialTab === 'areas' ? initialTab : 'overview'
   );
 
-  useEffect(() => {
+  const [prevLocationState, setPrevLocationState] = useState(location.state);
+  if (prevLocationState !== location.state) {
+    setPrevLocationState(location.state);
     const requestedTab = (location.state as { tab?: string } | null)?.tab;
     if (requestedTab === 'overview' || requestedTab === 'reviews' || requestedTab === 'areas') {
       setActiveTab(requestedTab);
     }
-  }, [location.state]);
+  }
 
   // Local state for Offline Reviews
   const [reviews, setReviews] = useState<OfflineReview[]>([

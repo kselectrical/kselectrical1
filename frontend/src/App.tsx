@@ -371,10 +371,14 @@ const App: React.FC = () => {
   const [customers, setCustomers] = useState<CustomerUser[]>([]);
   const isDataLoading = false;
 
-  const handleUpdateBookingStatus = async (bookingId: string, status: 'Pending' | 'Completed' | 'Cancelled') => {
+  const handleUpdateBookingStatus = async (
+    bookingId: string,
+    status: 'Pending' | 'Completed' | 'Cancelled',
+    skipFirestoreSync = false
+  ) => {
     setCustomerRequests(prev => prev.map(b => b.id === bookingId ? { ...b, status } : b));
     setBookings(prev => prev.map(b => b.id === bookingId ? { ...b, status } : b));
-    if (db) {
+    if (db && !skipFirestoreSync) {
       try {
         const bookingDocRef = doc(db, 'bookings', bookingId);
         await updateDoc(bookingDocRef, { status });
@@ -405,10 +409,15 @@ const App: React.FC = () => {
     ]);
   };
 
-  // Scroll to top and clear search query automatically on route changes
+  const [prevPathname, setPrevPathname] = useState(location.pathname);
+  if (prevPathname !== location.pathname) {
+    setPrevPathname(location.pathname);
+    setSearchQuery('');
+  }
+
+  // Scroll to top automatically on route changes
   useEffect(() => {
     window.scrollTo(0, 0);
-    setSearchQuery('');
   }, [location.pathname]);
 
   // Dedicated redirect for billing subdomain to Staff Portal
@@ -1114,6 +1123,7 @@ const App: React.FC = () => {
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   // Cart checkout bar visibility checks
+  const hasMobileBottomNav = !location.pathname.startsWith('/blog/') && !location.pathname.startsWith('/sell-old-ac') && !location.pathname.startsWith('/ac-on-rent');
   const showMobileCartBar = cartCount > 0 && !location.pathname.startsWith('/admin') && location.pathname !== '/checkout';
 
   // NOTE: We intentionally do NOT block render on isAuthLoading to prevent hero section blink.
@@ -1595,7 +1605,7 @@ const App: React.FC = () => {
 
       {/* Mobile Sticky Bottom Checkout Bar */}
       {showMobileCartBar && (
-        <div className="fixed bottom-[68px] left-0 w-full bg-white border-t border-gray-200 py-3 px-4 flex items-center justify-between z-45 shadow-lg md:hidden animate-in slide-in-from-bottom duration-200 font-sans select-none">
+        <div className={`fixed ${hasMobileBottomNav ? 'bottom-[68px]' : 'bottom-4'} left-0 w-full bg-white border-t border-gray-200 py-3 px-4 flex items-center justify-between z-45 shadow-lg md:hidden animate-in slide-in-from-bottom duration-200 font-sans select-none`}>
           <div className="flex items-center space-x-3 text-left">
             <div className="w-9 h-9 rounded-full bg-blue-50 text-brand-blue flex items-center justify-center border border-blue-100 shadow-sm shrink-0">
               <ShoppingCart size={16} />

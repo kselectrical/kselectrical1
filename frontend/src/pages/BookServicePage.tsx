@@ -7,7 +7,7 @@ import {
   Camera, X, ShieldCheck, 
   AlertCircle, ArrowRight, Check, Zap, MessageSquare, PhoneCall
 } from 'lucide-react';
-import { businessConfig } from '../data';
+import { businessConfig, servicesData } from '../data';
 import { auth, isFirebaseConfigured, getCustomerByPhoneFromDb, getUserProfileFromFirestore, saveBookingToCloud } from '../firebase';
 import type { BookingData } from '../firebase';
 
@@ -22,18 +22,26 @@ interface ServiceOption {
   popular?: boolean;
 }
 
+const getMinRate = (
+  predicate: (s: (typeof servicesData)[number]) => boolean,
+  fallback: number
+): number => {
+  const matches = servicesData.filter(predicate);
+  return matches.length > 0 ? Math.min(...matches.map((m) => m.price)) : fallback;
+};
+
 const POPULAR_SERVICES: ServiceOption[] = [
-  { id: 'ac-service', name: 'AC Service & Repair', category: 'AC Services', icon: '❄️', price: 499, popular: true },
-  { id: 'electrician-service', name: 'Electrician & Wiring', category: 'Electrical', icon: '🔌', price: 299, popular: true },
-  { id: 'ro-service', name: 'RO Water Purifier Service', category: 'RO Services', icon: '💧', price: 499, popular: true },
-  { id: 'washing-machine-repair', name: 'Washing Machine Repair', category: 'Appliances', icon: '🧺', price: 399 },
-  { id: 'refrigerator-repair', name: 'Refrigerator Repair', category: 'Appliances', icon: '🧊', price: 399 },
-  { id: 'geyser-service', name: 'Geyser Service & Install', category: 'Heating', icon: '♨️', price: 349 },
-  { id: 'chimney-service', name: 'Kitchen Chimney Service', category: 'Kitchen', icon: '🌬️', price: 499 },
-  { id: 'fan-service', name: 'Fan & Light Repair', category: 'Electrical', icon: '🌀', price: 199 },
-  { id: 'microwave-service', name: 'Microwave Oven Repair', category: 'Appliances', icon: '🍿', price: 349 },
+  { id: 'ac-service', name: 'AC Service & Repair', category: 'AC Services', icon: '❄️', price: getMinRate((s) => s.category === 'AC Services', 299), popular: true },
+  { id: 'electrician-service', name: 'Electrician & Wiring', category: 'Electrical', icon: '🔌', price: getMinRate((s) => s.category === 'Electrician Services', 79), popular: true },
+  { id: 'ro-service', name: 'RO Water Purifier Service', category: 'RO Services', icon: '💧', price: getMinRate((s) => s.subcategory === 'Water Purifier', 299), popular: true },
+  { id: 'washing-machine-repair', name: 'Washing Machine Repair', category: 'Appliances', icon: '🧺', price: getMinRate((s) => s.subcategory === 'Washing Machine', 249) },
+  { id: 'refrigerator-repair', name: 'Refrigerator Repair', category: 'Appliances', icon: '🧊', price: getMinRate((s) => s.subcategory === 'Refrigerator', 249) },
+  { id: 'geyser-service', name: 'Geyser Service & Install', category: 'Heating', icon: '♨️', price: getMinRate((s) => s.subcategory === 'Geyser', 249) },
+  { id: 'chimney-service', name: 'Kitchen Chimney Service', category: 'Kitchen', icon: '🌬️', price: getMinRate((s) => s.id.startsWith('app-chimney'), 199) },
+  { id: 'fan-service', name: 'Fan & Light Repair', category: 'Electrical', icon: '🌀', price: getMinRate((s) => s.category === 'Fan Services', 99) },
+  { id: 'microwave-service', name: 'Microwave Oven Repair', category: 'Appliances', icon: '🍿', price: getMinRate((s) => s.id.startsWith('app-microwave'), 199) },
   { id: 'ac-on-rent', name: 'AC on Rent', category: 'AC Services', icon: '⚡', price: 999 },
-  { id: 'custom-service', name: 'Other / Custom Service', category: 'Other', icon: '⚙️', price: 299 }
+  { id: 'custom-service', name: 'Other / Custom Service', category: 'Other', icon: '⚙️', price: getMinRate((s) => s.id === 'ac-repair', 299) }
 ];
 
 const TIME_SLOTS = [
@@ -88,19 +96,6 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
     return '';
   });
 
-  // Hydrate authenticated Google user's saved phone & profile from users/{uid}
-  React.useEffect(() => {
-    if (!isFirebaseConfigured || !auth?.currentUser || auth.currentUser.isAnonymous) return;
-    let active = true;
-    getUserProfileFromFirestore(auth.currentUser.uid).then(profile => {
-      if (!active || !profile) return;
-      if (profile.name) setName((prev: string) => prev || profile.name);
-      if (profile.phone) setPhone((prev: string) => prev || profile.phone);
-      if (profile.address) setAddress((prev: string) => prev || profile.address);
-    });
-    return () => { active = false; };
-  }, []);
-
   const [location, setLocation] = useState(LOCATIONS[0] || 'Greater Noida');
   const [address, setAddress] = useState(() => {
     const savedCust = localStorage.getItem('ks_customer_session');
@@ -114,6 +109,19 @@ export const BookServicePage: React.FC<BookServicePageProps> = ({ onBookingCompl
     }
     return '';
   });
+
+  // Hydrate authenticated Google user's saved phone & profile from users/{uid}
+  React.useEffect(() => {
+    if (!isFirebaseConfigured || !auth?.currentUser || auth.currentUser.isAnonymous) return;
+    let active = true;
+    getUserProfileFromFirestore(auth.currentUser.uid).then(profile => {
+      if (!active || !profile) return;
+      if (profile.name) setName((prev: string) => prev || profile.name);
+      if (profile.phone) setPhone((prev: string) => prev || profile.phone);
+      if (profile.address) setAddress((prev: string) => prev || profile.address);
+    });
+    return () => { active = false; };
+  }, []);
 
   const [searchParams] = useSearchParams();
   const [selectedServices, setSelectedServices] = useState<string[]>(() => {
@@ -423,9 +431,17 @@ Please confirm technician dispatch. Thank you!`;
               </div>
 
               <div>
-                <span className="px-3 py-1 rounded-md bg-emerald-50 text-emerald-700 font-extrabold text-xs tracking-wider uppercase border border-emerald-200 font-mono">
-                  Booking ID: {submittedBooking.id}
-                </span>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <span className="px-3 py-1 rounded-md bg-emerald-50 text-emerald-700 font-extrabold text-xs tracking-wider uppercase border border-emerald-200 font-mono">
+                    Booking ID: {submittedBooking.id}
+                  </span>
+                  <span className="px-3 py-1 rounded-md bg-amber-50 text-amber-800 font-black text-xs tracking-wider uppercase border border-amber-200 font-mono">
+                    Service Start OTP: {submittedBooking.serviceOtp || submittedBooking.id.replace(/[^A-Za-z0-9]/g, '').slice(-4).toUpperCase()}
+                  </span>
+                </div>
+                <p className="text-[11px] font-bold text-amber-700 mt-1.5">
+                  Share this 4-digit OTP with the technician when work begins.
+                </p>
                 <h2 className="text-2xl sm:text-3xl font-black text-emerald-800 mt-3">
                   Booking Confirmed!
                 </h2>
@@ -681,7 +697,7 @@ Please confirm technician dispatch. Thank you!`;
                             {svc.name}
                           </span>
                           <span className="text-[10px] text-slate-400 font-semibold block mt-0.5">
-                            {svc.category}
+                            {svc.category} • {svc.id === 'ac-on-rent' ? 'Custom Quote' : `Starts ₹${svc.price}`}
                           </span>
                         </div>
                       </button>

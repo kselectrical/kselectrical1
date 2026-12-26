@@ -45,7 +45,7 @@ const serviceCategoryRoutes = [
   '/services/microwave-service'
 ];
 
-// 55 Specific core service detail pages (from serviceCatalog)
+// 56 Specific core service detail pages (from serviceCatalog)
 const coreServiceDetailRoutes = [
   '/services/ac-uninstallation',
   '/services/ac-jet-wash',
@@ -73,6 +73,7 @@ const coreServiceDetailRoutes = [
   '/services/switchboard-repair',
   '/services/new-switchbox-installation',
   '/services/mcb-upgrade',
+  '/services/elec-main-board',
   '/services/house-wiring-tracing',
   '/services/doorbell-intercom-repair',
   '/services/inverter-battery-service',
@@ -97,6 +98,7 @@ const coreServiceDetailRoutes = [
   '/services/kitchen-chimney-repair',
   '/services/kitchen-chimney-installation',
   '/services/kitchen-chimney-uninstallation',
+  '/services/kitchen-chimney-normal-cleaning',
   '/services/kitchen-chimney-service',
   '/services/balcony-pigeon-net-installation',
   '/services/plumbing-utilities',

@@ -9,7 +9,7 @@ import { doc, updateDoc } from 'firebase/firestore';
 
 interface TechnicianDashboardProps {
   bookings: BookingData[];
-  onUpdateBookingStatus: (bookingId: string, status: 'Pending' | 'Completed' | 'Cancelled') => void;
+  onUpdateBookingStatus: (bookingId: string, status: 'Pending' | 'Completed' | 'Cancelled', skipFirestoreSync?: boolean) => void;
 }
 
 interface ActiveJobWorkflow {
@@ -75,11 +75,11 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
     });
   };
 
-  // Expected OTP for verification: custom serviceOtp or last 4 characters of booking ID
+  // Expected OTP for verification: saved serviceOtp or last 4 alphanumeric characters of booking ID
   const getExpectedOtp = (bookingId: string) => {
     const bk = bookings.find(b => b.id === bookingId);
-    if (bk && (bk as unknown as { serviceOtp?: string }).serviceOtp) {
-      return String((bk as unknown as { serviceOtp?: string }).serviceOtp).trim().toUpperCase();
+    if (bk?.serviceOtp) {
+      return String(bk.serviceOtp).trim().toUpperCase();
     }
     const cleanId = bookingId.replace(/[^A-Za-z0-9]/g, '');
     return cleanId.substring(cleanId.length - 4).toUpperCase();
@@ -155,7 +155,8 @@ export const TechnicianDashboard: React.FC<TechnicianDashboardProps> = ({
       }
     }
 
-    onUpdateBookingStatus(activeWorkflow.bookingId, 'Completed');
+    // Pass skipFirestoreSync=true because this handler already updated Firestore with status + audit photos
+    onUpdateBookingStatus(activeWorkflow.bookingId, 'Completed', true);
     setIsSavingPayment(false);
     setActiveWorkflow({
       ...activeWorkflow,

@@ -226,6 +226,14 @@ export const serviceCatalog: ServiceCatalogEntry[] = [
     aliases: ['install mcb', 'replace mcb', 'upgrade mcb']
   },
   {
+    id: 'elec-main-board',
+    title: 'Main Board Installation & Repair',
+    slug: 'elec-main-board',
+    category: 'Electrician Services',
+    keywords: ['main board repair', 'main board installation', 'distribution board repair', 'db box repair', 'busbar repair'],
+    aliases: ['elec-main-board', 'mcb box repair', 'main distribution board']
+  },
+  {
     id: 'elec-wiring',
     title: 'House Wiring & Circuit Tracing',
     slug: 'house-wiring-tracing',

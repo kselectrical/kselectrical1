@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Plus,
@@ -73,98 +73,102 @@ export const Technicians: React.FC = () => {
   const [applications, setApplications] = useState<JobApplication[]>([]);
   const [techSearch, setTechSearch] = useState('');
   const [appFilter, setAppFilter] = useState<'all' | 'Pending' | 'Approved' | 'Rejected'>('all');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(db));
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  useEffect(() => {
+  const [prevLocationState, setPrevLocationState] = useState(location.state);
+  if (prevLocationState !== location.state) {
+    setPrevLocationState(location.state);
     const requestedTab = (location.state as { tab?: string } | null)?.tab;
     if (requestedTab === 'active' || requestedTab === 'applications') {
       setActiveTab(requestedTab);
     }
-  }, [location.state]);
+  }
 
-  const loadRecords = useCallback(async () => {
-    if (!db) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    try {
-      const [techSnap, appSnap] = await Promise.all([
-        getDocs(collection(db, 'technicians')),
-        getDocs(collection(db, 'job_applications')),
-      ]);
+  useEffect(() => {
+    if (!db) return;
+    let active = true;
 
-      const techList: Technician[] = techSnap.docs.map((d) => {
-        const data = d.data();
-        return {
-          id: d.id,
-          name: String(data.name || ''),
-          phone: String(data.phone || ''),
-          email: data.email ? String(data.email) : undefined,
-          specialization: String(data.specialization || 'General Service'),
-          services: Array.isArray(data.services) ? data.services.map(String) : undefined,
-          area: data.area ? String(data.area) : undefined,
-          areas: Array.isArray(data.areas) ? data.areas.map(String) : undefined,
-          experience: data.experience !== undefined ? String(data.experience) : undefined,
-          qualification: data.qualification ? String(data.qualification) : undefined,
-          status:
-            data.status === 'On Service' || data.status === 'Inactive'
-              ? data.status
-              : 'Active',
-          approvedAt: data.approvedAt ? String(data.approvedAt) : undefined,
-          applicationId: data.applicationId ? String(data.applicationId) : undefined,
-        };
-      });
+    Promise.all([
+      getDocs(collection(db, 'technicians')),
+      getDocs(collection(db, 'job_applications')),
+    ])
+      .then(([techSnap, appSnap]) => {
+        if (!active) return;
 
-      const appList: JobApplication[] = appSnap.docs
-        .map((d) => {
+        const techList: Technician[] = techSnap.docs.map((d) => {
           const data = d.data();
-          const status: 'Pending' | 'Approved' | 'Rejected' =
-            data.status === 'Approved' || data.status === 'Rejected'
-              ? data.status
-              : 'Pending';
           return {
             id: d.id,
             name: String(data.name || ''),
             phone: String(data.phone || ''),
             email: data.email ? String(data.email) : undefined,
-            role: data.role ? String(data.role) : undefined,
+            specialization: String(data.specialization || 'General Service'),
             services: Array.isArray(data.services) ? data.services.map(String) : undefined,
-            location: data.location ? String(data.location) : undefined,
             area: data.area ? String(data.area) : undefined,
             areas: Array.isArray(data.areas) ? data.areas.map(String) : undefined,
-            preferred_locations: data.preferred_locations ? String(data.preferred_locations) : undefined,
-            experience: data.experience !== undefined ? String(data.experience) : '',
-            qualification: data.qualification ? String(data.qualification) : '',
-            current_employment: data.current_employment ? String(data.current_employment) : '',
-            note: data.note ? String(data.note) : '',
-            status,
-            submittedAt: data.submittedAt ? String(data.submittedAt) : '',
+            experience: data.experience !== undefined ? String(data.experience) : undefined,
+            qualification: data.qualification ? String(data.qualification) : undefined,
+            status:
+              data.status === 'On Service' || data.status === 'Inactive'
+                ? data.status
+                : 'Active',
+            approvedAt: data.approvedAt ? String(data.approvedAt) : undefined,
+            applicationId: data.applicationId ? String(data.applicationId) : undefined,
           };
-        })
-        .sort(
-          (a, b) =>
-            new Date(b.submittedAt || 0).getTime() - new Date(a.submittedAt || 0).getTime()
-        );
+        });
 
-      setTechnicians(techList);
-      setApplications(appList);
-    } catch (err) {
-      console.error('Failed to load technicians/applications from Firestore:', err);
-      setFeedback({
-        type: 'error',
-        text: 'Could not load technician records from Firestore. Please refresh and try again.',
+        const appList: JobApplication[] = appSnap.docs
+          .map((d) => {
+            const data = d.data();
+            const status: 'Pending' | 'Approved' | 'Rejected' =
+              data.status === 'Approved' || data.status === 'Rejected'
+                ? data.status
+                : 'Pending';
+            return {
+              id: d.id,
+              name: String(data.name || ''),
+              phone: String(data.phone || ''),
+              email: data.email ? String(data.email) : undefined,
+              role: data.role ? String(data.role) : undefined,
+              services: Array.isArray(data.services) ? data.services.map(String) : undefined,
+              location: data.location ? String(data.location) : undefined,
+              area: data.area ? String(data.area) : undefined,
+              areas: Array.isArray(data.areas) ? data.areas.map(String) : undefined,
+              preferred_locations: data.preferred_locations ? String(data.preferred_locations) : undefined,
+              experience: data.experience !== undefined ? String(data.experience) : '',
+              qualification: data.qualification ? String(data.qualification) : '',
+              current_employment: data.current_employment ? String(data.current_employment) : '',
+              note: data.note ? String(data.note) : '',
+              status,
+              submittedAt: data.submittedAt ? String(data.submittedAt) : '',
+            };
+          })
+          .sort(
+            (a, b) =>
+              new Date(b.submittedAt || 0).getTime() - new Date(a.submittedAt || 0).getTime()
+          );
+
+        setTechnicians(techList);
+        setApplications(appList);
+      })
+      .catch((err) => {
+        if (!active) return;
+        console.error('Failed to load technicians/applications from Firestore:', err);
+        setFeedback({
+          type: 'error',
+          text: 'Could not load technician records from Firestore. Please refresh and try again.',
+        });
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
-  useEffect(() => {
-    void loadRecords();
-  }, [loadRecords]);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleDeleteTechnician = async (tech: Technician) => {
     if (!db || busyId) return;

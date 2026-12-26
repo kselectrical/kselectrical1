@@ -51,8 +51,30 @@ export const VideosPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    void loadVideos();
-  }, [loadVideos]);
+    let active = true;
+    fetchYouTubeVideos(15)
+      .then((list) => {
+        if (!active) return;
+        if (list.length === 0) {
+          setHasError(true);
+          setVideos([]);
+        } else {
+          setHasError(false);
+          setVideos(list);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setHasError(true);
+        setVideos([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!activeVideo) return;

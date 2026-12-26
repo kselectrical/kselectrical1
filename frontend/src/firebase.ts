@@ -34,6 +34,7 @@ export interface BookingData {
   createdAt: string;
   updatedAt?: string;
   urgency?: 'ROUTINE' | 'EMERGENCY' | string;
+  serviceOtp?: string;
   email?: string;
   ownerUid?: string;
   assignedTechnicianEmail?: string;
@@ -539,10 +540,13 @@ export const saveBookingToCloud = async (booking: Omit<BookingData, 'id' | 'crea
   const isCurrentAdmin = isPrimaryAdminSync(authEmail);
 
   const normalizedBookingPhone = normalizePhone(booking.phone);
+  const bookingId = `BK-${Date.now().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`;
+  const generatedOtp = bookingId.replace(/\D/g, '').slice(-4).padStart(4, '0');
   const newBooking: BookingData = {
     ...booking,
     phone: normalizedBookingPhone || booking.phone.trim(),
-    id: `BK-${Date.now().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`,
+    id: bookingId,
+    serviceOtp: booking.serviceOtp || generatedOtp,
     sourceType: 'booking',
     status: 'Pending',
     createdAt: new Date().toISOString(),
@@ -1593,23 +1597,22 @@ export const getProductById = async (id: string): Promise<Product | null> => {
 
 /** Save (create or update) a product — admin only */
 export const saveProductToDb = async (product: Product): Promise<boolean> => {
-  let cloudSaved = false;
   const updatedProduct = {
     ...product,
     updatedAt: new Date().toISOString(),
   };
 
-  // 1. Attempt Firestore save
+  // 1. Attempt Firestore save (never mask a Firestore write failure as success)
   if (isFirebaseConfigured && db) {
     try {
       await setDoc(doc(db, 'products', product.id), updatedProduct);
-      cloudSaved = true;
     } catch (e) {
       console.error('saveProductToDb Firestore error:', e);
+      return false;
     }
   }
 
-  // 2. Always sync to LocalStorage
+  // 2. Sync local cache after cloud save succeeds (or in offline local mode)
   try {
     const existingStr = localStorage.getItem('ks_products_catalog');
     const existingList: Product[] = existingStr ? JSON.parse(existingStr) : [];
@@ -1620,11 +1623,11 @@ export const saveProductToDb = async (product: Product): Promise<boolean> => {
       existingList.push(updatedProduct);
     }
     localStorage.setItem('ks_products_catalog', JSON.stringify(existingList));
-    return true; // Always successful if saved locally or in cloud
   } catch (err) {
-    console.error('LocalStorage save error:', err);
-    return cloudSaved;
+    console.warn('LocalStorage product cache sync warning:', err);
   }
+
+  return true;
 };
 
 /** Delete a product — admin only */
@@ -1654,7 +1657,6 @@ export const deleteProductFromDb = async (id: string): Promise<boolean> => {
 
 /** Place a new order */
 export const saveOrderToDb = async (order: ProductOrder): Promise<boolean> => {
-  let cloudSaved = false;
   const currentAuthUser = auth?.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null;
   const authEmail = currentAuthUser?.email ? currentAuthUser.email.trim().toLowerCase() : '';
   const isCurrentAdmin = isPrimaryAdminSync(authEmail);
@@ -1672,7 +1674,6 @@ export const saveOrderToDb = async (order: ProductOrder): Promise<boolean> => {
     try {
       const sanitizedDoc = sanitizeForFirestore(updatedOrder);
       await setDoc(doc(db, 'orders', order.id), sanitizedDoc);
-      cloudSaved = true;
 
       if (updatedOrder.phone && currentAuthUser && !isCurrentAdmin) {
         try {
@@ -1689,6 +1690,7 @@ export const saveOrderToDb = async (order: ProductOrder): Promise<boolean> => {
       }
     } catch (e) {
       console.error('saveOrderToDb cloud save error:', e);
+      return false;
     }
   }
 
@@ -1702,10 +1704,11 @@ export const saveOrderToDb = async (order: ProductOrder): Promise<boolean> => {
       existingList.unshift(updatedOrder);
     }
     localStorage.setItem('ks_product_orders', JSON.stringify(existingList));
-    return true;
-  } catch {
-    return cloudSaved;
+  } catch (err) {
+    console.warn('LocalStorage order cache sync warning:', err);
   }
+
+  return true;
 };
 
 /** Get all orders — admin */

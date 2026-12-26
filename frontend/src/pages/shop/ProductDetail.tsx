@@ -12,7 +12,7 @@ interface ProductDetailProps {
   isLoggedIn?: boolean;
 }
 
-export const ProductDetail: React.FC<ProductDetailProps> = ({ isLoggedIn }) => {
+export const ProductDetail: React.FC<ProductDetailProps> = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
@@ -118,11 +118,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ isLoggedIn }) => {
 
   const handleBuyNow = () => {
     handleAddToCart();
-    if (!isLoggedIn) {
-      navigate('/customer/login');
-    } else {
-      navigate('/shop/checkout');
-    }
+    navigate('/shop/checkout');
   };
 
   return (

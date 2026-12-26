@@ -287,9 +287,14 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                       {/* Booking Summary */}
                       <div className="flex justify-between items-start gap-4">
                         <div>
-                          <span className="text-[9px] font-black bg-blue-50 text-blue-600 border border-blue-200 px-2 py-0.5 rounded-md uppercase tracking-wider">
-                            ID: {bk.id}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[9px] font-black bg-blue-50 text-blue-600 border border-blue-200 px-2 py-0.5 rounded-md uppercase tracking-wider">
+                              ID: {bk.id}
+                            </span>
+                            <span className="text-[9px] font-black bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md uppercase tracking-wider font-mono">
+                              Service Start OTP: {bk.serviceOtp || bk.id.replace(/[^A-Za-z0-9]/g, '').slice(-4).toUpperCase()}
+                            </span>
+                          </div>
                           <h4 className="text-xs font-extrabold text-slate-800 mt-2">
                             {bk.items.map(i => `${i.serviceName} x${i.quantity}`).join(', ')}
                           </h4>

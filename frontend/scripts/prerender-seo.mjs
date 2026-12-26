@@ -278,6 +278,34 @@ const ROUTES = [
       'Changeover Switch & Overload Diagnostics',
     ],
   },
+  {
+    route: '/services/elec-main-board',
+    title: 'Main Board Installation & Repair in Gaur City & Greater Noida West | KS Electrical',
+    description:
+      'Inspection & repair labour for main distribution board (DB), loose busbar or MCB box faults in Gaur City, Noida Extension & Greater Noida West at ₹299 with 30-day warranty.',
+    h1: 'Main Distribution Board (DB) Installation & Repair in Greater Noida West',
+    intro:
+      'Certified electricians for main distribution box phase load inspection, busbar tightening, burnt breaker replacement & safe earthing checks across Greater Noida West.',
+    highlights: [
+      'Main Board Installation & Repair — ₹299 (labour/inspection)',
+      'Phase Balance, Busbar & MCB/RCCB Inspection',
+      '30 Days Labour Warranty & Prior Spare Approval',
+    ],
+  },
+  {
+    route: '/services/kitchen-chimney-normal-cleaning',
+    title: 'Kitchen Chimney Normal Cleaning in Gaur City & Greater Noida West | KS Electrical',
+    description:
+      'Doorstep kitchen chimney baffle & mesh filter wash, outer body degreasing & suction check in Gaur City, Noida Extension & Greater Noida West at ₹599 with 30-day warranty.',
+    h1: 'Kitchen Chimney Normal Filter Cleaning in Greater Noida West',
+    intro:
+      'Fast baffle and mesh filter degreasing, outer hood wipe-down, oil cup cleaning, and suction inspection for Faber, Elica, Hindware, Glen & Kaff chimneys.',
+    highlights: [
+      'Kitchen Chimney Normal Cleaning — ₹599',
+      'Baffle & Mesh Filter Degreasing + Body Wipe',
+      '30 Days Warranty & Suction Check',
+    ],
+  },
 
   // 5 Key Local Area Hub Pages
   {

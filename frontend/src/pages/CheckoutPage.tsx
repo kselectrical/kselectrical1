@@ -68,6 +68,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const [fallbackWhatsappUrl, setFallbackWhatsappUrl] = useState<string>('');
   const [confirmedBooking, setConfirmedBooking] = useState<{
     id: string;
+    serviceOtp: string;
     customerName: string;
     phone: string;
     address: string;
@@ -224,8 +225,13 @@ Please dispatch a technician. Thank you!`;
       });
 
       // 5. Show on-site confirmation screen (NO auto WhatsApp redirect)
+      const confirmedId = (saved && saved.id) ? saved.id : `BK-${Date.now().toString().slice(-6)}`;
+      const confirmedOtp = (saved && 'serviceOtp' in saved && typeof saved.serviceOtp === 'string' && saved.serviceOtp)
+        ? saved.serviceOtp
+        : confirmedId.replace(/[^A-Za-z0-9]/g, '').slice(-4).toUpperCase();
       setConfirmedBooking({
-        id: (saved && saved.id) ? saved.id : `BK-${Date.now().toString().slice(-6)}`,
+        id: confirmedId,
+        serviceOtp: confirmedOtp,
         customerName: customerNameVal,
         phone: qPhone.trim(),
         address: addressVal,
@@ -281,9 +287,17 @@ Please dispatch a technician. Thank you!`;
               </div>
 
               <div className="space-y-1.5">
-                <span className="inline-block bg-blue-50 border border-blue-200 text-brand-blue text-xs font-black px-3 py-1 rounded-full font-mono">
-                  Booking ID: {confirmedBooking.id}
-                </span>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <span className="inline-block bg-blue-50 border border-blue-200 text-brand-blue text-xs font-black px-3 py-1 rounded-full font-mono">
+                    Booking ID: {confirmedBooking.id}
+                  </span>
+                  <span className="inline-block bg-amber-50 border border-amber-200 text-amber-800 text-xs font-black px-3 py-1 rounded-full font-mono">
+                    Service Start OTP: {confirmedBooking.serviceOtp}
+                  </span>
+                </div>
+                <p className="text-[11px] font-bold text-amber-700">
+                  Share this 4-digit OTP with your technician at arrival to start service.
+                </p>
                 <h1 className="text-2xl font-black text-emerald-800 tracking-tight">
                   Booking Confirmed!
                 </h1>

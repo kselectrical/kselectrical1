@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MessageCircle, X, Zap, Snowflake, Droplets, ArrowRight } from 'lucide-react';
+import { MessageCircle, X, Zap, Snowflake, Droplets, Flame, ArrowRight } from 'lucide-react';
 import { businessConfig } from '../data';
 
 interface FloatingWhatsAppProps {
@@ -28,19 +28,25 @@ export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({
       label: 'AC Jet Wash / Repair',
       desc: 'Same-day cooling restore in Gaur City',
       icon: Snowflake,
-      msg: 'Hello KS Electrical, I need AC service/repair in Gaur City / Noida Extension. Please share technician availability.'
+      msg: 'Hello KS Electrical, I need AC Jet Wash / Repair in Gaur City / Noida Extension. Please share technician availability.'
     },
     {
-      label: 'Emergency Electrician',
+      label: 'Kitchen Chimney Deep Cleaning',
+      desc: 'Filter degreasing, blower & suction fix',
+      icon: Flame,
+      msg: 'Hello KS Electrical, I want to book Kitchen Chimney Deep Cleaning / Repair in Gaur City / Noida Extension. Please share available slot.'
+    },
+    {
+      label: 'Geyser / RO Service',
+      desc: 'Heating check, descaling & filter change',
+      icon: Droplets,
+      msg: 'Hello KS Electrical, I need Geyser / RO Water Purifier service and check-up in Gaur City / Noida Extension. Please confirm available slot.'
+    },
+    {
+      label: '24x7 Emergency Electrician',
       desc: 'MCB tripping, wire burning, urgent visit',
       icon: Zap,
-      msg: 'Hello KS Electrical, I have an urgent electrical problem in my flat. Please dispatch an electrician quickly.'
-    },
-    {
-      label: 'RO Water Purifier',
-      desc: 'Filter replacement, membrane & TDS fix',
-      icon: Droplets,
-      msg: 'Hello KS Electrical, I need RO purifier filter service and membrane checkup. Please confirm slot.'
+      msg: 'Hello KS Electrical, I need a 24x7 Emergency Electrician for an urgent electrical fault in my flat. Please dispatch quickly.'
     }
   ];
 

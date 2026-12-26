@@ -345,16 +345,18 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
   const [activeJumpKey, setActiveJumpKey] = useState<string>('');
 
   // Filter services belonging to this category and optional subcategory
-  const activeCategoryServices = services.filter(s => {
-    let matches = catalogSubcategory
-      ? s.category === catalogCategory && s.subcategory === catalogSubcategory
-      : s.category === catalogCategory;
+  const activeCategoryServices = useMemo(() => {
+    return services.filter(s => {
+      let matches = catalogSubcategory
+        ? s.category === catalogCategory && s.subcategory === catalogSubcategory
+        : s.category === catalogCategory;
 
-    if (matches && serviceIdPrefix) {
-      matches = s.id.startsWith(serviceIdPrefix);
-    }
-    return matches;
-  });
+      if (matches && serviceIdPrefix) {
+        matches = s.id.startsWith(serviceIdPrefix);
+      }
+      return matches;
+    });
+  }, [services, catalogCategory, catalogSubcategory, serviceIdPrefix]);
 
   const displayCity = cityName || '';
   const locationLabel = displayCity || 'Gaur City 1 & 2, Noida Extension, Greater Noida West & Ghaziabad';
@@ -429,7 +431,10 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
   };
 
   // Local SEO Combinatorial Content Engine integration
-  const localSEO = cityName ? generateLocalContent(serviceSlug, locationSlug, businessConfig, serviceName) : null;
+  const localSEO = useMemo(
+    () => (cityName ? generateLocalContent(serviceSlug, locationSlug, businessConfig, serviceName) : null),
+    [cityName, serviceSlug, locationSlug, businessConfig, serviceName]
+  );
 
   const genericSeo = getSEOContent(serviceSlug, serviceName, displayCity, businessConfig.name, overviewText);
   const seo = localSEO 

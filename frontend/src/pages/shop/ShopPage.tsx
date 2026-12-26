@@ -19,7 +19,7 @@ const CATEGORIES: { value: ProductCategory | 'All'; label: string; emoji: string
   { value: 'Other',         label: 'Other',          emoji: '📦' },
 ];
 
-export const ShopPage: React.FC<ShopPageProps> = ({ isLoggedIn }) => {
+export const ShopPage: React.FC<ShopPageProps> = () => {
   const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -63,10 +63,6 @@ export const ShopPage: React.FC<ShopPageProps> = ({ isLoggedIn }) => {
   const cartTotal = cart.reduce((sum, c) => sum + (c.product.salePrice ?? c.product.price) * c.qty, 0);
 
   const handleCheckout = () => {
-    if (!isLoggedIn) {
-      navigate('/customer/login');
-      return;
-    }
     // Pass cart via sessionStorage for checkout page
     sessionStorage.setItem('shop_cart', JSON.stringify(cart));
     navigate('/shop/checkout');

@@ -26,10 +26,11 @@ export const ShortsSlider: React.FC = () => {
   const [hasEnteredViewport, setHasEnteredViewport] = useState(false);
   const [isSectionVisible, setIsSectionVisible] = useState(false);
   const [videos, setVideos] = useState<YouTubeVideoItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isMuted, setIsMuted] = useState(true);
+  const [unmutedIndex, setUnmutedIndex] = useState<number | null>(null);
+  const isMuted = unmutedIndex !== activeIndex;
   const [modalVideo, setModalVideo] = useState<YouTubeVideoItem | null>(null);
 
   const originParam =
@@ -39,8 +40,10 @@ export const ShortsSlider: React.FC = () => {
   useEffect(() => {
     const node = sectionRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') {
-      setHasEnteredViewport(true);
-      setIsSectionVisible(true);
+      queueMicrotask(() => {
+        setHasEnteredViewport(true);
+        setIsSectionVisible(true);
+      });
       return;
     }
 
@@ -63,8 +66,6 @@ export const ShortsSlider: React.FC = () => {
   useEffect(() => {
     if (!hasEnteredViewport) return;
     let active = true;
-    setLoading(true);
-    setHasError(false);
 
     fetchYouTubeVideos(12)
       .then((list) => {
@@ -74,9 +75,10 @@ export const ShortsSlider: React.FC = () => {
           setVideos([]);
           return;
         }
+        setHasError(false);
         setVideos(list.slice(0, 10));
         setActiveIndex(0);
-        setIsMuted(true);
+        setUnmutedIndex(null);
       })
       .catch(() => {
         if (!active) return;
@@ -101,11 +103,6 @@ export const ShortsSlider: React.FC = () => {
     };
   }, []);
 
-  // Reset mute state whenever active video changes
-  useEffect(() => {
-    setIsMuted(true);
-  }, [activeIndex]);
-
   // Mobile horizontal swipe center detection
   const updateActiveSlide = useCallback(() => {
     const track = trackRef.current;
@@ -128,10 +125,7 @@ export const ShortsSlider: React.FC = () => {
       }
     });
 
-    setActiveIndex((prev) => {
-      if (prev !== closestIdx) setIsMuted(true);
-      return closestIdx;
-    });
+    setActiveIndex(closestIdx);
   }, [videos.length]);
 
   const scrollToSlide = (index: number) => {
@@ -139,10 +133,7 @@ export const ShortsSlider: React.FC = () => {
     const card = cardRefs.current[clamped];
     if (card) {
       card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      setActiveIndex((prev) => {
-        if (prev !== clamped) setIsMuted(true);
-        return clamped;
-      });
+      setActiveIndex(clamped);
     }
   };
 
@@ -152,10 +143,7 @@ export const ShortsSlider: React.FC = () => {
       window.clearTimeout(hoverTimerRef.current);
     }
     hoverTimerRef.current = window.setTimeout(() => {
-      setActiveIndex((prev) => {
-        if (prev !== idx) setIsMuted(true);
-        return idx;
-      });
+      setActiveIndex(idx);
     }, 150);
   };
 
@@ -170,7 +158,7 @@ export const ShortsSlider: React.FC = () => {
   const handleToggleMute = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     const nextMuted = !isMuted;
-    setIsMuted(nextMuted);
+    setUnmutedIndex(nextMuted ? null : activeIndex);
 
     const win = activeIframeRef.current?.contentWindow;
     if (!win) return;

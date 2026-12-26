@@ -42,7 +42,7 @@ export const AdminProducts: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<ProductOrder[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadingOrders, setLoadingOrders] = useState(false);
+  const [loadingOrders, setLoadingOrders] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [form, setForm] = useState<ProductFormData>(EMPTY_PRODUCT);
@@ -66,12 +66,20 @@ export const AdminProducts: React.FC = () => {
         setLoading(false);
       }
     });
-    getAllOrdersFromDb().then(data => {
-      if (isMounted) {
-        setOrders(data);
-        setLoadingOrders(false);
-      }
-    });
+    getAllOrdersFromDb()
+      .then(data => {
+        if (isMounted) {
+          setOrders(data);
+        }
+      })
+      .catch(err => {
+        console.error('Error loading orders:', err);
+      })
+      .finally(() => {
+        if (isMounted) {
+          setLoadingOrders(false);
+        }
+      });
     return () => { isMounted = false; };
   }, []);
 
