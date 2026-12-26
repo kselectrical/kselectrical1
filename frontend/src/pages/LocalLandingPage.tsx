@@ -37,7 +37,7 @@ const SERVICE_PREFIXES = [
   'fan-service',
   'light-service',
   'home-installations',
-  'microwave-service'
+  'microwave-service',
 ];
 
 const normalizeLocationName = (slug: string): string => {
@@ -49,10 +49,10 @@ const normalizeLocationName = (slug: string): string => {
   if (slug === 'greater-noida-west') return 'Greater Noida West';
   if (slug === 'crossing-republik' || slug === 'crossings-republik') return 'Crossings Republik';
   if (slug === 'ghaziabad') return 'Ghaziabad';
-  
+
   return slug
     .split('-')
-    .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
     .join(' ');
 };
 
@@ -63,14 +63,13 @@ const VALID_HUBS = [
   'ek-murti',
   'noida-extension',
   'greater-noida-west',
-  // 'crossing-republik' redirects above to 'crossings-republik'
   'crossings-republik',
   'ghaziabad',
   'indirapuram',
   'vaishali',
   'vasundhara',
   'raj-nagar-extension',
-  'noida-sector-62'
+  'noida-sector-62',
 ];
 
 export const LocalLandingPage: React.FC<LocalLandingPageProps> = (props) => {
@@ -82,17 +81,27 @@ export const LocalLandingPage: React.FC<LocalLandingPageProps> = (props) => {
 
   const cleanService = serviceSlug.toLowerCase();
   const cleanLocation = locationSlug.toLowerCase();
-  const canonicalService = (cleanService === 'ac-repair' || cleanService === 'ac-installation') ? 'ac-service' : (cleanService === 'electrician') ? 'electrician-service' : cleanService;
-  if (cleanLocation === 'crossing-republik') return <Navigate to={`/services/${canonicalService}/crossings-republik`} replace />;
-  // Invalid/pruned locations fall back below to parent canonical service
+  const canonicalService =
+    cleanService === 'ac-repair' || cleanService === 'ac-installation'
+      ? 'ac-service'
+      : cleanService === 'electrician'
+      ? 'electrician-service'
+      : cleanService;
+
+  if (cleanLocation === 'crossing-republik') {
+    return <Navigate to={`/services/${canonicalService}/crossings-republik`} replace />;
+  }
+
+  if (
+    (cleanService === 'ac-repair' || cleanService === 'ac-installation' || cleanService === 'electrician') &&
+    VALID_HUBS.includes(cleanLocation)
+  ) {
+    return <Navigate to={`/services/${canonicalService}/${cleanLocation}`} replace />;
+  }
 
   // If this location was pruned as a thin/zero-traffic variant, consolidate to parent canonical service
   if (!VALID_HUBS.includes(cleanLocation)) {
-    const parentTarget = (cleanService === 'ac-repair' || cleanService === 'ac-installation') 
-      ? '/services/ac-service' 
-      : (cleanService === 'electrician')
-      ? '/services/electrician-service'
-      : `/services/${cleanService}`;
+    const parentTarget = `/services/${canonicalService}`;
     return <Navigate to={parentTarget} replace />;
   }
 
@@ -104,12 +113,14 @@ export const LocalLandingPage: React.FC<LocalLandingPageProps> = (props) => {
 
   const cityName = normalizeLocationName(cleanLocation);
 
-  // Render correct service component dynamically with city scope
+  // Render correct primary category service component dynamically with city scope
   if (cleanService === 'ac-service') return <ACService {...props} cityName={cityName} />;
   if (cleanService === 'ac-repair') return <ACService {...props} cityName={cityName} customServiceType="ac-repair" />;
   if (cleanService === 'ac-installation') return <ACService {...props} cityName={cityName} customServiceType="ac-installation" />;
   if (cleanService === 'ro-service') return <ROService {...props} cityName={cityName} />;
-  if (cleanService === 'electrician-service' || cleanService === 'electrician') return <ElectricianService {...props} cityName={cityName} />;
+  if (cleanService === 'electrician-service' || cleanService === 'electrician') {
+    return <ElectricianService {...props} cityName={cityName} />;
+  }
   if (cleanService === 'washing-machine-repair') return <WashingMachineRepair {...props} cityName={cityName} />;
   if (cleanService === 'refrigerator-repair') return <RefrigeratorRepair {...props} cityName={cityName} />;
   if (cleanService === 'chimney-service') return <ChimneyService {...props} cityName={cityName} />;
@@ -119,36 +130,33 @@ export const LocalLandingPage: React.FC<LocalLandingPageProps> = (props) => {
   if (cleanService === 'home-installations') return <HomeInstallations {...props} cityName={cityName} />;
   if (cleanService === 'microwave-service') return <MicrowaveService {...props} cityName={cityName} />;
 
-  // If cleanService is a catalog entry slug, map it to its respective category page with cityName
+  // If cleanService is a specific catalog entry slug (e.g. inverter-battery-service, fan-repair),
+  // preserve its exact serviceSlug & serviceName so local SEO title, H1 & canonical match it accurately.
   if (catalogEntry) {
     const cat = catalogEntry.category.toLowerCase();
     const slug = catalogEntry.slug.toLowerCase();
+    const specificProps = {
+      ...props,
+      cityName,
+      customServiceSlug: catalogEntry.slug,
+      customServiceName: catalogEntry.title,
+    };
 
-    if (cat.includes('ac')) {
-      return <ACService {...props} cityName={cityName} />;
-    }
-    if (cat.includes('fan')) {
-      return <FanService {...props} cityName={cityName} />;
-    }
-    if (cat.includes('light')) {
-      return <LightService {...props} cityName={cityName} />;
-    }
-    if (cat.includes('electrician')) {
-      return <ElectricianService {...props} cityName={cityName} />;
-    }
-    if (cat.includes('home installations')) {
-      return <HomeInstallations {...props} cityName={cityName} />;
-    }
+    if (cat.includes('ac')) return <ACService {...specificProps} />;
+    if (cat.includes('fan')) return <FanService {...specificProps} />;
+    if (cat.includes('light')) return <LightService {...specificProps} />;
+    if (cat.includes('electrician')) return <ElectricianService {...specificProps} />;
+    if (cat.includes('home installations')) return <HomeInstallations {...specificProps} />;
     if (cat.includes('appliance repair') || cat.includes('appliance')) {
-      if (slug.includes('ro')) return <ROService {...props} cityName={cityName} />;
-      if (slug.includes('washing')) return <WashingMachineRepair {...props} cityName={cityName} />;
-      if (slug.includes('geyser')) return <GeyserService {...props} cityName={cityName} />;
-      if (slug.includes('refrigerator') || slug.includes('fridge')) return <RefrigeratorRepair {...props} cityName={cityName} />;
-      if (slug.includes('microwave')) return <MicrowaveService {...props} cityName={cityName} />;
-      if (slug.includes('chimney')) return <ChimneyService {...props} cityName={cityName} />;
-      return <WashingMachineRepair {...props} cityName={cityName} />;
+      if (slug.includes('ro')) return <ROService {...specificProps} />;
+      if (slug.includes('washing')) return <WashingMachineRepair {...specificProps} />;
+      if (slug.includes('geyser')) return <GeyserService {...specificProps} />;
+      if (slug.includes('refrigerator') || slug.includes('fridge')) return <RefrigeratorRepair {...specificProps} />;
+      if (slug.includes('microwave')) return <MicrowaveService {...specificProps} />;
+      if (slug.includes('chimney')) return <ChimneyService {...specificProps} />;
+      return <WashingMachineRepair {...specificProps} />;
     }
-    return <ACService {...props} cityName={cityName} />;
+    return <ACService {...specificProps} />;
   }
 
   return <Navigate to="/404" replace />;

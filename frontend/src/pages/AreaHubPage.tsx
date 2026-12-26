@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { 
   MapPin, CheckCircle2, ShieldCheck, Zap, PhoneCall, 
@@ -8,6 +8,50 @@ import {
 import { servicesData, businessConfig } from '../data';
 import type { TechnicalService, CartItem } from '../types';
 import { GREATER_NOIDA_WEST_SOCIETIES } from '../societiesData';
+import { getServiceSlugById } from '../serviceCatalog';
+
+const VALID_LOCAL_HUBS = [
+  'gaur-city-1',
+  'gaur-city-2',
+  'char-murti',
+  'ek-murti',
+  'noida-extension',
+  'greater-noida-west',
+  'crossings-republik',
+  'ghaziabad',
+];
+
+const AREA_CORE_SERVICE_LINKS = [
+  { label: 'AC Service & Repair', slug: 'ac-service', icon: '❄️' },
+  { label: 'Kitchen Chimney Service', slug: 'chimney-service', icon: '🍳' },
+  { label: 'Electrician Service', slug: 'electrician-service', icon: '⚡' },
+  { label: 'RO Water Purifier', slug: 'ro-service', icon: '💧' },
+  { label: 'Geyser Service', slug: 'geyser-service', icon: '🔥' },
+  { label: 'Washing Machine Repair', slug: 'washing-machine-repair', icon: '🧺' },
+  { label: 'Refrigerator Repair', slug: 'refrigerator-repair', icon: '🧊' },
+  { label: 'Microwave Repair', slug: 'microwave-service', icon: '🍲' },
+  { label: 'Fan Service & Repair', slug: 'fan-service', icon: '🌀' },
+  { label: 'Light & Chandelier', slug: 'light-service', icon: '💡' },
+  { label: 'Home Installations', slug: 'home-installations', icon: '🏠' },
+];
+
+const mapServiceToAreaCategorySlug = (svc: TechnicalService): string => {
+  const cat = svc.category.toLowerCase();
+  const sub = svc.subcategory.toLowerCase();
+  const id = svc.id.toLowerCase();
+  if (cat.includes('ac')) return 'ac-service';
+  if (cat.includes('electrician')) return 'electrician-service';
+  if (cat.includes('fan')) return 'fan-service';
+  if (cat.includes('light')) return 'light-service';
+  if (cat.includes('home installations')) return 'home-installations';
+  if (id.includes('chimney') || sub.includes('chimney')) return 'chimney-service';
+  if (id.includes('microwave') || sub.includes('microwave')) return 'microwave-service';
+  if (id.includes('geyser') || sub.includes('geyser')) return 'geyser-service';
+  if (id.includes('ro') || sub.includes('purifier')) return 'ro-service';
+  if (id.includes('washing') || sub.includes('washing')) return 'washing-machine-repair';
+  if (id.includes('fridge') || sub.includes('refrigerator')) return 'refrigerator-repair';
+  return 'electrician-service';
+};
 
 export interface AreaInfo {
   name: string;
@@ -60,12 +104,12 @@ const AREA_LIST: AreaInfo[] = [
     popularServices: ['AC Service', 'RO Filter Replacement', 'Electrician', 'Appliance Repair']
   },
   {
-    name: 'Crossing Republik',
-    slug: 'crossing-republik',
+    name: 'Crossings Republik',
+    slug: 'crossings-republik',
     tagline: 'NH-24 Crossings Township, Panchsheel & Supertech Societies',
     landmarks: ['Clement Town', 'Mahagun Mascot', 'Panchsheel Wellington', 'Crossings Galleria', 'GH-7 Crossings'],
     postalCode: '201016',
-    popularServices: ['Electrician', 'AC Service', 'Geyser Service', 'Fan Repair']
+    popularServices: ['Electrician', 'AC Service', 'Chimney Service', 'Geyser Service', 'Fan Repair']
   },
   {
     name: 'Sector 4',
@@ -142,17 +186,20 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
   const { areaSlug } = useParams<{ areaSlug?: string }>();
   const navigate = useNavigate();
 
-  // Find active area if slug provided (alias crossings-republik -> crossing-republik)
+  // Redirect legacy singular alias /we-serve/crossing-republik -> /we-serve/crossings-republik
   const rawSlug = areaSlug?.toLowerCase();
-  const normalizedAreaSlug = rawSlug === 'crossings-republik' ? 'crossing-republik' : rawSlug;
-  const currentArea = normalizedAreaSlug
-    ? AREA_LIST.find(a => a.slug === normalizedAreaSlug)
+  if (rawSlug === 'crossing-republik') {
+    return <Navigate to="/we-serve/crossings-republik" replace />;
+  }
+  const currentArea = rawSlug
+    ? AREA_LIST.find(a => a.slug === rawSlug)
     : null;
 
   // Render Individual Area Landing Page
   if (areaSlug && currentArea) {
-    const canonicalSlug = currentArea.slug === 'crossing-republik' ? 'crossings-republik' : currentArea.slug;
+    const canonicalSlug = currentArea.slug;
     const isCrossingsHub = canonicalSlug === 'crossings-republik';
+    const supportsLocalLanding = VALID_LOCAL_HUBS.includes(canonicalSlug);
     // Filter relevant residential societies for this area
     const matchingSocieties = GREATER_NOIDA_WEST_SOCIETIES.filter(s => {
       if (currentArea.slug === 'greater-noida-west' || currentArea.slug === 'noida-extension') return true;
@@ -391,6 +438,27 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
           </section>
         )}
 
+        {/* DIRECT DOORSTEP SERVICE LINKS FOR THIS AREA */}
+        <section className="pt-4 pb-2 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
+            <h2 className="text-sm sm:text-base font-black text-slate-900 uppercase tracking-wider">
+              Explore Specific Services in {currentArea.name}
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {AREA_CORE_SERVICE_LINKS.map((srv) => (
+                <Link
+                  key={srv.slug}
+                  to={supportsLocalLanding ? `/services/${srv.slug}/${canonicalSlug}` : `/services/${srv.slug}`}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-brand-blue rounded-xl text-xs font-bold text-slate-800 hover:text-brand-blue transition-colors"
+                >
+                  <span>{srv.icon}</span>
+                  <span>{srv.label} in {currentArea.name}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* SERVICES CATALOG GRID */}
         <section className="py-10 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6">
           <div className="text-center space-y-1">
@@ -403,7 +471,12 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {servicesData.map((svc) => (
+            {servicesData.map((svc) => {
+              const areaCatSlug = mapServiceToAreaCategorySlug(svc);
+              const serviceLinkPath = supportsLocalLanding
+                ? `/services/${areaCatSlug}/${canonicalSlug}`
+                : `/services/${getServiceSlugById(svc.id) || areaCatSlug}`;
+              return (
               <div
                 key={svc.id}
                 className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-brand-blue transition-all duration-200 flex flex-col justify-between space-y-4"
@@ -416,22 +489,31 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
                     </span>
                   </div>
                   <h3 className="font-bold text-slate-900 text-base">
-                    {svc.name}
+                    <Link to={serviceLinkPath} className="hover:text-brand-blue hover:underline transition-colors">
+                      {svc.name}
+                    </Link>
                   </h3>
                   <p className="text-xs text-slate-500 line-clamp-2">
                     {svc.description}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                   <div>
                     <span className="text-[10px] text-slate-400 font-bold block">Inspection Rate</span>
                     <span className="text-base font-black text-slate-900">₹{svc.price}</span>
                   </div>
 
                   <div className="flex items-center gap-2">
+                    <Link
+                      to={serviceLinkPath}
+                      className="px-2.5 py-2 bg-slate-50 hover:bg-blue-50 border border-slate-200 text-slate-700 hover:text-brand-blue rounded-xl text-xs font-bold transition-colors"
+                    >
+                      Rates
+                    </Link>
                     {onAddToCart && (
                       <button
+                        type="button"
                         onClick={() => onAddToCart(svc)}
                         className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition-colors cursor-pointer"
                       >
@@ -439,6 +521,7 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
                       </button>
                     )}
                     <button
+                      type="button"
                       onClick={() => navigate('/book')}
                       className="px-3.5 py-2 bg-brand-blue hover:bg-brand-blue-dark text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
                     >
@@ -447,7 +530,8 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 

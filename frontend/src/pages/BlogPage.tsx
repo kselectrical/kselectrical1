@@ -58,7 +58,7 @@ export const BlogPage: React.FC = () => {
           </div>
           <input
             type="text"
-            placeholder="Search 1000+ articles (e.g. AC service, fridge cooling, MCB)..."
+            placeholder="Search AC, fridge, MCB..."
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);

@@ -134,7 +134,7 @@ export const GallerySlider: React.FC = () => {
       </div>
 
       <div 
-        className="max-w-5xl mx-auto relative group overflow-hidden rounded-2xl shadow-xl aspect-[16/9] md:aspect-[21/9] bg-slate-900"
+        className="max-w-5xl mx-auto relative group overflow-hidden rounded-2xl shadow-md aspect-[16/9] md:aspect-[21/9] bg-slate-900"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={handleTouchStart}
@@ -180,7 +180,7 @@ export const GallerySlider: React.FC = () => {
         <button
           type="button"
           onClick={handlePrev}
-          className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/40 text-white p-2 rounded-full md:backdrop-blur-xs transition z-30 opacity-0 group-hover:opacity-100 hidden md:block"
+          className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/75 text-white min-w-[44px] min-h-[44px] rounded-full transition z-30 opacity-0 group-hover:opacity-100 hidden md:flex items-center justify-center cursor-pointer"
           aria-label="Previous Slide"
         >
           <ChevronLeft size={24} />
@@ -188,26 +188,30 @@ export const GallerySlider: React.FC = () => {
         <button
           type="button"
           onClick={handleNext}
-          className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/40 text-white p-2 rounded-full md:backdrop-blur-xs transition z-30 opacity-0 group-hover:opacity-100 hidden md:block"
+          className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/75 text-white min-w-[44px] min-h-[44px] rounded-full transition z-30 opacity-0 group-hover:opacity-100 hidden md:flex items-center justify-center cursor-pointer"
           aria-label="Next Slide"
         >
           <ChevronRight size={24} />
         </button>
 
         {/* Indicators/Dots */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex space-x-2 z-30">
+        <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex z-30">
           {slides.map((_, index) => (
             <button
               type="button"
               key={index}
               onClick={() => handleDotClick(index)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                index === currentIndex 
-                  ? 'w-6 bg-brand-orange' 
-                  : 'w-2 bg-white/55 hover:bg-white'
-              }`}
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
               aria-label={`Go to slide ${index + 1}`}
-            />
+            >
+              <span
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  index === currentIndex 
+                    ? 'w-6 bg-brand-orange' 
+                    : 'w-2 bg-white/55 hover:bg-white'
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>

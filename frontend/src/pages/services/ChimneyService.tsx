@@ -5,6 +5,8 @@ import type { BusinessConfig } from '../../data';
 
 interface ChimneyServiceProps {
   cityName?: string;
+  customServiceSlug?: string;
+  customServiceName?: string;
   services: TechnicalService[];
   cart: Record<string, CartItem>;
   onAddToCart: (service: TechnicalService, brand?: string) => void;
@@ -44,8 +46,8 @@ export const ChimneyService: React.FC<ChimneyServiceProps> = (props) => {
   return (
     <BaseServicePage
       {...props}
-      serviceSlug="chimney-service"
-      serviceName="Chimney Service"
+      serviceSlug={props.customServiceSlug || "chimney-service"}
+      serviceName={props.customServiceName || "Chimney Service"}
       overviewText="Restore suction power and remove grease. Book expert kitchen chimney baffle filter degreasing, carbon filter replacements, and auto-clean blower diagnostics."
       benefits={benefits}
       processSteps={processSteps}

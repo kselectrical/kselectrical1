@@ -231,7 +231,7 @@ export const ShortsSlider: React.FC = () => {
                   onClick={() => scrollToSlide(activeIndex - 1)}
                   disabled={activeIndex === 0}
                   aria-label="Previous video"
-                  className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 flex items-center justify-center cursor-pointer transition-colors"
+                  className="min-w-[44px] min-h-[44px] rounded-full bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 flex items-center justify-center cursor-pointer transition-colors"
                 >
                   <ChevronLeft size={16} />
                 </button>
@@ -240,7 +240,7 @@ export const ShortsSlider: React.FC = () => {
                   onClick={() => scrollToSlide(activeIndex + 1)}
                   disabled={activeIndex >= videos.length - 1}
                   aria-label="Next video"
-                  className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 flex items-center justify-center cursor-pointer transition-colors"
+                  className="min-w-[44px] min-h-[44px] rounded-full bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 flex items-center justify-center cursor-pointer transition-colors"
                 >
                   <ChevronRight size={16} />
                 </button>
@@ -337,9 +337,11 @@ export const ShortsSlider: React.FC = () => {
                           onClick={handleToggleMute}
                           aria-label={isMuted ? 'Unmute video' : 'Mute video'}
                           title={isMuted ? 'Unmute' : 'Mute'}
-                          className="absolute bottom-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-black/65 hover:bg-black/85 md:backdrop-blur-xs text-white flex items-center justify-center transition-colors cursor-pointer"
+                          className="absolute bottom-1 right-1 z-10 min-w-[44px] min-h-[44px] text-white flex items-center justify-center cursor-pointer"
                         >
-                          {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                          <span className="w-8 h-8 rounded-full bg-black/75 hover:bg-black/90 flex items-center justify-center transition-colors">
+                            {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                          </span>
                         </button>
                       </>
                     ) : (
@@ -388,14 +390,14 @@ export const ShortsSlider: React.FC = () => {
       {/* Full Video Popup Modal (with Sound) */}
       {modalVideo && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/85 md:backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[80] bg-slate-950/85 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label={modalVideo.title}
           onClick={() => setModalVideo(null)}
         >
           <div
-            className="bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden w-full max-w-sm sm:max-w-md shadow-2xl"
+            className="bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden w-full max-w-sm sm:max-w-md shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-800">
@@ -406,7 +408,7 @@ export const ShortsSlider: React.FC = () => {
                 type="button"
                 onClick={() => setModalVideo(null)}
                 aria-label="Close video player"
-                className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center shrink-0 cursor-pointer"
+                className="min-w-[44px] min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <X size={16} />
               </button>

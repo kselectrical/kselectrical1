@@ -102,7 +102,7 @@ export const ServiceDetailsPage: React.FC<ServiceDetailsPageProps> = ({
   const breadcrumbsList = [
     { label: 'Services', path: '/services' },
     { label: service.category, path: '/services' },
-    { label: service.name, path: window.location.pathname }
+    { label: service.name, path: `/services/${catalogEntry.slug}` }
   ];
 
   const siteDomain = businessConfig.website.startsWith('http') ? businessConfig.website : `https://${businessConfig.website}`;
@@ -498,7 +498,7 @@ export const ServiceDetailsPage: React.FC<ServiceDetailsPageProps> = ({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs">
-              {['Gaur City 1', 'Gaur City 2', 'Noida Extension', 'Greater Noida West', 'Crossing Republik', 'Sector 4', 'Sector 16B', 'Techzone 4'].map((areaName) => (
+              {['Gaur City 1', 'Gaur City 2', 'Noida Extension', 'Greater Noida West', 'Crossings Republik', 'Sector 4', 'Sector 16B', 'Techzone 4'].map((areaName) => (
                 <Link
                   key={areaName}
                   to={`/we-serve/${areaName.toLowerCase().replace(/\s+/g, '-')}`}

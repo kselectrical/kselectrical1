@@ -5,6 +5,8 @@ import type { BusinessConfig } from '../../data';
 
 interface FanServiceProps {
   cityName?: string;
+  customServiceSlug?: string;
+  customServiceName?: string;
   services: TechnicalService[];
   cart: Record<string, CartItem>;
   onAddToCart: (service: TechnicalService, brand?: string) => void;
@@ -85,8 +87,8 @@ export const FanService: React.FC<FanServiceProps> = (props) => {
   return (
     <BaseServicePage
       {...props}
-      serviceSlug="fan-service"
-      serviceName="Ceiling & BLDC Fan Service"
+      serviceSlug={props.customServiceSlug || "fan-service"}
+      serviceName={props.customServiceName || "Ceiling & BLDC Fan Service"}
       overviewText="Hire certified professionals for ceiling fan installation, smart BLDC remote setup, capacitor changes, bearing lubrication, and wobble noise fixes."
       benefits={benefits}
       processSteps={processSteps}

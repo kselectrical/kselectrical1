@@ -265,14 +265,14 @@ export const VideosPage: React.FC = () => {
       {/* Inline Video Player Modal */}
       {activeVideo && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/80 md:backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[80] bg-slate-950/80 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label={activeVideo.title}
           onClick={() => setActiveVideo(null)}
         >
           <div
-            className="bg-white rounded-2xl overflow-hidden max-w-4xl w-full shadow-2xl border border-slate-200"
+            className="bg-white rounded-2xl overflow-hidden max-w-4xl w-full shadow-lg border border-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 bg-slate-50">
@@ -283,7 +283,7 @@ export const VideosPage: React.FC = () => {
                 type="button"
                 onClick={() => setActiveVideo(null)}
                 aria-label="Close video player"
-                className="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer"
+                className="min-w-[44px] min-h-[44px] rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <X size={16} />
               </button>

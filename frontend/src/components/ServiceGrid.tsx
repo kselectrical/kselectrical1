@@ -156,10 +156,10 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
             <span>Scroll & Select Categories</span>
             <div className="flex space-x-1.5 overflow-x-auto max-w-[200px] no-scrollbar">
               {groupNames.map((name) => (
-                <button
+                <button type="button"
                   key={name}
                   onClick={() => handleScrollToSection(name)}
-                  className="bg-white text-gray-700 border border-slate-300 px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 whitespace-nowrap shadow-sm"
+                  className="bg-white text-gray-700 border border-slate-300 min-h-[44px] px-3 py-1 rounded-full text-[10px] font-semibold shrink-0 whitespace-nowrap shadow-sm flex items-center justify-center"
                 >
                   {name}
                 </button>
@@ -198,7 +198,7 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
                     return (
                       <div 
                         key={service.id} 
-                        className="flex flex-col sm:flex-row justify-between border-b border-gray-100 last:border-0 pb-6 last:pb-0 font-sans"
+                        className="flex flex-col sm:flex-row justify-between border-b border-gray-100 last:border-0 pb-8 sm:pb-6 last:pb-0 font-sans"
                       >
                         {/* Details Block (Left) — entire text block opens service details */}
                         <Link
@@ -263,32 +263,32 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
                           </Link>
                           
                           {/* OVERLAY ADD BUTTON */}
-                          <div className="absolute bottom-[-10px] left-1/2 transform -translate-x-1/2 shrink-0">
+                          <div className="absolute bottom-[-18px] left-1/2 transform -translate-x-1/2 shrink-0">
                             {qtyInCart > 0 && itemKey ? (
                               // Quantity Adjuster Mode
-                              <div className="bg-white text-brand-orange border border-brand-orange shadow-md rounded-lg py-1 px-2.5 text-xs font-black flex items-center justify-between min-w-[76px] h-7 animate-in zoom-in-95 duration-150">
-                                <button
-                                  type="button"
-                                  onClick={() => onRemoveFromCart(service.id, cart[itemKey]?.brand)}
-                                  className="text-brand-orange hover:text-brand-orange-dark hover:bg-orange-50/50 p-0.5 rounded cursor-pointer transition-colors"
+                              <div className="bg-white text-brand-orange border border-brand-orange shadow-md rounded-xl px-0.5 text-xs font-black flex items-center justify-between min-w-[104px] min-h-[44px] animate-in zoom-in-95 duration-150">
+                                <button type="button"
+                
+                                  aria-label={`Decrease quantity of ${service.name}`} onClick={() => onRemoveFromCart(service.id, cart[itemKey]?.brand)} className="text-brand-orange hover:text-brand-orange-dark hover:bg-orange-50/50 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg cursor-pointer transition-colors"
+
                                 >
-                                  <Minus size={11} strokeWidth={3} />
+                                  <Minus size={14} strokeWidth={3} />
                                 </button>
                                 <span className="text-xs font-black text-gray-800 px-1.5">{qtyInCart}</span>
-                                <button
-                                  type="button"
-                                  onClick={() => onAddToCart(service, cart[itemKey]?.brand)}
-                                  className="text-brand-orange hover:text-brand-orange-dark hover:bg-orange-50/50 p-0.5 rounded cursor-pointer transition-colors"
+                                <button type="button"
+                
+                                  aria-label={`Increase quantity of ${service.name}`} onClick={() => onAddToCart(service, cart[itemKey]?.brand)} className="text-brand-orange hover:text-brand-orange-dark hover:bg-orange-50/50 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg cursor-pointer transition-colors"
+
                                 >
-                                  <Plus size={11} strokeWidth={3} />
+                                  <Plus size={14} strokeWidth={3} />
                                 </button>
                               </div>
                             ) : (
                               // Standard Add Button Mode
-                              <button
-                                type="button"
+                              <button type="button"
+              
                                 onClick={() => handleAddClick(service)}
-                                className="bg-[#f97316] hover:bg-[#ea580c] text-white border-0 shadow-[0_3px_10px_0_rgba(249,115,22,0.40)] hover:shadow-[0_5px_14px_0_rgba(249,115,22,0.50)] rounded-2xl py-1 px-4 text-xs font-extrabold tracking-wide transition-all cursor-pointer min-w-[76px] h-7 flex items-center justify-center active:scale-95 hover:-translate-y-[1px] duration-200"
+                                className="bg-[#f97316] hover:bg-[#ea580c] text-white border-0 shadow-md rounded-2xl py-2 px-4 text-xs font-extrabold tracking-wide transition-all cursor-pointer min-w-[84px] min-h-[44px] flex items-center justify-center active:scale-95 hover:-translate-y-[1px] duration-200"
                               >
                                 <span>Add +</span>
                               </button>
@@ -387,18 +387,18 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
 
                       {/* Quantity Modifier */}
                       <div className="flex items-center space-x-1.5 shrink-0 select-none">
-                        <button
-                          type="button"
-                          onClick={() => onRemoveFromCart(item.serviceId, item.brand)}
-                          className="w-5 h-5 rounded border border-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-50 cursor-pointer text-[10px]"
+                        <button type="button"
+        
+                          aria-label={`Decrease quantity of ${item.serviceName}`} onClick={() => onRemoveFromCart(item.serviceId, item.brand)} className="min-w-[44px] min-h-[44px] rounded border border-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-50 cursor-pointer text-xs"
+
                         >
                           <Minus size={10} />
                         </button>
                         <span className="text-xs font-bold text-gray-800 w-4 text-center">{item.quantity}</span>
-                        <button
-                          type="button"
-                          onClick={() => onAddToCart({ id: item.serviceId, name: item.serviceName, price: item.price } as TechnicalService, item.brand)}
-                          className="w-5 h-5 rounded border border-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-50 cursor-pointer text-[10px]"
+                        <button type="button"
+        
+                          aria-label={`Increase quantity of ${item.serviceName}`} onClick={() => onAddToCart({ id: item.serviceId, name: item.serviceName, price: item.price } as TechnicalService, item.brand)} className="min-w-[44px] min-h-[44px] rounded border border-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-50 cursor-pointer text-xs"
+
                         >
                           <Plus size={10} />
                         </button>
@@ -426,10 +426,10 @@ export const ServiceGrid: React.FC<ServiceGridProps> = ({
                 </div>
 
                 {/* Checkout Trigger button */}
-                <button
-                  type="button"
+                <button type="button"
+
                   onClick={onProceedToCheckout}
-                  className="w-full py-3 bg-brand-orange hover:bg-brand-orange-dark text-white rounded-lg font-bold text-xs tracking-wider uppercase transition-all shadow-md hover:shadow-lg active:scale-98 cursor-pointer select-none"
+                  className="w-full min-h-[44px] py-3 bg-brand-orange hover:bg-brand-orange-dark text-white rounded-lg font-bold text-xs tracking-wider uppercase transition-all shadow-md hover:shadow-lg active:scale-98 cursor-pointer select-none"
                 >
                   Proceed to Book
                 </button>

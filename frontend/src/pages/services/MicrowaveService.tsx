@@ -5,6 +5,8 @@ import type { BusinessConfig } from '../../data';
 
 interface MicrowaveServiceProps {
   cityName?: string;
+  customServiceSlug?: string;
+  customServiceName?: string;
   services: TechnicalService[];
   cart: Record<string, CartItem>;
   onAddToCart: (service: TechnicalService, brand?: string) => void;
@@ -44,8 +46,8 @@ export const MicrowaveService: React.FC<MicrowaveServiceProps> = (props) => {
   return (
     <BaseServicePage
       {...props}
-      serviceSlug="microwave-service"
-      serviceName="Microwave Service & Repair"
+      serviceSlug={props.customServiceSlug || "microwave-service"}
+      serviceName={props.customServiceName || "Microwave Service & Repair"}
       overviewText="Fix microwave heating failure, interior sparking, turntable motor jamming, touch control pad issues, and get safe radiation diagnostics from experts."
       benefits={benefits}
       processSteps={processSteps}

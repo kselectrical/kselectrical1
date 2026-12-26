@@ -289,7 +289,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 value={searchQuery}
                 onChange={setSearchQuery}
                 onSubmit={onSearchSubmit}
-                placeholder="Search any service (e.g. AC gas charging, fan repair, RO)..."
+                placeholder="Search AC, Chimney, Geyser..."
               />
             </div>
 
@@ -372,7 +372,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           {/* RIGHT SECTION: Visual */}
           <div className="lg:col-span-5 flex flex-col items-center justify-start gap-4">
             {/* Hero Image */}
-            <div className="relative w-full max-w-2xl aspect-video rounded-3xl overflow-hidden shadow-2xl bg-gray-50">
+            <div className="relative w-full max-w-2xl aspect-video rounded-3xl overflow-hidden shadow-lg bg-gray-50">
               <img
                 src="/hero_technician.webp"
                 alt="KS Electrical certified technician servicing home AC unit at customer doorstep"
@@ -386,7 +386,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   decoding="async"
                 />
               <div className="absolute inset-0 bg-gradient-to-t from-gray-50/80 via-transparent pointer-events-none" />
-              <div className="absolute bottom-4 left-4 z-10 flex items-center gap-2 bg-white/95 md:bg-white/80 md:backdrop-blur rounded-lg px-3 py-1.5 shadow-sm">
+              <div className="absolute bottom-4 left-4 z-10 flex items-center gap-2 bg-white/95 rounded-lg px-3 py-1.5 shadow-sm">
                 <MapPin size={16} className="text-red-500" />
                 <span className="text-sm font-medium text-gray-800">Serving Gaur City &amp; Noida Extension</span>
               </div>
@@ -465,7 +465,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* FOUNDER & CHIEF TECHNICIAN GUARANTEE BANNER */}
         <div className="mt-8 sm:mt-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-slate-800 text-white rounded-3xl p-5 sm:p-7 shadow-2xl relative overflow-hidden group">
+          <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-slate-800 text-white rounded-3xl p-5 sm:p-7 shadow-lg relative overflow-hidden group">
             {/* Subtle glowing ambient accent */}
             <div className="absolute -top-24 -right-24 w-64 h-64 bg-brand-orange/15 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
@@ -750,7 +750,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-orange-600 via-amber-600 to-red-600 text-white p-6 sm:p-8 shadow-xl border border-orange-400/30 mb-10">
                 <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
                   <div className="space-y-3 text-left">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 md:backdrop-blur-md text-white text-xs font-black uppercase tracking-wider">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-black uppercase tracking-wider">
                       <span>Winter Special 2026-27</span>
                       <span className="bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full text-[10px] font-black">30-MIN ARRIVAL</span>
                     </div>
@@ -777,7 +777,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     </a>
                     <Link 
                       to="/services/geyser-service"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-slate-950/90 md:bg-slate-950/40 hover:bg-slate-950/60 border border-white/30 text-white font-black rounded-2xl text-xs sm:text-sm md:backdrop-blur-md transition-all"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-slate-950/90 hover:bg-slate-950 border border-white/30 text-white font-black rounded-2xl text-xs sm:text-sm transition-all"
                     >
                       <span>Book Geyser Service →</span>
                     </Link>
@@ -866,7 +866,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               {/* OLD AC BUYBACK & SCRAP PROMO CARD */}
-              <div className="mt-12 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 text-white rounded-3xl p-6 sm:p-8 border border-white/10 shadow-2xl relative overflow-hidden text-left not-prose">
+              <div className="mt-12 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 text-white rounded-3xl p-6 sm:p-8 border border-white/10 shadow-lg relative overflow-hidden text-left not-prose">
                 {/* Ambient glow */}
                 <div className="absolute -top-20 -right-20 w-60 h-60 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
 
@@ -972,7 +972,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="lg:col-span-7 flex justify-center">
             <div
               ref={sliderRef}
-              className="relative w-full max-w-xl aspect-[16/10] rounded-3xl overflow-hidden border border-slate-300 shadow-2xl cursor-ew-resize select-none touch-none"
+              className="relative w-full max-w-xl aspect-[16/10] rounded-3xl overflow-hidden border border-slate-300 shadow-lg cursor-ew-resize select-none touch-none"
               onMouseMove={handleSliderMove}
               onTouchStart={handleSliderMove}
               onTouchMove={handleSliderMove}
@@ -1044,7 +1044,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('Hello KS Electrical, I want to book the Annual AC + RO Maintenance Contract (AMC @ ₹1499/yr) for my flat in Gaur City / Noida Extension.')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="block bg-white/5 border border-white/10 rounded-2xl p-6 md:backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
+              className="block bg-white/5 border border-white/10 rounded-2xl p-6 space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
             >
               <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-black">
                 ❄️
@@ -1064,7 +1064,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('Hello KS Electrical, I want to book the Annual AC + RO Maintenance Contract (AMC @ ₹1499/yr) for my flat in Gaur City / Noida Extension.')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="block bg-white/5 border border-white/10 rounded-2xl p-6 md:backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
+              className="block bg-white/5 border border-white/10 rounded-2xl p-6 space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
             >
               <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-black">
                 💧
@@ -1084,7 +1084,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               href={`https://wa.me/91${primaryPhone}?text=${encodeURIComponent('Hello KS Electrical, I want to book the Annual AC + RO Maintenance Contract (AMC @ ₹1499/yr) for my flat in Gaur City / Noida Extension.')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="block bg-white/5 border border-white/10 rounded-2xl p-6 md:backdrop-blur-sm space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
+              className="block bg-white/5 border border-white/10 rounded-2xl p-6 space-y-4 hover:border-amber-400/50 transition-all cursor-pointer"
             >
               <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-black">
                 ⚡

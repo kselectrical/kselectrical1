@@ -52,15 +52,51 @@ const getLocalHeadline = (serviceName: string) =>
 
 const generateMetaTitle = (serviceName: string, slug: string) => {
   if (slug === 'geyser-repair') {
-    return 'Geyser Repair & Element Fix in Gaur City, Greater Noida West & Noida';
+    return 'Geyser Repair & Element Fix in Gaur City, Greater Noida West & Noida | KS Electrical';
   }
   if (slug === 'geyser-maintenance') {
-    return 'Geyser Descaling & Maintenance in Gaur City, Greater Noida West & Noida';
+    return 'Geyser Descaling & Maintenance in Gaur City, Greater Noida West & Noida | KS Electrical';
+  }
+  if (slug === 'microwave-cleaning') {
+    return 'Microwave Deep Cleaning & Steam Sanitization in Gaur City & Noida | KS Electrical';
+  }
+  if (slug === 'microwave-repair') {
+    return 'Microwave Oven Repair (Solo, Grill & Convection) in Gaur City & Noida | KS Electrical';
+  }
+  if (slug === 'washing-machine-deep-clean') {
+    return 'Washing Machine Tub & Drum Deep Cleaning in Gaur City & Noida | KS Electrical';
+  }
+  if (slug === 'fan-repair') {
+    return 'Ceiling, Exhaust & BLDC Fan Repair in Gaur City & Noida | KS Electrical';
+  }
+  if (slug === 'chandelier-installation') {
+    return 'Chandelier & Hanging Light Installation in Gaur City & Noida | KS Electrical';
+  }
+  if (slug === 'inverter-battery-service') {
+    return 'Inverter & Battery Service, Repair & Acid Check in Gaur City & Noida | KS Electrical';
   }
   return `${serviceName} in Gaur City & Greater Noida West | KS Electrical`;
 };
 
 const generateMetaDescription = (serviceName: string, slug: string) => {
+  if (slug === 'microwave-cleaning') {
+    return 'Doorstep microwave steam sanitization & odour removal in Gaur City, Greater Noida West & Noida. 100% food-safe clean at ₹199 with 30-day warranty.';
+  }
+  if (slug === 'microwave-repair') {
+    return 'Same-day solo, grill & convection microwave repair in Gaur City, Noida Extension & Greater Noida West. Fix not-heating, sparking & panel faults with 30-day warranty.';
+  }
+  if (slug === 'washing-machine-deep-clean') {
+    return 'High-pressure washing machine drum descaling & tub deep cleaning in Gaur City, Noida Extension & Greater Noida West. Remove detergent scum & foul smell with 30-day warranty.';
+  }
+  if (slug === 'fan-repair') {
+    return 'Fast doorstep ceiling, exhaust & BLDC fan repair in Gaur City, Noida Extension & Greater Noida West. Fix slow speed, capacitor, noise & wobble with 30-day warranty.';
+  }
+  if (slug === 'chandelier-installation') {
+    return 'Safe ceiling chandelier & heavy hanging light installation in Gaur City, Noida Extension & Greater Noida West. Concrete-slab anchor fastening & wiring check with 30-day warranty.';
+  }
+  if (slug === 'inverter-battery-service') {
+    return 'Doorstep inverter repair, battery distilled-water check & terminal cleaning in Gaur City, Noida Extension & Greater Noida West. Verified technicians & 30-day warranty.';
+  }
   if (slug === 'geyser-repair') {
     return 'Geyser not heating or tripping MCB? Same-day geyser repair in Gaur City, Greater Noida West & Noida with complete safety check & 30-day warranty.';
   }

@@ -553,13 +553,13 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
 
       {/* Interactive High-Res UPI Payment Modal Popup */}
       {showUpiModal && (
-        <div className="fixed inset-0 bg-black/75 md:backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 border border-slate-200 relative animate-scale-up my-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/75 z-[80] flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-lg space-y-5 border border-slate-200 relative animate-scale-up my-6 max-h-[90vh] overflow-y-auto">
             
             {/* Close Button */}
             <button
               onClick={() => setShowUpiModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 rounded-full hover:bg-slate-100 transition-all cursor-pointer"
+              aria-label="Close UPI payment modal" className="absolute top-3 right-3 text-slate-400 hover:text-slate-700 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-slate-100 transition-all cursor-pointer"
             >
               <X size={20} />
             </button>
@@ -738,13 +738,13 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
       {/* Fullscreen Zoomed HD QR Code Modal */}
       {showZoomQr && (
         <div 
-          className="fixed inset-0 bg-black/90 md:backdrop-blur-md z-50 flex items-center justify-center p-4 cursor-pointer"
+          className="fixed inset-0 bg-black/90 z-[80] flex items-center justify-center p-4 cursor-pointer"
           onClick={() => setShowZoomQr(false)}
         >
-          <div className="bg-white p-6 rounded-3xl max-w-md w-full text-center space-y-4 shadow-2xl relative" onClick={e => e.stopPropagation()}>
+          <div className="bg-white p-6 rounded-3xl max-w-md w-full text-center space-y-4 shadow-lg relative" onClick={e => e.stopPropagation()}>
             <button
               onClick={() => setShowZoomQr(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-800 p-2 rounded-full hover:bg-slate-100"
+              aria-label="Close zoomed QR modal" className="absolute top-3 right-3 text-slate-400 hover:text-slate-800 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-slate-100 cursor-pointer"
             >
               <X size={22} />
             </button>
@@ -752,7 +752,7 @@ export const ShopCheckoutPage: React.FC<ShopCheckoutPageProps> = ({ currentUser 
             <h4 className="text-lg font-black text-slate-900">HD Fullscreen QR Code</h4>
             <p className="text-xs text-slate-500 font-bold">KS Electrical & AC Services (₹{totalAmount})</p>
 
-            <div className="bg-white p-4 rounded-2xl border-4 border-blue-600 shadow-2xl inline-block">
+            <div className="bg-white p-4 rounded-2xl border-4 border-blue-600 shadow-lg inline-block">
               <img 
                 src="/upi_qr.jpeg?v=ks2026" 
                 alt="Zoomed Scan QR Code" 

@@ -47,12 +47,12 @@ export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({
   return (
     <div
       className={`fixed ${
-        hasCartItems ? 'bottom-36' : 'bottom-[74px]'
-      } right-3 md:bottom-6 md:right-6 z-40 font-sans select-none print:hidden transition-all duration-200`}
+        hasCartItems ? 'bottom-36' : 'bottom-20'
+      } right-4 md:bottom-6 md:right-6 z-40 font-sans select-none print:hidden transition-all duration-200`}
     >
       {/* Quick Action Popup Modal */}
       {isOpen && (
-        <div className="mb-3 w-72 sm:w-80 bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 animate-in fade-in slide-in-from-bottom-4 duration-200 text-left">
+        <div className="mb-3 w-72 sm:w-80 bg-white border border-slate-200 rounded-2xl shadow-lg p-4 animate-in fade-in slide-in-from-bottom-4 duration-200 text-left">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-2.5">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold">
@@ -67,8 +67,10 @@ export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({
               </div>
             </div>
             <button
+              type="button"
               onClick={() => setIsOpen(false)}
-              className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer"
+              aria-label="Close WhatsApp help"
+              className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
             >
               <X size={16} />
             </button>
@@ -116,11 +118,12 @@ export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({
         </div>
       )}
 
-      {/* Floating Action Button (Compact on mobile so it never covers card links) */}
+      {/* Floating Action Button (Positioned cleanly above mobile Bottom Nav) */}
       <button
+        type="button"
         onClick={() => setIsOpen(prev => !prev)}
         aria-label="Contact on WhatsApp"
-        className="w-11 h-11 md:w-14 md:h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg md:shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer relative group"
+        className="min-w-[44px] min-h-[44px] w-12 h-12 md:w-14 md:h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-md md:shadow-lg flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer relative group"
       >
         <span className="absolute -top-0.5 -right-0.5 w-3 h-3 md:w-3.5 md:h-3.5 bg-red-500 border-2 border-white rounded-full"></span>
         <MessageCircle className="w-5 h-5 md:w-7 md:h-7 text-white drop-shadow-sm" />

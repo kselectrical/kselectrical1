@@ -152,6 +152,132 @@ const ROUTES = [
       'Chandelier / Hanging Light Installation — ₹749',
     ],
   },
+  {
+    route: '/services/home-installations',
+    title: 'Home Appliance, TV Mounting & Pigeon Net Installation in Greater Noida West | KS Electrical',
+    description:
+      'Doorstep balcony pigeon net installation, LED TV wall mounting, curtain rod fitting, plumbing utilities & carpentry adjustments across Gaur City & Noida Extension with 30-day warranty.',
+    h1: 'Doorstep TV Wall Mounting & Pigeon Net Installation in Greater Noida West',
+    intro:
+      'Verified home installation experts for UV-stabilized balcony pigeon nets, heavy TV wall mounts, minor plumbing fixes & carpentry repairs across Greater Noida West.',
+    highlights: [
+      'Balcony Pigeon Safety Net Installation (UV-Stabilized)',
+      'Doorstep Plumbing Utilities & Carpentry Repairs',
+      'Gypsum False Ceiling Work & Partition Fixes',
+    ],
+  },
+  {
+    route: '/services/microwave-service',
+    title: 'Microwave Oven Repair & Cleaning in Greater Noida West & Gaur City | KS Electrical',
+    description:
+      'Same-day solo, grill & convection microwave repair and steam cleaning in Gaur City, Noida Extension & Greater Noida West. Microwave Repair ₹199, Steam Cleaning ₹199 with 30-day warranty.',
+    h1: 'Doorstep Solo, Grill & Convection Microwave Repair in Greater Noida West',
+    intro:
+      'Certified microwave oven repair for no-heating faults, sparking, touchpad issues, magnetron checks & deep sanitization across Gaur City & Noida Extension.',
+    highlights: [
+      'Microwave Oven Check-up & Repair — ₹199',
+      'Microwave Deep Clean & Steam Sanitization — ₹199',
+      'Magnetron, HV Diode & Touch Panel Diagnostics',
+    ],
+  },
+  {
+    route: '/emergency-electrician',
+    title: '24x7 Emergency Electrician in Gaur City, Greater Noida West & Noida | KS Electrical',
+    description:
+      'Power cut, sparking switchboard or MCB constantly tripping? Book 24x7 emergency electrician in Gaur City, Noida Extension & Greater Noida West for fast arrival with 30-day warranty.',
+    h1: '24x7 Emergency Electrician in Gaur City & Greater Noida West',
+    intro:
+      'Rapid doorstep dispatch for sudden blackouts, short-circuit smoke, burning wire smell, burnt 16A sockets & tripping main distribution breakers.',
+    highlights: [
+      '15–30 Min Priority Dispatch in Gaur City & Noida Extension',
+      'Short Circuit, Blackout & Sparking Switchboard Repair',
+      'MCB / RCCB Overload & Night Emergency Visit',
+    ],
+  },
+  {
+    route: '/services/microwave-cleaning',
+    title: 'Microwave Deep Cleaning & Steam Sanitization in Gaur City & Noida | KS Electrical',
+    description:
+      '100% food-safe microwave steam degreasing & odour removal at your doorstep in Gaur City, Noida Extension & Greater Noida West. Starts ₹199 with verified technicians & warranty.',
+    h1: 'Microwave Deep Cleaning & Steam Sanitization in Gaur City & Noida',
+    intro:
+      'Remove stubborn burnt oil splashes, grease buildup, and foul cooking odour inside solo, grill, and convection microwaves with safe steam sanitization.',
+    highlights: [
+      'Microwave Steam Degreasing & Interior Wipe — ₹199',
+      'Glass Turntable & Cavity Grease Removal',
+      '100% Food-Safe Non-Toxic Sanitization',
+    ],
+  },
+  {
+    route: '/services/microwave-repair',
+    title: 'Microwave Oven Repair (Solo, Grill & Convection) in Gaur City & Noida | KS Electrical',
+    description:
+      'Microwave running but not heating, sparking or keypad unresponsive? Book doorstep microwave repair in Gaur City & Greater Noida West at ₹199 check-up with 30-day warranty.',
+    h1: 'Microwave Oven Repair in Gaur City & Greater Noida West',
+    intro:
+      'Safe doorstep diagnosis for magnetrons, high-voltage capacitors, waveguide mica sheets, turntable motors, and membrane control panels across all brands.',
+    highlights: [
+      'Microwave Oven Check-up & Repair — ₹199 (adjusted on repair)',
+      'Fixes No-Heating, Sparking & Touchpad Errors',
+      '30-Day Service Warranty & Genuine Spares',
+    ],
+  },
+  {
+    route: '/services/washing-machine-deep-clean',
+    title: 'Washing Machine Tub & Drum Deep Cleaning in Gaur City & Noida | KS Electrical',
+    description:
+      'Remove foul smell, lint sludge & hard-water scale with high-pressure washing machine drum descaling in Gaur City & Noida Extension. Jet Tub Clean ₹999 with 30-day warranty.',
+    h1: 'Washing Machine Drum & Tub Deep Cleaning in Greater Noida West',
+    intro:
+      'Deep pressure jet wash and drum descaling for front-load and top-load washing machines to clear detergent scum, mold odour, and choked drain traps.',
+    highlights: [
+      'Washing Machine Jet / Tub Deep Clean — ₹999',
+      'Hard-Water Scale & Detergent Sludge Removal',
+      'Drain Trap & Inlet Filter Mesh Flush',
+    ],
+  },
+  {
+    route: '/services/fan-repair',
+    title: 'Ceiling, Exhaust & BLDC Fan Repair in Gaur City & Noida | KS Electrical',
+    description:
+      'Fan spinning slow, noisy or wobbling? Fast doorstep fan repair in Gaur City, Noida Extension & Greater Noida West at ₹149 check-up. Capacitor, bearing & BLDC fixes with 30-day warranty.',
+    h1: 'Doorstep Ceiling, Exhaust & BLDC Fan Repair in Gaur City & Noida',
+    intro:
+      'Same-day fan repair for weak capacitors, noisy ball bearings, regulator faults, wobble balancing, and BLDC remote receiver issues.',
+    highlights: [
+      'Basic Fan Repair Labour — ₹149',
+      'Fan Installation / Uninstallation — ₹99',
+      'BLDC Smart Fan Service & Capacitor Replacement',
+    ],
+  },
+  {
+    route: '/services/chandelier-installation',
+    title: 'Chandelier & Heavy Hanging Light Installation in Gaur City & Noida | KS Electrical',
+    description:
+      'Safe doorstep chandelier & hanging light installation in Gaur City, Noida Extension & Greater Noida West at ₹749. Heavy concrete-slab anchor mounting & wiring check with 30-day warranty.',
+    h1: 'Safe Chandelier & Hanging Light Installation in Gaur City & Noida',
+    intro:
+      'Precision assembly and concrete-ceiling anchor mounting for crystal chandeliers, duplex stairwell fixtures, and heavy pendant lights.',
+    highlights: [
+      'Chandelier / Hanging Light Installation — ₹749',
+      'Expansion Anchor Fastening Directly into Concrete Slab',
+      'Full Wiring Safety & Balanced Level Check',
+    ],
+  },
+  {
+    route: '/services/inverter-battery-service',
+    title: 'Inverter & Battery Service, Repair & Acid Check in Gaur City & Noida | KS Electrical',
+    description:
+      'Inverter not charging battery, low backup or terminal corrosion? Book doorstep inverter & battery service in Gaur City, Noida Extension & Greater Noida West with 30-day warranty.',
+    h1: 'Doorstep Inverter & Battery Service in Gaur City & Noida',
+    intro:
+      'Complete home inverter diagnostics, battery distilled-water refilling, terminal sulfation cleaning, backup load testing, and UPS changeover check.',
+    highlights: [
+      'Inverter & Battery Check-up & Service — Same-Day Visit',
+      'Distilled Water Top-up & Terminal Corrosion Cleaning',
+      'Changeover Switch & Overload Diagnostics',
+    ],
+  },
 
   // 5 Key Local Area Hub Pages
   {
@@ -395,9 +521,330 @@ function prerenderSeoRoutes() {
   }
 
   const templateHtml = fs.readFileSync(templatePath, 'utf8');
+  const routeMap = new Map();
+  for (const page of ROUTES) {
+    routeMap.set(page.route, page);
+  }
+
+  // Add core directory & conversion pages if not already in ROUTES
+  const extraStaticPages = [
+    {
+      route: '/services',
+      title: 'All Electrical, AC & Home Services in Gaur City & Greater Noida West | KS Electrical',
+      description:
+        'Book certified electricians, AC repair, RO service, fan repair, chimney cleaning & appliance repair at your doorstep in Gaur City & Greater Noida West with transparent rates.',
+      h1: 'All Electrical, AC & Home Appliance Services',
+      intro:
+        'Browse 55+ transparent doorstep services across AC, electrical wiring, RO purifier, geyser, washing machine, refrigerator, chimney & microwave repair.',
+      highlights: [
+        'Verified Local Technicians with Upfront Rate Card',
+        '30-Day Service Warranty on Eligible Repairs',
+        'Same-Day Dispatch in Gaur City & Greater Noida West',
+      ],
+    },
+    {
+      route: '/ac-on-rent',
+      title: 'AC on Rent in Gaur City, Noida Extension & Greater Noida West | KS Electrical',
+      description:
+        'Rent Split & Window AC (1 Ton, 1.5 Ton, 2 Ton) in Gaur City, Noida Extension & Greater Noida West with fast installation, free maintenance & transparent seasonal plans.',
+      h1: 'Split & Window AC on Rent in Gaur City & Noida Extension',
+      intro:
+        'Seasonal & monthly AC rental plans for flats across Gaur City 1 & 2, Char Murti, Ek Murti, Crossings Republik & Greater Noida West.',
+      highlights: [
+        'Window & Split ACs (1T / 1.5T / 2T)',
+        'Standard Installation & Breakdown Maintenance Support',
+        'Fast Delivery Across Greater Noida West',
+      ],
+    },
+    {
+      route: '/book',
+      title: 'Book Doorstep AC & Electrician Service Online | KS Electrical',
+      description:
+        'Book same-day electrician, AC repair, RO service, geyser, chimney or appliance repair online in Gaur City & Greater Noida West. No advance payment needed.',
+      h1: 'Book Doorstep Home Service Online',
+      intro:
+        'Select your service category, society location and preferred time slot for quick doorstep technician confirmation.',
+      highlights: [
+        'Pay After Service via UPI or Cash',
+        'Clear Quote & Prior Approval Before Spare Parts',
+        '30-Day Service Warranty on Eligible Repairs',
+      ],
+    },
+    {
+      route: '/reviews',
+      title: 'Customer Reviews & Feedback | KS Electrical & AC Services Gaur City',
+      description:
+        'Read verified homeowner reviews from Gaur City 1 & 2, Eco Village, Panchsheel Greens, Crossings Republik & Greater Noida West for AC, electrical & RO services.',
+      h1: 'Verified Customer Reviews & Feedback',
+      intro:
+        'Honest feedback from 1,200+ homeowners across Gaur City, Char Murti, Ek Murti, Crossings Republik & Noida Extension.',
+      highlights: [
+        '4.8★ Rated Doorstep Home Service Team',
+        'Real Feedback Across 30+ Residential Societies',
+        '30-Day Post-Service Warranty Support',
+      ],
+    },
+    {
+      route: '/blog',
+      title: 'Home Appliance & Electrical Care Blog | KS Electrical & AC Services',
+      description:
+        'Practical tips for AC cooling, MCB tripping prevention, RO maintenance, pigeon netting & appliance care by KS Electrical technicians in Greater Noida West.',
+      h1: 'Home Appliance & Electrical Troubleshooting Guides',
+      intro:
+        'Learn how to prevent high AC electricity bills, short circuits, and seasonal appliance breakdowns.',
+      highlights: [
+        'AC Gas Leakage & Low Cooling Troubleshooting',
+        'MCB Tripping & Short Circuit Safety Guides',
+        'RO Filter Change & Balcony Pigeon Netting Tips',
+      ],
+    },
+    {
+      route: '/shop',
+      title: 'Electrical Parts, AC & RO Spares Shop | KS Electrical Store',
+      description:
+        'Order genuine electrical switches, LED lights, MCBs, AC accessories & RO spares with doorstep delivery across Gaur City & Greater Noida West.',
+      h1: 'KS Electrical Genuine Spares & Electrical Store',
+      intro:
+        'Genuine branded electrical components, modular accessories, and appliance spares delivered across Greater Noida West.',
+      highlights: [
+        '100% Genuine Branded Electrical Components',
+        'Fast Local Delivery in Gaur City & Noida Extension',
+        'Installation Support Available on Request',
+      ],
+    },
+    {
+      route: '/we-serve',
+      title: 'Areas & Societies We Serve | Gaur City, Char Murti, Ek Murti & Greater Noida West | KS Electrical',
+      description:
+        'Explore all residential societies and sectors served by KS Electrical across Gaur City 1 & 2, Char Murti, Ek Murti, Crossings Republik, Noida Extension & Greater Noida West.',
+      h1: 'Areas & Societies We Serve',
+      intro:
+        'Check doorstep availability and explore service rates across Gaur City, Noida Extension, Greater Noida West & Crossings Republik.',
+      highlights: [
+        'Gaur City 1 & 2, Char Murti & Ek Murti Hubs',
+        'Crossings Republik, Indirapuram, Vaishali & Vasundhara',
+        '15–30 Min Local Technician Dispatch',
+      ],
+    },
+    {
+      route: '/local-landing',
+      title: 'Local Service Areas Directory | KS Electrical & AC Services',
+      description:
+        'Browse all doorstep service & location pages across Gaur City 1 & 2, Char Murti, Ek Murti, Crossings Republik, Noida Extension & Greater Noida West.',
+      h1: 'Our Local Service Areas Directory',
+      intro:
+        'Direct links to customized rates and technician coverage for every service across Greater Noida West & Ghaziabad.',
+      highlights: [
+        '11 Core Services Across 12 Local Hubs',
+        'Transparent Upfront Pricing & 30-Day Warranty',
+        'Instant Online & Call Booking',
+      ],
+    },
+    {
+      route: '/we-serve/char-murti',
+      title: 'Char Murti (Gaur Chowk) Doorstep AC Service, Electrician & Appliance Repair | KS Electrical',
+      description:
+        'Doorstep AC service, electrician, chimney cleaning, RO & appliance repair near Char Murti Chowk, Mahagun Mywoods & Fusion Homes with 30-day warranty.',
+      h1: 'Doorstep AC & Electrician Services in Char Murti (Gaur Chowk)',
+      intro:
+        'Fast local technician visits around Char Murti Chowk, Gaur Saundaryam, Mahagun Mywoods, Fusion Homes & Kisan Chowk.',
+      highlights: [
+        'AC Check-up ₹299 • Split Jet Wash ₹499',
+        'Electrician Switch/Socket ₹79 • MCB ₹169',
+        'Chimney, RO, Geyser & Washing Machine Repair',
+      ],
+    },
+    {
+      route: '/we-serve/ek-murti',
+      title: 'Ek Murti Chowk Doorstep AC Service, Electrician & Appliance Repair | KS Electrical',
+      description:
+        'Fast doorstep AC service, electrician, RO purifier & appliance repair in Ek Murti Chowk, Eco Village 1-2-3, Cherry County & Nirala Estate with 30-day warranty.',
+      h1: 'Doorstep AC & Electrician Services in Ek Murti Chowk',
+      intro:
+        'Serving Supertech Eco Village 1-2-3, Panchsheel Greens, Cherry County, Ace City & Nirala Estate with upfront rate cards.',
+      highlights: [
+        'AC Jet Wash ₹499 • Check-up ₹299',
+        'RO Purifier ₹299 • Geyser Repair ₹249',
+        '30-Day Service Warranty & Verified Technicians',
+      ],
+    },
+    {
+      route: '/we-serve/sector-16b',
+      title: 'Sector 16B Doorstep AC Service, Electrician & Appliance Repair | KS Electrical',
+      description:
+        'Doorstep AC repair, electrician, RO service & washing machine repair in Sector 16B, Ajnara Le Garden & Eco Village 2-3 with 30-day warranty.',
+      h1: 'Doorstep AC & Electrician Services in Sector 16B',
+      intro:
+        'Reliable local dispatch across Sector 16B high-rise apartments with transparent pricing and genuine parts.',
+      highlights: [
+        '15–30 Min Dispatch in Sector 16B Societies',
+        'Upfront Rate Card Before Repair',
+        '30-Day Warranty on Eligible Repairs',
+      ],
+    },
+    {
+      route: '/we-serve/techzone-4',
+      title: 'Techzone 4 Doorstep AC Service, Electrician & Appliance Repair | KS Electrical',
+      description:
+        'Same-day doorstep electrician, AC repair, RO service & appliance repair in Techzone 4, Cherry County, Spring Elmas & Stellar Jeevan with 30-day warranty.',
+      h1: 'Doorstep AC & Electrician Services in Techzone 4',
+      intro:
+        'Fast doorstep maintenance across Techzone 4 residential towers and commercial hubs.',
+      highlights: [
+        'AC Check-up ₹299 • Split Jet Wash ₹499',
+        'Electrician, Chimney, RO & Geyser Repair',
+        'Verified Local Team & Digital Invoice',
+      ],
+    },
+    {
+      route: '/blog/how-often-should-we-do-ac-service',
+      title: 'AC Service कितने महीने में करानी चाहिए? | AC Maintenance Guide | KS Electrical',
+      description: 'AC service kitne mahine mein karani chahiye, coil safai kab karein aur electricity bill kaise bachayein — KS Electrical expert guide.',
+      h1: 'AC Service कितने महीने में करानी चाहिए? जानिए सही समय',
+      intro: 'Split aur Window AC ke liye summer aur monsoon servicing schedule, coil safai aur efficiency tips.',
+      highlights: ['Pre-Summer Jet Wash Guide', 'Save Up to 20% Electricity Bill', '30-Day Service Warranty'],
+    },
+    {
+      route: '/blog/why-ac-cooling-drops',
+      title: 'AC Cooling कम क्यों हो जाती है? जानिए कारण | AC Low Cooling Problem | KS Electrical',
+      description: 'Split ya Window AC thanda hawa nahi de raha? Janiye 5 mukhya kaaran aur Gaur City / Noida Extension mein turant samadhan.',
+      h1: 'AC Cooling कम क्यों हो जाती है? जानिए 5 मुख्य कारण और उपाय',
+      intro: 'Dirty filter, condenser choke, capacitor fault ya gas leak ki pehchan aur safe AC repair steps.',
+      highlights: ['5 Common AC Cooling Faults', 'Same-Day Check-up ₹299', '30-Day Service Warranty'],
+    },
+    {
+      route: '/blog/ro-water-purifier-maintenance-guide',
+      title: 'RO Water Purifier Maintenance Guide | Filter Service Interval | KS Electrical',
+      description: 'RO sediment, carbon filter aur membrane kab badalna chahiye aur sahi drinking water TDS kya hona chahiye — complete RO guide.',
+      h1: 'RO Water Purifier Maintenance Guide: कब बदलें फिल्टर्स?',
+      intro: 'High-TDS Greater Noida West water ke liye RO pre-filter, membrane care aur TDS tuning tips.',
+      highlights: ['Filter Change Schedule', 'Safe TDS Calibration', 'RO Check-up ₹299 • Filter Service ₹399'],
+    },
+    {
+      route: '/blog/summer-ac-maintenance-tips',
+      title: 'Summer AC Maintenance Tips for Indian Summers | AC Care | KS Electrical',
+      description: 'Garmiyon mein AC breakdown se bachne, 24°C setting aur voltage protection ke smart tarike — KS Electrical guide.',
+      h1: 'Summer AC Maintenance Tips: गर्मियों में एसी को सुरक्षित रखें',
+      intro: 'Peak Indian summer ke liye AC pre-check, stabilizer check aur outdoor airflow tips.',
+      highlights: ['Peak Summer AC Protection', 'Split AC Jet Wash ₹499', '30-Day Service Warranty'],
+    },
+    {
+      route: '/blog/ac-gas-leakage-reasons-solutions-noida-extension',
+      title: 'AC Gas Leakage Repair in Noida Extension & Gaur City | KS Electrical',
+      description: 'AC mein gas kyun leak hoti hai? Copper pipe nitrogen leak testing, brazing aur R32/R410A gas charging guide.',
+      h1: 'AC Gas Leakage? जानिए मुख्य कारण और Noida Extension में इसका सही समाधान',
+      intro: 'Open drain aur U-bend corrosion se gas leakage aur pure R32/R22 refilling process.',
+      highlights: ['Nitrogen Leak Testing', 'R32 / R22 Pure Refrigerant Refill', '30-Day Service Warranty'],
+    },
+    {
+      route: '/blog/best-balcony-pigeon-netting-guide-gaur-city',
+      title: 'Best Balcony Pigeon Netting in Gaur City 1 & 2 | Bird Proofing | KS Electrical',
+      description: 'High-rise flats mein UV-stabilized HDPE pigeon safety net installation aur balcony bird proofing ki poori guide.',
+      h1: 'Gaur City में कबूतरों से हैं परेशान? Balcony Pigeon Netting कराने की पूरी गाइड',
+      intro: 'Gaur City, Char Murti aur Ek Murti ke high-rise apartments ke liye durable balcony pigeon net guide.',
+      highlights: ['UV-Stabilized HDPE Net', 'Stainless Steel Hook Anchoring', 'Safe Balcony Bird Proofing'],
+    },
+    {
+      route: '/blog/short-circuit-mcb-tripping-prevention-tips',
+      title: 'How to Prevent MCB Tripping & Short Circuits | Local Electrician | KS Electrical',
+      description: 'Ghar mein baar-baar MCB kyun trip hoti hai aur short circuit se kaise bachein — certified electrician safety guide.',
+      h1: 'घर में बार-बार MCB Tripping और Short Circuit होने के कारण और बचाव',
+      intro: 'AC aur geyser ke 16A socket load, RCCB safety aur earthing check ke zaroori niyam.',
+      highlights: ['16A Appliance Socket Check', 'MCB & RCCB Safety Guide', '24x7 Emergency Electrician Support'],
+    },
+  ];
+  for (const page of extraStaticPages) {
+    if (!routeMap.has(page.route)) {
+      routeMap.set(page.route, page);
+    }
+  }
+
+  // Parse all 55+ entries from src/serviceCatalog.ts so every catalog URL gets its own SEO HTML & canonical
+  const catalogPath = path.join(__dirname, '../src/serviceCatalog.ts');
+  if (fs.existsSync(catalogPath)) {
+    const catalogSrc = fs.readFileSync(catalogPath, 'utf8');
+    const entryRegex = /title:\s*'([^']+)'[\s\S]*?slug:\s*'([^']+)'[\s\S]*?category:\s*'([^']+)'/g;
+    let match;
+    while ((match = entryRegex.exec(catalogSrc)) !== null) {
+      const [, srvTitle, srvSlug, srvCat] = match;
+      const route = `/services/${srvSlug}`;
+      if (!routeMap.has(route)) {
+        routeMap.set(route, {
+          route,
+          title: `${srvTitle} in Gaur City & Greater Noida West | KS Electrical`,
+          description: `Book doorstep ${srvTitle.toLowerCase()} in Gaur City, Noida Extension & Greater Noida West. Transparent upfront quote, verified ${srvCat.toLowerCase()} technicians & 30-day warranty.`,
+          h1: `${srvTitle} in Gaur City & Greater Noida West`,
+          intro: `Certified doorstep ${srvTitle.toLowerCase()} across Gaur City 1 & 2, Char Murti, Ek Murti, Crossings Republik & Noida Extension with upfront rates and 30-day service warranty.`,
+          highlights: [
+            `${srvTitle} — Verified Doorstep Service`,
+            'Transparent Upfront Estimate Before Work',
+            '30-Day Service Warranty & Digital Invoice',
+          ],
+        });
+      }
+    }
+  }
+
+  // Add all 11 core categories x 12 locations + high-intent specific sub-service local routes
+  const localServices = [
+    { slug: 'ac-service', name: 'AC Service & Repair' },
+    { slug: 'ro-service', name: 'RO Purifier Service & Repair' },
+    { slug: 'electrician-service', name: 'Electrician Service' },
+    { slug: 'washing-machine-repair', name: 'Washing Machine Repair' },
+    { slug: 'refrigerator-repair', name: 'Refrigerator Gas Refill & Repair' },
+    { slug: 'chimney-service', name: 'Kitchen Chimney Service & Deep Cleaning' },
+    { slug: 'geyser-service', name: 'Geyser Service & Repair' },
+    { slug: 'fan-service', name: 'Ceiling & BLDC Fan Repair' },
+    { slug: 'light-service', name: 'Light & Chandelier Installation' },
+    { slug: 'home-installations', name: 'Home Installations & Pigeon Net' },
+    { slug: 'microwave-service', name: 'Microwave Oven Repair & Cleaning' },
+  ];
+  const specificLocalAdditions = [
+    { slug: 'inverter-battery-service', name: 'Inverter & Battery Service' },
+    { slug: 'fan-repair', name: 'Ceiling & BLDC Fan Repair' },
+    { slug: 'chandelier-installation', name: 'Chandelier Installation' },
+    { slug: 'microwave-cleaning', name: 'Microwave Deep Cleaning' },
+    { slug: 'microwave-repair', name: 'Microwave Oven Repair' },
+    { slug: 'washing-machine-deep-clean', name: 'Washing Machine Tub Deep Clean' },
+  ];
+  const localLocations = [
+    { slug: 'gaur-city-1', name: 'Gaur City 1' },
+    { slug: 'gaur-city-2', name: 'Gaur City 2' },
+    { slug: 'char-murti', name: 'Char Murti (Gaur Chowk)' },
+    { slug: 'ek-murti', name: 'Ek Murti Chowk' },
+    { slug: 'noida-extension', name: 'Noida Extension' },
+    { slug: 'greater-noida-west', name: 'Greater Noida West' },
+    { slug: 'crossings-republik', name: 'Crossings Republik' },
+    { slug: 'indirapuram', name: 'Indirapuram' },
+    { slug: 'vaishali', name: 'Vaishali' },
+    { slug: 'vasundhara', name: 'Vasundhara' },
+    { slug: 'raj-nagar-extension', name: 'Raj Nagar Extension' },
+    { slug: 'noida-sector-62', name: 'Noida Sector 62' },
+  ];
+
+  for (const srv of [...localServices, ...specificLocalAdditions]) {
+    for (const loc of localLocations) {
+      const route = `/services/${srv.slug}/${loc.slug}`;
+      if (!routeMap.has(route)) {
+        routeMap.set(route, {
+          route,
+          title: `${srv.name} in ${loc.name} | Fast Doorstep Visit | KS Electrical`,
+          description: `Book doorstep ${srv.name.toLowerCase()} in ${loc.name}. Verified technicians, transparent upfront estimates, genuine spares & 30-day service warranty.`,
+          h1: `${srv.name} in ${loc.name}`,
+          intro: `Same-day doorstep ${srv.name.toLowerCase()} across ${loc.name} and surrounding residential societies with upfront billing and 30-day service warranty.`,
+          highlights: [
+            `Dedicated Doorstep ${srv.name} in ${loc.name}`,
+            'Clear Upfront Quotation Before Any Repair',
+            '30-Day Service Warranty & Genuine Spares',
+          ],
+        });
+      }
+    }
+  }
+
   let count = 0;
 
-  for (const page of ROUTES) {
+  for (const page of routeMap.values()) {
     const canonicalUrl = `${BASE_URL}${page.route}`;
     let html = templateHtml;
 

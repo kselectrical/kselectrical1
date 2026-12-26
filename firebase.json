@@ -389,6 +389,16 @@
         "type": 301
       },
       {
+        "source": "/we-serve/crossing-republik",
+        "destination": "/we-serve/crossings-republik",
+        "type": 301
+      },
+      {
+        "source": "/services/:serviceSlug/crossing-republik",
+        "destination": "/services/:serviceSlug/crossings-republik",
+        "type": 301
+      },
+      {
         "source": "/blog/ac-cooling-kam-kyun-kar-raha-hai",
         "destination": "/blog/why-ac-cooling-drops",
         "type": 301

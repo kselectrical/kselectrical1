@@ -161,6 +161,7 @@ const areaHubRoutes = [
   '/we-serve/char-murti',
   '/we-serve/ek-murti',
   '/we-serve/noida-extension',
+  '/we-serve/crossings-republik',
   '/we-serve/sector-16b',
   '/we-serve/techzone-4',
   '/we-serve/greater-noida-west'

@@ -63,14 +63,14 @@ export const Hero: React.FC<HeroProps> = ({
                 <InstantSearchBox
                   value={searchQuery}
                   onChange={setSearchQuery}
-                  placeholder="Search services (e.g. AC gas charging, fan repair, RO)..."
+                  placeholder="Search AC, Chimney, Geyser..."
                 />
               </div>
             </div>
 
             {/* Core Trust Indicators Grid - Glassmorphism style */}
             <div className="grid grid-cols-2 gap-4 max-w-md pt-2 select-none">
-              <div className="flex items-center space-x-2.5 bg-slate-900/95 md:bg-slate-900/40 border border-slate-800/80 py-2.5 px-3.5 rounded-xl shadow-md md:backdrop-blur-md transition-all duration-300 hover:bg-slate-900/60 hover:border-slate-700/60">
+              <div className="flex items-center space-x-2.5 bg-slate-900 border border-slate-800/80 py-2.5 px-3.5 rounded-xl shadow-sm transition-colors duration-200 hover:bg-slate-800/90 hover:border-slate-700/80">
                 <div className="w-8 h-8 rounded-lg bg-brand-orange/10 text-brand-orange flex items-center justify-center shrink-0">
                   <Star size={16} fill="#F97316" className="text-brand-orange" />
                 </div>
@@ -80,7 +80,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
               </div>
               
-              <div className="flex items-center space-x-2.5 bg-slate-900/95 md:bg-slate-900/40 border border-slate-800/80 py-2.5 px-3.5 rounded-xl shadow-md md:backdrop-blur-md transition-all duration-300 hover:bg-slate-900/60 hover:border-slate-700/60">
+              <div className="flex items-center space-x-2.5 bg-slate-900 border border-slate-800/80 py-2.5 px-3.5 rounded-xl shadow-sm transition-colors duration-200 hover:bg-slate-800/90 hover:border-slate-700/80">
                 <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
                   <Users size={16} />
                 </div>
@@ -90,7 +90,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center space-x-2.5 bg-slate-900/95 md:bg-slate-900/40 border border-slate-800/80 py-2.5 px-3.5 rounded-xl shadow-md md:backdrop-blur-md transition-all duration-300 hover:bg-slate-900/60 hover:border-slate-700/60">
+              <div className="flex items-center space-x-2.5 bg-slate-900 border border-slate-800/80 py-2.5 px-3.5 rounded-xl shadow-sm transition-colors duration-200 hover:bg-slate-800/90 hover:border-slate-700/80">
                 <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0">
                   <Home size={16} />
                 </div>
@@ -100,7 +100,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center space-x-2.5 bg-slate-900/95 md:bg-slate-900/40 border border-slate-800/80 py-2.5 px-3.5 rounded-xl shadow-md md:backdrop-blur-md transition-all duration-300 hover:bg-slate-900/60 hover:border-slate-700/60">
+              <div className="flex items-center space-x-2.5 bg-slate-900 border border-slate-800/80 py-2.5 px-3.5 rounded-xl shadow-sm transition-colors duration-200 hover:bg-slate-800/90 hover:border-slate-700/80">
                 <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
                   <ShieldCheck size={16} />
                 </div>

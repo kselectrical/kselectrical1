@@ -60,13 +60,13 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
   if (!isOpen || !service) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 md:backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[80] p-4 animate-in fade-in duration-200">
       
       {/* Background click to close */}
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* Modal Container */}
-      <div className="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto relative z-10 shadow-dropdown font-sans text-left flex flex-col">
+      <div className="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto relative z-10 shadow-lg font-sans text-left flex flex-col">
         
         {/* Header Sticky */}
         <div className="p-4 border-b border-gray-150 flex justify-between items-center sticky top-0 bg-white z-20">
@@ -74,8 +74,10 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
             Service Details
           </h3>
           <button 
+            type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-700 p-1 rounded-full hover:bg-gray-100 transition-all cursor-pointer"
+            aria-label="Close service details"
+            className="text-gray-400 hover:text-gray-700 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-gray-100 transition-all cursor-pointer"
           >
             <X size={20} />
           </button>

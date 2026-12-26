@@ -15,9 +15,9 @@ export const PriceConfirmationModal: React.FC<PriceConfirmationModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 md:backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/70 animate-in fade-in duration-200">
       <div
-        className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-amber-200 overflow-hidden transform animate-in zoom-in-95 duration-200 text-left font-sans"
+        className="relative w-full max-w-md bg-white rounded-3xl shadow-lg border border-amber-200 overflow-hidden transform animate-in zoom-in-95 duration-200 text-left font-sans"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="h-2 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600" />
@@ -25,10 +25,12 @@ export const PriceConfirmationModal: React.FC<PriceConfirmationModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
-          aria-label="Close"
+          className="absolute top-3 right-3 min-w-[44px] min-h-[44px] rounded-full text-slate-500 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
+          aria-label="Close price confirmation dialog"
         >
-          <X size={16} />
+          <span className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center">
+            <X size={16} />
+          </span>
         </button>
 
         <div className="p-6 sm:p-7 space-y-5">

@@ -133,7 +133,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
             value={searchQuery}
             onChange={setSearchQuery}
             onSubmit={onSearchSubmit}
-            placeholder="Search for repair, installation, or maintenance services (e.g. AC gas charging)..."
+            placeholder="Search AC, Chimney, Geyser..."
           />
           
           {spellingCorrection && (

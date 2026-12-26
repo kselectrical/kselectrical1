@@ -25,6 +25,8 @@ import type { BusinessConfig } from '../../data';
 
 interface ACServiceProps {
   cityName?: string;
+  customServiceSlug?: string;
+  customServiceName?: string;
   services: TechnicalService[];
   cart: Record<string, CartItem>;
   onAddToCart: (service: TechnicalService, brand?: string) => void;
@@ -213,6 +215,8 @@ export const ACService: React.FC<ACServiceProps> = ({
   onRemoveFromCart,
   businessConfig,
   customServiceType,
+  customServiceSlug,
+  customServiceName,
 }) => {
   const navigate = useNavigate();
   const [activeSubcat, setActiveSubcat] = useState<string>('Service');
@@ -225,7 +229,7 @@ export const ACService: React.FC<ACServiceProps> = ({
 
   const isRepair = customServiceType === 'ac-repair';
   const isInst = customServiceType === 'ac-installation';
-  const pageTitleLabel = isRepair ? 'AC Repair & Gas Refill' : isInst ? 'AC Installation' : 'AC Service & Repair';
+  const pageTitleLabel = customServiceName || (isRepair ? 'AC Repair & Gas Refill' : isInst ? 'AC Installation' : 'AC Service & Repair');
 
   // Filter AC Services and sort into exact 3-tab order
   const orderedAcServices = useMemo(() => {
@@ -256,7 +260,20 @@ export const ACService: React.FC<ACServiceProps> = ({
   const siteDomain = businessConfig.website.startsWith('http')
     ? businessConfig.website
     : `https://${businessConfig.website}`;
-  const canonicalUrl = `${siteDomain}${window.location.pathname.replace(/\/+$/, '')}`;
+  const normalizedLocSlug = displayCity
+    ? (() => {
+        const s = displayCity.toLowerCase().replace(/\s+/g, '-');
+        if (s.startsWith('char-murti')) return 'char-murti';
+        if (s.startsWith('ek-murti')) return 'ek-murti';
+        if (s === 'crossing-republik' || s === 'crossings-republik') return 'crossings-republik';
+        return s;
+      })()
+    : '';
+  const canonicalServiceSlug = customServiceSlug || 'ac-service';
+  const canonicalPath = displayCity
+    ? `/services/${canonicalServiceSlug}/${normalizedLocSlug}`
+    : `/services/${canonicalServiceSlug}`;
+  const canonicalUrl = `${siteDomain}${canonicalPath}`;
 
   const seoTitle = displayCity
     ? `${pageTitleLabel} in ${displayCity} | Transparent Rate Card | KS Electrical`
@@ -267,7 +284,7 @@ export const ACService: React.FC<ACServiceProps> = ({
   const breadcrumbsList = [
     { label: 'Services', path: '/services' },
     { label: 'AC Service', path: '/services/ac-service' },
-    ...(displayCity ? [{ label: displayCity, path: window.location.pathname }] : []),
+    ...(displayCity ? [{ label: displayCity, path: canonicalPath }] : []),
   ];
 
   const lowestPrice = orderedAcServices.length > 0
@@ -492,7 +509,7 @@ export const ACService: React.FC<ACServiceProps> = ({
       </section>
 
       {/* PART 1: Sub-category Quick Jump Links */}
-      <div className="sticky top-14 z-30 bg-white/95 md:backdrop-blur-md border-b border-slate-200 px-4 py-3 font-sans">
+      <div className="sticky top-14 z-30 bg-white border-b border-slate-200 px-4 py-3 font-sans">
         <div className="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar">
           <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 shrink-0 mr-1 hidden sm:inline">
             Jump to:

@@ -94,13 +94,13 @@ export const ShopPage: React.FC<ShopPageProps> = ({ isLoggedIn }) => {
           </p>
           {/* Search */}
           <div className="mt-5 max-w-xl">
-            <div className="flex bg-white/15 md:backdrop-blur border border-white/20 rounded-xl overflow-hidden focus-within:border-white/40 transition-all">
+            <div className="flex bg-white/15 border border-white/20 rounded-xl overflow-hidden focus-within:border-white/40 transition-all">
               <div className="flex items-center px-3 text-white/60">
                 <Search size={17} />
               </div>
               <input
                 type="text"
-                placeholder="Search products..."
+                placeholder="Search AC, fan, wiring parts..." aria-label="Search products"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 className="flex-1 bg-transparent text-white placeholder-white/50 py-3 pr-3 focus:outline-none text-sm font-medium"
@@ -117,7 +117,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({ isLoggedIn }) => {
             <button
               key={cat.value}
               onClick={() => setActiveCategory(cat.value)}
-              className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
+              className={`flex-shrink-0 flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer ${
                 activeCategory === cat.value
                   ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-200'
                   : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300'
@@ -178,10 +178,10 @@ export const ShopPage: React.FC<ShopPageProps> = ({ isLoggedIn }) => {
 
       {/* Floating Cart */}
       {cartCount > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-in slide-in-from-bottom-4 duration-300">
+        <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-40 animate-in slide-in-from-bottom-4 duration-200">
           <button
             onClick={handleCheckout}
-            className="flex items-center gap-3 bg-blue-600 hover:bg-blue-500 text-white px-5 py-3 rounded-2xl shadow-2xl shadow-blue-500/40 font-bold text-sm transition-all active:scale-95"
+            className="flex items-center gap-3 bg-blue-600 hover:bg-blue-500 text-white min-h-[44px] px-5 py-3 rounded-2xl shadow-lg font-bold text-sm transition-all active:scale-95 cursor-pointer"
           >
             <div className="relative">
               <ShoppingCart size={20} />
@@ -274,7 +274,7 @@ const ProductCard: React.FC<{
         <button
           onClick={onAddToCart}
           disabled={!product.inStock}
-          className={`w-full py-1.5 rounded-lg text-xs font-bold transition-all ${
+          className={`w-full min-h-[44px] py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
             cartQty > 0
               ? 'bg-green-500 text-white'
               : 'bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-100'

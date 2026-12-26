@@ -46,9 +46,9 @@ export const BrandModal: React.FC<BrandModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 md:backdrop-blur-xs flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[80] p-4">
       {/* Modal Card */}
-      <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-dropdown animate-in fade-in zoom-in duration-200 text-left font-sans">
+      <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-lg animate-in fade-in zoom-in duration-200 text-left font-sans">
         
         {/* Header */}
         <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
@@ -56,8 +56,10 @@ export const BrandModal: React.FC<BrandModalProps> = ({
             Select Brand for {serviceName}
           </h3>
           <button 
+            type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-700 p-1.5 hover:bg-gray-100 rounded-full transition-all cursor-pointer"
+            aria-label="Close brand selector"
+            className="text-gray-400 hover:text-gray-700 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-gray-100 rounded-full transition-all cursor-pointer"
           >
             <X size={18} />
           </button>

@@ -1595,7 +1595,7 @@ const App: React.FC = () => {
 
       {/* Mobile Sticky Bottom Checkout Bar */}
       {showMobileCartBar && (
-        <div className="fixed bottom-16 left-0 w-full bg-white border-t border-gray-200 py-3.5 px-5 flex items-center justify-between z-45 shadow-lg md:hidden animate-in slide-in-from-bottom duration-250 font-sans select-none">
+        <div className="fixed bottom-[68px] left-0 w-full bg-white border-t border-gray-200 py-3 px-4 flex items-center justify-between z-45 shadow-lg md:hidden animate-in slide-in-from-bottom duration-200 font-sans select-none">
           <div className="flex items-center space-x-3 text-left">
             <div className="w-9 h-9 rounded-full bg-blue-50 text-brand-blue flex items-center justify-center border border-blue-100 shadow-sm shrink-0">
               <ShoppingCart size={16} />
@@ -1613,7 +1613,7 @@ const App: React.FC = () => {
           <button
             type="button"
             onClick={handleProceedToCheckout}
-            className="bg-brand-blue hover:bg-brand-blue-dark text-white rounded-lg py-2 px-4 text-xs font-black uppercase tracking-wider flex items-center space-x-1 shadow-sm transition-all cursor-pointer active:scale-95 text-center"
+            className="bg-brand-blue hover:bg-brand-blue-dark text-white rounded-lg min-h-[44px] py-2 px-4 text-xs font-black uppercase tracking-wider flex items-center space-x-1 shadow-sm transition-all cursor-pointer active:scale-95 text-center"
           >
             <span>Proceed</span>
             <ArrowRight size={12} />

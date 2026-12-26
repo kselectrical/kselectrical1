@@ -369,21 +369,21 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
     : 1499;
 
   // Universal rich data source for spare parts rate table, step-by-step process & inclusions
-  const universalSupplementalKey =
-    canonicalServiceSlug === 'ac-service'
-      ? 'ac-repair'
-      : canonicalServiceSlug === 'fan-service'
-      ? 'fan-repair'
-      : canonicalServiceSlug === 'electrician-service'
-      ? 'mcb-upgrade'
-      : undefined;
-  const partsSource =
-    RICH_SERVICES_MAP[canonicalServiceSlug] ||
-    (universalSupplementalKey ? RICH_SERVICES_MAP[universalSupplementalKey] : undefined);
+    const cleanPartsFallbackKey =
+      canonicalServiceSlug === 'ac-service'
+        ? 'ac-repair'
+        : canonicalServiceSlug === 'fan-service'
+        ? 'fan-repair'
+        : canonicalServiceSlug === 'electrician-service' || catalogCategory === 'Electrician Services'
+        ? 'mcb-upgrade'
+        : undefined;
+    const partsSource =
+      RICH_SERVICES_MAP[canonicalServiceSlug] ||
+      (cleanPartsFallbackKey ? RICH_SERVICES_MAP[cleanPartsFallbackKey] : undefined);
 
-  // Connect existing rich category content on primary category pages (without overriding local city pages)
-  const exactRichData = !cityName ? RICH_SERVICES_MAP[canonicalServiceSlug] : undefined;
-  const supplementalRichKey = !cityName ? universalSupplementalKey : undefined;
+    // Connect existing rich category content on primary category pages (without overriding local city pages)
+    const exactRichData = !cityName ? RICH_SERVICES_MAP[canonicalServiceSlug] : undefined;
+    const supplementalRichKey = !cityName ? cleanPartsFallbackKey : undefined;
   const richContent = exactRichData || (supplementalRichKey ? RICH_SERVICES_MAP[supplementalRichKey] : undefined);
 
   // Build sub-category quick jump chips matching ServiceGrid section IDs
@@ -429,7 +429,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
   };
 
   // Local SEO Combinatorial Content Engine integration
-  const localSEO = cityName ? generateLocalContent(serviceSlug, locationSlug, businessConfig) : null;
+  const localSEO = cityName ? generateLocalContent(serviceSlug, locationSlug, businessConfig, serviceName) : null;
 
   const genericSeo = getSEOContent(serviceSlug, serviceName, displayCity, businessConfig.name, overviewText);
   const seo = localSEO 
@@ -509,7 +509,10 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
   }, [localSEO, faqs, serviceName, locationLabel, lowestPrice]);
 
   const siteDomain = businessConfig.website.startsWith('http') ? businessConfig.website : `https://${businessConfig.website}`;
-  const canonicalUrl = `${siteDomain}${window.location.pathname.replace(/\/+$/, '')}`;
+  const canonicalPath = displayCity
+    ? `/services/${canonicalServiceSlug}/${locationSlug}`
+    : `/services/${canonicalServiceSlug}`;
+  const canonicalUrl = `${siteDomain}${canonicalPath}`;
 
   // JSON-LD structured schemas
   const serviceSchema = {
@@ -577,7 +580,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
   ];
 
   if (displayCity && cityName) {
-    breadcrumbsList.push({ label: cityName, path: window.location.pathname });
+    breadcrumbsList.push({ label: cityName, path: canonicalPath });
   }
 
   const breadcrumbSchema = {
@@ -587,7 +590,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
       "@type": "ListItem",
       "position": idx + 1,
       "name": item.label,
-      "item": item.path ? `${siteDomain}${item.path}` : `${siteDomain}${window.location.pathname}`
+      "item": item.path ? `${siteDomain}${item.path}` : canonicalUrl
     }))
   };
 
@@ -748,7 +751,7 @@ export const BaseServicePage: React.FC<BaseServicePageProps> = ({
       </div>
 
       {/* PART 1: Sticky Sub-category Quick Jump Chips */}
-      <div className="sticky top-14 z-30 bg-white/95 md:backdrop-blur-md border-b border-slate-200 px-4 py-3 font-sans">
+      <div className="sticky top-14 z-30 bg-white border-b border-slate-200 px-4 py-3 font-sans">
         <div className="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar">
           <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 shrink-0 mr-1 hidden sm:inline">
             Jump to:

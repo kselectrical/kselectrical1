@@ -734,17 +734,17 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
       {/* Fullscreen Payment Screenshot Lightbox Modal */}
       {viewingScreenshot && (
         <div 
-          className="fixed inset-0 bg-black/80 md:backdrop-blur-xs z-50 flex items-center justify-center p-4 cursor-pointer animate-fade-in"
+          className="fixed inset-0 bg-black/80 z-[80] flex items-center justify-center p-4 cursor-pointer animate-fade-in"
           onClick={() => setViewingScreenshot(null)}
         >
           <div 
-            className="bg-white rounded-3xl p-5 max-w-lg w-full text-center space-y-4 shadow-2xl relative animate-scale-up" 
+            className="bg-white rounded-3xl p-5 max-w-lg w-full text-center space-y-4 shadow-lg relative animate-scale-up" 
             onClick={e => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setViewingScreenshot(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 rounded-full hover:bg-slate-100 transition-all cursor-pointer"
+              aria-label="Close payment screenshot" className="absolute top-3 right-3 text-slate-400 hover:text-slate-700 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-slate-100 transition-all cursor-pointer"
             >
               <X size={20} />
             </button>

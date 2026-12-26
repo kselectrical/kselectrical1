@@ -185,10 +185,10 @@ export const BlogPostPage: React.FC = () => {
 
       {/* FLOATING MOBILE BOTTOM BAR (Sticky Bottom Action Bar) */}
       {(post.showStickyMobileBar || post.slug === 'why-ac-cooling-drops') && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white/95 md:backdrop-blur-md border-t border-gray-200 shadow-2xl p-2.5 px-3 flex items-center gap-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white border-t border-gray-200 shadow-lg p-2.5 px-3 flex items-center gap-2.5 pb-safe-bar">
           <a 
             href={`tel:+91${phone}`}
-            className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold py-3 px-2 rounded-xl shadow-sm text-xs sm:text-sm transition-all"
+            className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold min-h-[44px] py-3 px-2 rounded-xl shadow-sm text-xs sm:text-sm transition-all"
           >
             <Phone size={16} className="shrink-0" />
             <span>Call Now</span>
@@ -197,7 +197,7 @@ export const BlogPostPage: React.FC = () => {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-3 px-2 rounded-xl shadow-sm text-xs sm:text-sm transition-all"
+            className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold min-h-[44px] py-3 px-2 rounded-xl shadow-sm text-xs sm:text-sm transition-all"
           >
             <MessageSquare size={16} className="shrink-0" />
             <span>Chat on WhatsApp</span>

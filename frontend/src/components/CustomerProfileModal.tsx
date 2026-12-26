@@ -46,12 +46,12 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 md:backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[80] p-4 animate-in fade-in duration-200">
       {/* Backdrop Close click */}
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* Modal Container */}
-      <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col relative z-10 shadow-dropdown border border-gray-100 font-sans">
+      <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col relative z-10 shadow-lg border border-gray-100 font-sans">
         
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-150 shrink-0">
@@ -65,8 +65,10 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
             </div>
           </div>
           <button 
+            type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-700 p-1.5 rounded-full hover:bg-gray-50 transition-all cursor-pointer select-none"
+            aria-label="Close customer profile"
+            className="text-gray-400 hover:text-gray-700 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-gray-50 transition-all cursor-pointer select-none"
           >
             <X size={18} />
           </button>

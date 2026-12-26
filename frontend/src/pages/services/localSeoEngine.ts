@@ -148,8 +148,28 @@ interface ServiceCopyProfile {
   serviceFaq: (locationName: string) => { q: string; a: string };
 }
 
-const getServiceProfile = (serviceSlug: string): ServiceCopyProfile => {
+const getServiceProfile = (serviceSlug: string, fallbackDisplayName?: string): ServiceCopyProfile => {
   const s = serviceSlug.toLowerCase();
+
+  if (s.includes('inverter')) {
+    return {
+      displayName: fallbackDisplayName || 'Inverter & Battery Service',
+      introFocus: 'home inverter diagnostics, battery distilled-water refilling, terminal corrosion cleaning, backup-time testing, and UPS changeover wiring',
+      commonIssuesHeading: 'Common Inverter & Battery Problems We Solve',
+      commonIssues: [
+        { title: 'Inverter Not Charging Battery', detail: 'We test AC input fuses, charging MOSFET/relays, main changeover switches, and loose battery lugs with digital multimeters.' },
+        { title: 'Low Battery Backup Time', detail: 'Low distilled water levels, sulfated battery plates, and imbalanced cell specific gravity reduce backup duration quickly.' },
+        { title: 'Continuous Overload or Beep Alarm', detail: 'Hidden high-wattage loads or faulty inverter sensing circuits are isolated so power transitions stay smooth.' },
+        { title: 'Green/White Corrosion on Battery Terminals', detail: 'Sulfation blocks charging current; we clean terminals, tighten brass clamps, and apply protective petroleum coat.' }
+      ],
+      safetyChecks: 'We isolate mains power, use insulated tools around tubular battery terminals, and verify inverter earthing and backup load cleanly.',
+      maintenanceTip: 'Check battery distilled water float levels every 3–4 months and top up strictly with pure distilled water—never tap or RO water.',
+      serviceFaq: (loc) => ({
+        q: `Do you refill distilled water and repair home inverters at doorstep in ${loc}?`,
+        a: `Yes. Our technicians diagnose inverter charging faults, clean corroded terminals, top up distilled water, and test battery health right at your home in ${loc}.`
+      })
+    };
+  }
 
   if (s.includes('ac-repair')) {
     return {
@@ -211,6 +231,7 @@ const getServiceProfile = (serviceSlug: string): ServiceCopyProfile => {
     };
   }
 
+  const baseProfile: ServiceCopyProfile = ((): ServiceCopyProfile => {
   if (s.includes('ro-')) {
     return {
       displayName: 'RO Purifier Service',
@@ -427,6 +448,15 @@ const getServiceProfile = (serviceSlug: string): ServiceCopyProfile => {
       a: `Select your service online or call/WhatsApp us with your society and issue details for same-day slot confirmation.`
     })
   };
+  })();
+
+  if (fallbackDisplayName && fallbackDisplayName.trim() !== '') {
+    return {
+      ...baseProfile,
+      displayName: fallbackDisplayName.trim(),
+    };
+  }
+  return baseProfile;
 };
 
 const getFallbackMeta = (slug: string): LocationMeta => {
@@ -446,12 +476,13 @@ const getFallbackMeta = (slug: string): LocationMeta => {
 export const generateLocalContent = (
   serviceSlug: string,
   locationSlug: string,
-  businessConfig: { name: string; contacts: string[]; email: string }
+  businessConfig: { name: string; contacts: string[]; email: string },
+  customServiceName?: string
 ): GeneratedContent => {
   const normalizedLocSlug = normalizeLocalLocationSlug(locationSlug);
   const seed = getDeterministicSeed(serviceSlug, normalizedLocSlug);
   const locMeta = LOCATION_DB[normalizedLocSlug] || getFallbackMeta(normalizedLocSlug);
-  const profile = getServiceProfile(serviceSlug);
+  const profile = getServiceProfile(serviceSlug, customServiceName);
   const serviceName = profile.displayName;
 
   // Title templates
@@ -595,9 +626,16 @@ export const generateLocalSchemas = (
   content: GeneratedContent
 ) => {
   const normalizedLocSlug = normalizeLocalLocationSlug(locationSlug);
+  const cleanService = serviceSlug.trim().toLowerCase();
+  const normalizedServiceSlug =
+    cleanService === 'ac-repair' || cleanService === 'ac-installation'
+      ? 'ac-service'
+      : cleanService === 'electrician'
+      ? 'electrician-service'
+      : cleanService;
   const locMeta = LOCATION_DB[normalizedLocSlug] || getFallbackMeta(normalizedLocSlug);
   const siteDomain = businessConfig.website.startsWith('http') ? businessConfig.website : `https://${businessConfig.website}`;
-  const canonicalUrl = `${siteDomain}/services/${serviceSlug}/${normalizedLocSlug}`;
+  const canonicalUrl = `${siteDomain}/services/${normalizedServiceSlug}/${normalizedLocSlug}`;
 
   const localBusinessSchema = {
     "@context": "https://schema.org",

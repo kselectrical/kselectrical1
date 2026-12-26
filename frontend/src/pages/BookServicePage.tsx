@@ -899,7 +899,8 @@ Please confirm technician dispatch. Thank you!`;
                       <button
                         type="button"
                         onClick={handleRemovePhoto}
-                        className="p-2 rounded-xl bg-white hover:bg-red-50 text-slate-400 hover:text-red-500 border border-slate-200 transition-colors cursor-pointer"
+                        aria-label="Remove uploaded photo"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white hover:bg-red-50 text-slate-400 hover:text-red-500 border border-slate-200 transition-colors cursor-pointer"
                         title="Remove photo"
                       >
                         <X size={18} />

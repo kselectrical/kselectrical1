@@ -5,6 +5,8 @@ import type { BusinessConfig } from '../../data';
 
 interface GeyserServiceProps {
   cityName?: string;
+  customServiceSlug?: string;
+  customServiceName?: string;
   services: TechnicalService[];
   cart: Record<string, CartItem>;
   onAddToCart: (service: TechnicalService, brand?: string) => void;
@@ -86,8 +88,8 @@ export const GeyserService: React.FC<GeyserServiceProps> = (props) => {
   return (
     <BaseServicePage
       {...props}
-      serviceSlug="geyser-service"
-      serviceName="Geyser & Water Heater Service"
+      serviceSlug={props.customServiceSlug || "geyser-service"}
+      serviceName={props.customServiceName || "Geyser & Water Heater Service"}
       overviewText="Fast 30-min doorstep geyser repair, heating element replacement, chemical tank descaling, thermostat tripping fixes, and water heater installation across Gaur City 1, Gaur City 2, Noida Extension, and Greater Noida West."
       benefits={benefits}
       processSteps={processSteps}

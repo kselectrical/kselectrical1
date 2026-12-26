@@ -68,12 +68,12 @@ export const PhoneRequiredModal: React.FC<PhoneRequiredModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-slate-950/75 md:backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+      className="fixed inset-0 bg-slate-950/75 flex items-center justify-center z-[100] p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="phone-required-title"
     >
-      <div className="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 text-left space-y-5">
+      <div className="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-lg border border-slate-200 text-left space-y-5">
         <div className="text-center space-y-2">
           <div className="w-12 h-12 bg-blue-50 text-brand-blue rounded-full flex items-center justify-center mx-auto border border-blue-100 shadow-xs">
             <Phone size={22} />

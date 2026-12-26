@@ -60,11 +60,11 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
         onProfileClick={onProfileClick}
         businessConfig={businessConfig}
       />
-      {/* pt-14: compensates for fixed navbar height; pb-16 on mobile for Navbar's bottom nav bar */}
-      <main className="w-full pt-14 pb-16 md:pb-0 min-h-[calc(100vh-56px)]">
+      {/* pt-14: compensates for fixed navbar height; pb-20 on mobile for Navbar's bottom nav bar + safe area */}
+      <main className="w-full pt-14 pb-20 md:pb-0 min-h-[calc(100vh-56px)]">
         <Outlet />
       </main>
-      <div className="pb-16 md:pb-0">
+      <div className="pb-20 md:pb-0">
         <Footer businessConfig={businessConfig} />
       </div>
     </div>

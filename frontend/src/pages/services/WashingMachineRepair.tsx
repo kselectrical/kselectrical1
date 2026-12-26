@@ -5,6 +5,8 @@ import type { BusinessConfig } from '../../data';
 
 interface WashingMachineRepairProps {
   cityName?: string;
+  customServiceSlug?: string;
+  customServiceName?: string;
   services: TechnicalService[];
   cart: Record<string, CartItem>;
   onAddToCart: (service: TechnicalService, brand?: string) => void;
@@ -44,8 +46,8 @@ export const WashingMachineRepair: React.FC<WashingMachineRepairProps> = (props)
   return (
     <BaseServicePage
       {...props}
-      serviceSlug="washing-machine-repair"
-      serviceName="Washing Machine Repair"
+      serviceSlug={props.customServiceSlug || "washing-machine-repair"}
+      serviceName={props.customServiceName || "Washing Machine Repair"}
       overviewText="Solve drum vibration, spin noise, water drainage blockages, control card display errors, and inlet valve leaks with our professional washing machine technicians."
       benefits={benefits}
       processSteps={processSteps}

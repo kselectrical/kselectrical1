@@ -532,20 +532,24 @@ export const ReviewsPage: React.FC = () => {
               Showing Page {currentPage} of {totalPages} ({filteredReviews.length} Reviews)
             </div>
 
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               <button
+                type="button"
+                aria-label="Previous reviews page"
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="p-2 border border-gray-250 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg text-gray-600 transition-colors cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center border border-gray-250 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg text-gray-600 transition-colors cursor-pointer"
               >
-                <ChevronLeft size={14} />
+                <ChevronLeft size={16} />
               </button>
               <button
+                type="button"
+                aria-label="Next reviews page"
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="p-2 border border-gray-250 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg text-gray-600 transition-colors cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center border border-gray-250 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg text-gray-600 transition-colors cursor-pointer"
               >
-                <ChevronRight size={14} />
+                <ChevronRight size={16} />
               </button>
             </div>
           </div>
@@ -555,11 +559,13 @@ export const ReviewsPage: React.FC = () => {
 
       {/* Write a Review Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 md:backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative text-left space-y-4">
+        <div className="fixed inset-0 bg-slate-900/60 z-[80] flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-lg relative text-left space-y-4">
             <button
+              type="button"
+              aria-label="Close review modal"
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer"
             >
               <X size={18} />
             </button>
@@ -625,8 +631,9 @@ export const ReviewsPage: React.FC = () => {
                         <button
                           key={s}
                           type="button"
+                          aria-label={`Rate ${s} star${s > 1 ? 's' : ''}`}
                           onClick={() => setRevRating(s)}
-                          className="cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
                         >
                           <Star
                             size={18}
@@ -666,10 +673,12 @@ export const ReviewsPage: React.FC = () => {
 
       {/* Floating Google Review Booster CTA */}
       {showFloatingCTA && (
-        <div className="fixed bottom-32 right-4 md:bottom-24 md:right-6 z-40 max-w-sm bg-white/95 md:backdrop-blur-md border border-slate-200 shadow-2xl p-4 sm:p-5 rounded-2xl flex items-start gap-3.5 animate-in fade-in slide-in-from-bottom-5 duration-500">
+        <div className="fixed bottom-32 right-4 md:bottom-24 md:right-6 z-40 max-w-sm bg-white border border-slate-200 shadow-lg p-4 sm:p-5 rounded-2xl flex items-start gap-3.5 animate-in fade-in slide-in-from-bottom-5 duration-300">
           <button
+            type="button"
+            aria-label="Dismiss review prompt"
             onClick={() => setShowFloatingCTA(false)}
-            className="absolute top-3 right-3 text-slate-400 hover:text-slate-600 cursor-pointer transition-colors"
+            className="absolute top-1 right-1 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer transition-colors"
             title="Dismiss"
           >
             <X size={14} />

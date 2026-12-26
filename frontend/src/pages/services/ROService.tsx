@@ -5,6 +5,8 @@ import type { BusinessConfig } from '../../data';
 
 interface ROServiceProps {
   cityName?: string;
+  customServiceSlug?: string;
+  customServiceName?: string;
   services: TechnicalService[];
   cart: Record<string, CartItem>;
   onAddToCart: (service: TechnicalService, brand?: string) => void;
@@ -44,8 +46,8 @@ export const ROService: React.FC<ROServiceProps> = (props) => {
   return (
     <BaseServicePage
       {...props}
-      serviceSlug="ro-service"
-      serviceName="RO Service"
+      serviceSlug={props.customServiceSlug || "ro-service"}
+      serviceName={props.customServiceName || "RO Service"}
       overviewText="Maintain pure, safe drinking water. Book expert RO purifier filter replacements, booster pump repairs, water leak sealing, and TDS calibrations."
       benefits={benefits}
       processSteps={processSteps}

@@ -17,6 +17,8 @@ export default defineConfig({
   },
   base: '/',
   build: {
+    target: ['es2019', 'chrome80', 'safari14'],
+    cssTarget: ['chrome80', 'safari14'],
     minify: 'oxc',
     sourcemap: false,
     cssCodeSplit: true,

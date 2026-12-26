@@ -1,6 +1,7 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { 
   initializeFirestore,
+  getFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
   collection, doc, getDoc, getDocs, setDoc, deleteDoc,
@@ -245,8 +246,6 @@ if (isFirebaseConfigured) {
   } catch (indexedDbError) {
     console.warn("⚠️ IndexedDB persistence unavailable (possibly corrupted). Falling back to in-memory Firestore.", indexedDbError);
     try {
-      // Fallback: use getFirestore() without persistent cache (already imported above)
-      const { getFirestore } = await import('firebase/firestore');
       db = getFirestore(app);
     } catch (fallbackError) {
       console.error("❌ Firebase Firestore failed to initialize:", fallbackError);

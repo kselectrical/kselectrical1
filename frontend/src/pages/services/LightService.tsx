@@ -5,6 +5,8 @@ import type { BusinessConfig } from '../../data';
 
 interface LightServiceProps {
   cityName?: string;
+  customServiceSlug?: string;
+  customServiceName?: string;
   services: TechnicalService[];
   cart: Record<string, CartItem>;
   onAddToCart: (service: TechnicalService, brand?: string) => void;
@@ -44,8 +46,8 @@ export const LightService: React.FC<LightServiceProps> = (props) => {
   return (
     <BaseServicePage
       {...props}
-      serviceSlug="light-service"
-      serviceName="Lighting & Chandelier Service"
+      serviceSlug={props.customServiceSlug || "light-service"}
+      serviceName={props.customServiceName || "Lighting & Chandelier Service"}
       overviewText="Mount LED tube lights, install ceiling rose bulb holders, fit false ceiling panels, and hang heavy decorative chandeliers securely with our lighting specialists."
       benefits={benefits}
       processSteps={processSteps}

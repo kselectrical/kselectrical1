@@ -196,7 +196,7 @@ export const CustomerLoginPage: React.FC<CustomerLoginPageProps> = ({
         </div>
 
         {/* Login Card */}
-        <div className="bg-white/10 md:backdrop-blur-md border border-white/20 rounded-2xl p-6 shadow-2xl">
+        <div className="bg-white/10 border border-white/20 rounded-2xl p-6 shadow-lg">
           {/* Trust Badges */}
           <div className="flex justify-center gap-4 mb-6">
             <div className="flex items-center gap-1 text-green-400 text-xs font-semibold">

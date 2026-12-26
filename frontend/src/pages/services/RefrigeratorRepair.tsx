@@ -5,6 +5,8 @@ import type { BusinessConfig } from '../../data';
 
 interface RefrigeratorRepairProps {
   cityName?: string;
+  customServiceSlug?: string;
+  customServiceName?: string;
   services: TechnicalService[];
   cart: Record<string, CartItem>;
   onAddToCart: (service: TechnicalService, brand?: string) => void;
@@ -44,8 +46,8 @@ export const RefrigeratorRepair: React.FC<RefrigeratorRepairProps> = (props) => 
   return (
     <BaseServicePage
       {...props}
-      serviceSlug="refrigerator-repair"
-      serviceName="Refrigerator Repair"
+      serviceSlug={props.customServiceSlug || "refrigerator-repair"}
+      serviceName={props.customServiceName || "Refrigerator Repair"}
       overviewText="Fix cooling failure, capillary leaks, condenser fan noise, automatic defrost timers, and get eco-friendly gas charging for single/double-door refrigerators."
       benefits={benefits}
       processSteps={processSteps}

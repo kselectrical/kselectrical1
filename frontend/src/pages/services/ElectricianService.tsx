@@ -5,6 +5,8 @@ import type { BusinessConfig } from '../../data';
 
 interface ElectricianServiceProps {
   cityName?: string;
+  customServiceSlug?: string;
+  customServiceName?: string;
   services: TechnicalService[];
   cart: Record<string, CartItem>;
   onAddToCart: (service: TechnicalService, brand?: string) => void;
@@ -44,8 +46,8 @@ export const ElectricianService: React.FC<ElectricianServiceProps> = (props) => 
   return (
     <BaseServicePage
       {...props}
-      serviceSlug="electrician-service"
-      serviceName="Electrician Service"
+      serviceSlug={props.customServiceSlug || "electrician-service"}
+      serviceName={props.customServiceName || "Electrician Service"}
       overviewText="Hire certified safety-first electricians for complete home wiring, modular board repair, smart lighting installation, MCB distributor upgrades, and inverter battery acid refilling."
       benefits={benefits}
       processSteps={processSteps}

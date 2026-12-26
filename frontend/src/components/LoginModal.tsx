@@ -196,21 +196,22 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-black/60 md:backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 bg-black/60 flex items-center justify-center z-[80] p-4 animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
     >
       {/* Backdrop click closes only during initial Google step (never during mandatory phone step) */}
       <div className="absolute inset-0" onClick={handleClose} />
 
-      <div className="bg-white rounded-2xl max-w-sm w-full p-6 relative z-10 shadow-dropdown font-sans text-center border border-gray-100">
+      <div className="bg-white rounded-2xl max-w-sm w-full p-6 relative z-10 shadow-lg font-sans text-center border border-gray-100">
         {step === 'google' && (
           <button
+            type="button"
             onClick={handleClose}
-            className="absolute top-4 right-4 text-gray-400 hover:text-gray-700 p-1.5 rounded-full hover:bg-gray-50 transition-all cursor-pointer select-none"
+            className="absolute top-3 right-3 text-gray-400 hover:text-gray-700 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-gray-50 transition-all cursor-pointer select-none"
             aria-label="Close login modal"
           >
-            <X size={16} />
+            <X size={18} />
           </button>
         )}
 
