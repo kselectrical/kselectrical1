@@ -286,6 +286,13 @@ const buildSchemaObjects = (
       'name': businessConfig.name,
       'image': `${siteDomain}${businessConfig.logoUrl}`,
       'telephone': `+91-${businessConfig.contacts[0]}`,
+      'contactPoint': businessConfig.contacts.map((num) => ({
+        '@type': 'ContactPoint',
+        'telephone': `+91-${num}`,
+        'contactType': 'customer service',
+        'areaServed': 'IN',
+        'availableLanguage': ['en', 'hi']
+      })),
       'url': siteDomain,
       'address': {
         '@type': 'PostalAddress',

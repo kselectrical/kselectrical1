@@ -25,6 +25,7 @@ const staticRoutes = [
   '/anti-discrimination',
   '/emergency-electrician',
   '/we-serve',
+  '/local-landing',
   '/pari-chowk-surajpur',
   '/book',
   '/shop'
@@ -128,7 +129,13 @@ const localServices = [
   'fan-service',
   'light-service',
   'home-installations',
-  'microwave-service'
+  'microwave-service',
+  'inverter-battery-service',
+  'fan-repair',
+  'chandelier-installation',
+  'microwave-cleaning',
+  'microwave-repair',
+  'washing-machine-deep-clean'
 ];
 
 const localLocations = [

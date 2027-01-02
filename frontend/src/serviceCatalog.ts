@@ -6,8 +6,8 @@ export const serviceCatalog: ServiceCatalogEntry[] = [
     title: 'AC Repair & Diagnostics',
     slug: 'ac-repair',
     category: 'AC Services',
-    keywords: ['ac repair', 'ac diagnostics', 'air conditioner repair', 'split ac repair'],
-    aliases: ['ac service', 'air conditioner fix', 'ac not cooling']
+    keywords: ['ac repair', 'ac diagnostics', 'air conditioner repair', 'split ac repair', 'ac check-up'],
+    aliases: ['ac service', 'air conditioner fix', 'ac not cooling', 'AC Repair & Check-up']
   },
   {
     id: 'ac-installation',
@@ -23,7 +23,7 @@ export const serviceCatalog: ServiceCatalogEntry[] = [
     slug: 'ac-uninstallation',
     category: 'AC Services',
     keywords: ['ac uninstallation', 'ac removal', 'ac dismount', 'remove split ac'],
-    aliases: ['uninstall ac', 'ac take down']
+    aliases: ['uninstall ac', 'ac take down', 'AC Uninstallation (Split)']
   },
   {
     id: 'ac-wet-clean',
@@ -222,8 +222,8 @@ export const serviceCatalog: ServiceCatalogEntry[] = [
     title: 'MCB & Distribution Box Upgrade',
     slug: 'mcb-upgrade',
     category: 'Electrician Services',
-    keywords: ['mcb upgrade', 'distribution box upgrade', 'circuit breaker upgrade'],
-    aliases: ['install mcb', 'replace mcb', 'upgrade mcb']
+    keywords: ['mcb upgrade', 'distribution box upgrade', 'circuit breaker upgrade', 'mcb replacement'],
+    aliases: ['install mcb', 'replace mcb', 'upgrade mcb', 'MCB Replacement & Installation']
   },
   {
     id: 'elec-main-board',
@@ -239,7 +239,7 @@ export const serviceCatalog: ServiceCatalogEntry[] = [
     slug: 'house-wiring-tracing',
     category: 'Electrician Services',
     keywords: ['house wiring', 'circuit tracing', 'electrical wiring'],
-    aliases: ['wire house', 'check wiring']
+    aliases: ['wire house', 'check wiring', 'House Wiring (Starts at ₹149 / 5m)']
   },
   {
     id: 'elec-doorbell',
@@ -262,8 +262,8 @@ export const serviceCatalog: ServiceCatalogEntry[] = [
     title: 'RO Purifier Repair & Diagnostics',
     slug: 'ro-repair',
     category: 'Appliance Repair',
-    keywords: ['ro repair', 'purifier repair', 'water purifier repair', 'aquaguard repair'],
-    aliases: ['ro service', 'ro fixing', 'kent repair']
+    keywords: ['ro repair', 'purifier repair', 'water purifier repair', 'aquaguard repair', 'ro check-up'],
+    aliases: ['ro service', 'ro fixing', 'kent repair', 'RO Purifier Repair / Filter Check-up']
   },
   {
     id: 'app-ro-service',
@@ -326,8 +326,8 @@ export const serviceCatalog: ServiceCatalogEntry[] = [
     title: 'Geyser Repair & Diagnostics',
     slug: 'geyser-repair',
     category: 'Appliance Repair',
-    keywords: ['geyser repair', 'geyser diagnostics', 'water heater repair'],
-    aliases: ['fix geyser', 'geyser service']
+    keywords: ['geyser repair', 'geyser diagnostics', 'water heater repair', 'geyser check-up'],
+    aliases: ['fix geyser', 'geyser service', 'Geyser Repair & Check-up']
   },
   {
     id: 'app-geyser-service',
@@ -358,8 +358,8 @@ export const serviceCatalog: ServiceCatalogEntry[] = [
     title: 'Refrigerator Repair & Diagnostics',
     slug: 'refrigerator-repair-diagnostics',
     category: 'Appliance Repair',
-    keywords: ['refrigerator repair', 'fridge repair', 'fridge diagnostics'],
-    aliases: ['fix fridge', 'fridge not cooling']
+    keywords: ['refrigerator repair', 'fridge repair', 'fridge diagnostics', 'refrigerator check-up'],
+    aliases: ['fix fridge', 'fridge not cooling', 'Refrigerator Check-up & Labour']
   },
   {
     id: 'app-fridge-gas-single',

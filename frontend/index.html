@@ -9,15 +9,21 @@
     <link rel="dns-prefetch" href="https://www.google-analytics.com" />
     <link rel="dns-prefetch" href="https://www.clarity.ms" />
 
-    <!-- Google Analytics (GA4) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR2NN7MKH3"></script>
+    <!-- Google Analytics (GA4 - production hostnames only) -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-ZR2NN7MKH3', {
-        send_page_view: false
-      });
+      (function () {
+        if (!(window.location.hostname === 'www.kselectrical.in' || window.location.hostname === 'kselectrical.in')) return;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-ZR2NN7MKH3';
+        document.head.appendChild(s);
+        window.gtag('js', new Date());
+        window.gtag('config', 'G-ZR2NN7MKH3', {
+          send_page_view: false
+        });
+      })();
     </script>
 
     <!-- Microsoft Clarity (Deferred until load+2.5s or first interaction; production hostnames only) -->
@@ -209,13 +215,22 @@
           "https://www.youtube.com/@kselectricalandacservices",
           "https://www.facebook.com/share/1P3kESXTp8/"
         ],
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "telephone": "+91-7500012911",
-          "contactType": "customer service",
-          "areaServed": "IN",
-          "availableLanguage": ["en", "hi"]
-        }
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "telephone": "+91-7500012911",
+            "contactType": "customer service",
+            "areaServed": "IN",
+            "availableLanguage": ["en", "hi"]
+          },
+          {
+            "@type": "ContactPoint",
+            "telephone": "+91-7895321472",
+            "contactType": "customer service",
+            "areaServed": "IN",
+            "availableLanguage": ["en", "hi"]
+          }
+        ]
       }
     </script>
     <script type="application/ld+json">
@@ -245,6 +260,22 @@
           "https://www.kselectrical.in/ac_service_pro.webp"
         ],
         "telephone": "+91-7500012911",
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "telephone": "+91-7500012911",
+            "contactType": "customer service",
+            "areaServed": "IN",
+            "availableLanguage": ["en", "hi"]
+          },
+          {
+            "@type": "ContactPoint",
+            "telephone": "+91-7895321472",
+            "contactType": "customer service",
+            "areaServed": "IN",
+            "availableLanguage": ["en", "hi"]
+          }
+        ],
         "email": "kselectrical004@gmail.com",
         "url": "https://www.kselectrical.in",
         "priceRange": "₹49 - ₹4999",

@@ -112,7 +112,7 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
       { name: 'Sanjay Rastogi', location: 'Crossing Republik', date: 'May 20, 2026', rating: 5, serviceName: 'AC Blower Noise Fix', text: 'Loud noise was coming from outdoor unit. Technician balanced the fan blade and added rubber cushions. Super quiet now.' },
       { name: 'Neelam Gupta', location: 'Nirala Estate, Techzone 4', date: 'May 14, 2026', rating: 5, serviceName: 'AC Gas Check & Repair', text: 'Quick response and fair pricing. The technician explained everything clearly before starting work. Excellent warranty backing.' }
     ],
-    relatedSlugs: ['ac-jet-wash', 'ac-gas-refill', 'ac-installation', 'mcb-upgrade']
+    relatedSlugs: ['ac-jet-wash', 'ac-gas-refill', 'ac-uninstallation', 'mcb-upgrade']
   },
 
   'ac-installation': {
@@ -199,7 +199,7 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
     reviews: [
       { name: 'Kavita Singh', location: 'Gaur City 1, 7th Avenue', date: 'June 10, 2026', rating: 5, serviceName: 'R32 Gas Refill', text: 'My AC was blowing warm air. KS Electrical team found a leak in outdoor flare nut, brazed it, and refilled R32 gas. Room is super cool now!' }
     ],
-    relatedSlugs: ['ac-repair', 'ac-jet-wash', 'ac-installation']
+    relatedSlugs: ['ac-service', 'ac-jet-wash', 'ac-uninstallation']
   },
 
   'ac-jet-wash': {
@@ -238,7 +238,7 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
     reviews: [
       { name: 'Alok Gupta', location: '16th Avenue, Gaur City 2', date: 'June 01, 2026', rating: 5, serviceName: 'Split AC Jet Wash', text: 'Cleanest service ever! The jacket collected all black dirty water. Airflow is like brand new now.' }
     ],
-    relatedSlugs: ['ac-repair', 'ac-gas-refill', 'ac-installation']
+    relatedSlugs: ['ac-service', 'ac-gas-refill', 'ac-uninstallation']
   },
 
   'fan-repair': {
@@ -363,7 +363,7 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
     reviews: [
       { name: 'Sunil Mehta', location: 'Gaur City 1, 4th Avenue', date: 'May 31, 2026', rating: 5, serviceName: 'Distribution Board Upgrade', text: 'Upgraded old MCB panel to Havells RCCB. Electrician was super knowledgeable and checked grounding for all rooms.' }
     ],
-    relatedSlugs: ['electrician-service', 'fan-repair', 'light-service', 'ac-repair']
+    relatedSlugs: ['electrician-service', 'fan-repair', 'light-service', 'ac-service']
   },
 
   'ro-service': {
@@ -608,7 +608,7 @@ export const RICH_SERVICES_MAP: Record<string, RichServiceData> = {
     reviews: [
       { name: 'Gaurav Roy', location: 'Gaur City 1, 5th Avenue', date: 'May 27, 2026', rating: 5, serviceName: 'LG Double Door Repair', text: 'Fridge stopped cooling suddenly. KS Electrical technician replaced relay within 30 minutes. Great save!' }
     ],
-    relatedSlugs: ['washing-machine-repair', 'ac-repair', 'geyser-service']
+    relatedSlugs: ['washing-machine-repair', 'ac-service', 'geyser-service']
   },
 
   'geyser-service': {

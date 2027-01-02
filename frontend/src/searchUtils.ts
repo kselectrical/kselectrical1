@@ -51,6 +51,11 @@ const scoreTokenAgainstWords = (token: string, candidateWords: string[]): number
 
   for (const word of candidateWords) {
     if (word === token) return 30;
+    // Prevent antonym/negation prefix confusion (e.g. "uninstallation" vs "installation")
+    const hasNegationMismatch =
+      (token.startsWith('un') && !word.startsWith('un')) ||
+      (word.startsWith('un') && !token.startsWith('un'));
+    if (hasNegationMismatch) continue;
     if (word.startsWith(token)) {
       best = Math.max(best, 24);
       continue;

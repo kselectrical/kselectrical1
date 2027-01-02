@@ -83,7 +83,7 @@ export const BlogPostPage: React.FC = () => {
                       to="/book"
                       className="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-black px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition-all active:scale-95"
                     >
-                      <span>Book AC Checkup Now (₹499)</span>
+                      <span>Book AC Checkup (₹299) / Jet Wash (₹499)</span>
                       <ArrowRight size={14} />
                     </Link>
                     <a

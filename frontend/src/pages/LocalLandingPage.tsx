@@ -48,6 +48,9 @@ const normalizeLocationName = (slug: string): string => {
   if (slug === 'noida-extension') return 'Noida Extension';
   if (slug === 'greater-noida-west') return 'Greater Noida West';
   if (slug === 'crossing-republik' || slug === 'crossings-republik') return 'Crossings Republik';
+  if (slug === 'sector-16b') return 'Sector 16B';
+  if (slug === 'techzone-4') return 'Techzone 4';
+  if (slug === 'sector-4') return 'Sector 4';
   if (slug === 'ghaziabad') return 'Ghaziabad';
 
   return slug
@@ -64,6 +67,9 @@ const VALID_HUBS = [
   'noida-extension',
   'greater-noida-west',
   'crossings-republik',
+  'sector-16b',
+  'techzone-4',
+  'sector-4',
   'ghaziabad',
   'indirapuram',
   'vaishali',

@@ -118,6 +118,22 @@ export const SellOldAcPage: React.FC<SellOldAcPageProps> = ({ businessConfig }) 
           '@type': 'LocalBusiness',
           name: 'KS Electrical & AC Services',
           telephone: `+91-${primaryPhone}`,
+          contactPoint: [
+            {
+              '@type': 'ContactPoint',
+              telephone: `+91-${primaryPhone}`,
+              contactType: 'customer service',
+              areaServed: 'IN',
+              availableLanguage: ['en', 'hi']
+            },
+            {
+              '@type': 'ContactPoint',
+              telephone: '+91-7895321472',
+              contactType: 'customer service',
+              areaServed: 'IN',
+              availableLanguage: ['en', 'hi']
+            }
+          ],
           image: 'https://www.kselectrical.in/images/old-ac-scrap-buyer.webp',
           address: {
             '@type': 'PostalAddress',

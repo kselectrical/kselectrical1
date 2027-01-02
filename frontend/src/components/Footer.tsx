@@ -85,7 +85,7 @@ export const Footer: React.FC<FooterProps> = ({ businessConfig }) => {
                   { label: 'Ek Murti', to: '/we-serve/ek-murti' },
                   { label: 'Noida Extension', to: '/we-serve/noida-extension' },
                   { label: 'Greater Noida West', to: '/we-serve/greater-noida-west' },
-                  { label: 'Ghaziabad', to: '/services' }
+                  { label: 'Ghaziabad', to: '/local-landing' }
                 ].map((area) => (
                   <Link
                     key={area.label}

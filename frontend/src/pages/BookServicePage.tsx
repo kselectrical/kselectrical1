@@ -413,8 +413,27 @@ Please confirm technician dispatch. Thank you!`;
           </h1>
 
           <p className="text-slate-600 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
-            Fill out your details below to schedule certified technician doorstep visit in Greater Noida & Delhi NCR.
+            Fill out your details below to schedule certified technician doorstep visit in Greater Noida &amp; Delhi NCR.
           </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs font-bold">
+            <a
+              href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-slate-200 hover:border-brand-blue text-slate-800 shadow-xs transition-colors"
+            >
+              <PhoneCall size={14} className="text-brand-blue" />
+              <span>Helpline 1: +91 {businessConfig.contacts[0] || '7500012911'}</span>
+            </a>
+            {businessConfig.contacts[1] && (
+              <a
+                href={`tel:+91${businessConfig.contacts[1]}`}
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-slate-200 hover:border-brand-blue text-slate-800 shadow-xs transition-colors"
+              >
+                <PhoneCall size={14} className="text-brand-orange" />
+                <span>Helpline 2: +91 {businessConfig.contacts[1]}</span>
+              </a>
+            )}
+          </div>
         </div>
 
         {/* Success Confirmation Modal / View */}
@@ -489,7 +508,7 @@ Please confirm technician dispatch. Thank you!`;
               {/* Price Notice */}
               <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-left space-y-1">
                 <p className="text-xs font-bold text-amber-900 leading-snug">
-                  <strong>Price Notice:</strong> Please confirm the final inspection-based price by calling (+91 {businessConfig.contacts[0] || '7500012911'}) or with the technician before work begins.
+                  <strong>Price Notice:</strong> Please confirm the final inspection-based price by calling (+91 {businessConfig.contacts[0] || '7500012911'}{businessConfig.contacts[1] ? ` / +91 ${businessConfig.contacts[1]}` : ''}) or with the technician before work begins.
                 </p>
               </div>
 
@@ -501,16 +520,25 @@ Please confirm technician dispatch. Thank you!`;
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <a
                     href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors"
                   >
                     <PhoneCall size={13} />
                     <span>Call (+91 {businessConfig.contacts[0] || '7500012911'})</span>
                   </a>
+                  {businessConfig.contacts[1] && (
+                    <a
+                      href={`tel:+91${businessConfig.contacts[1]}`}
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors"
+                    >
+                      <PhoneCall size={13} />
+                      <span>Call (+91 {businessConfig.contacts[1]})</span>
+                    </a>
+                  )}
                   <a
                     href={whatsappLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs transition-colors"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs transition-colors"
                   >
                     <MessageSquare size={13} />
                     <span>WhatsApp (Optional)</span>
@@ -974,11 +1002,20 @@ Please confirm technician dispatch. Thank you!`;
                       )}
                       <a
                         href={`tel:+91${(businessConfig.contacts[0] || '7500012911').replace(/\D/g, '')}`}
-                        className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-extrabold shadow-sm transition-all"
+                        className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-extrabold shadow-sm transition-all"
                       >
                         <PhoneCall size={15} />
                         <span>Call +91 {businessConfig.contacts[0] || '7500012911'}</span>
                       </a>
+                      {businessConfig.contacts[1] && (
+                        <a
+                          href={`tel:+91${businessConfig.contacts[1].replace(/\D/g, '')}`}
+                          className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-extrabold shadow-sm transition-all"
+                        >
+                          <PhoneCall size={15} />
+                          <span>Call +91 {businessConfig.contacts[1]}</span>
+                        </a>
+                      )}
                     </div>
                   </div>
                 )}

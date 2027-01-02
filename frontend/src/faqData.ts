@@ -14,7 +14,7 @@ export const faqs: FAQItem[] = [
   {
     cat: 'general',
     q: "Is the technician visiting or inspection fee free?",
-    a: "Yes! Inspection and diagnostic visits are completely free if you proceed with any recommended repair or service. If you require inspection only with no repair work, we charge a nominal diagnostic fee of ₹99."
+    a: "Inspection/check-up visits (₹199 for chimney/microwave, ₹249 for fridge/geyser/washing machine, ₹299 for AC/RO) are 100% adjusted in your final bill when you proceed with the repair on the same visit."
   },
   {
     cat: 'general',
@@ -86,7 +86,7 @@ export const faqs: FAQItem[] = [
   {
     cat: 'ac',
     q: "What are your AC gas charging charges?",
-    a: "AC gas charging starts from ₹2500 depending on the tonnage (1.0 Ton, 1.5 Ton, 2.0 Ton) and the type of refrigerant gas (R32, R410, R22). Our gas charging process includes leak detection and pressure tests."
+    a: "Standard AC Gas Refill (R32 / R22) starts at ₹2,799 depending on the tonnage (1.0 Ton, 1.5 Ton, 2.0 Ton) and refrigerant type. Our process includes nitrogen leak detection, vacuuming, and pressure testing."
   },
   {
     cat: 'ac',
@@ -121,7 +121,7 @@ export const faqs: FAQItem[] = [
   {
     cat: 'ac',
     q: "What are your charges for Split AC installation and uninstallation?",
-    a: "Split AC installation is ₹1199, and uninstallation is ₹799. If you book both together, we offer special package discounts."
+    a: "Standard Split AC installation is ₹1,299 and Split AC uninstallation is ₹699 (as listed on our transparent rate card). Extra copper piping or mounting brackets are billed separately after prior approval."
   },
   {
     cat: 'ac',

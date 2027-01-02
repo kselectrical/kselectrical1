@@ -229,7 +229,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
                 aria-label={`Call Primary Helpline ${businessConfig.contacts[0] || '7500012911'}`}
                 title={`Primary Helpline: +91 ${businessConfig.contacts[0] || '7500012911'}`}
-                className="min-h-[44px] min-w-[44px] sm:min-h-[36px] flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer shrink-0"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer shrink-0"
               >
                 <Phone size={14} className="fill-white shrink-0" />
                 <span className="hidden sm:inline whitespace-nowrap">+91 {businessConfig.contacts[0] || '7500012911'}</span>
@@ -240,7 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   href={`tel:+91${businessConfig.contacts[1]}`}
                   aria-label={`Call ${businessConfig.contacts[1]}`}
                   title={`Call +91 ${businessConfig.contacts[1]}`}
-                  className="hidden xl:flex items-center gap-1 h-9 px-2.5 rounded-md border border-neutral-200/80 bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer shrink-0"
+                  className="hidden lg:flex items-center gap-1 min-h-[44px] px-2.5 rounded-md border border-neutral-200/80 bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer shrink-0"
                 >
                   <Phone size={12} className="text-slate-500 shrink-0" />
                   <span className="text-xs font-bold whitespace-nowrap">+91 {businessConfig.contacts[1]}</span>
@@ -255,7 +255,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onCartClick();
                 }}
                 aria-label={`Shopping Cart, ${cartCount} items`}
-                className="relative min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-lg border border-neutral-200/80 bg-background hover:bg-accent/50 text-muted-foreground transition-colors shrink-0"
+                className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-neutral-200/80 bg-background hover:bg-accent/50 text-muted-foreground transition-colors shrink-0"
               >
                 <ShoppingCart size={16} />
                 {cartCount > 0 && (
@@ -277,7 +277,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }}
                 aria-label="Admin Panel Login"
                 title="Staff & Admin Panel"
-                className="hidden sm:flex min-h-[36px] min-w-[36px] items-center gap-1 px-2.5 rounded-md border border-neutral-200/80 bg-background hover:bg-accent/50 text-muted-foreground hover:text-foreground text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                className="hidden sm:flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 px-2.5 rounded-md border border-neutral-200/80 bg-background hover:bg-accent/50 text-muted-foreground hover:text-foreground text-xs font-semibold transition-colors cursor-pointer shrink-0"
               >
                 <ShieldCheck size={14} className="text-slate-500" />
                 <span className="hidden xl:inline text-[11px]">Admin</span>
@@ -297,7 +297,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   aria-label={userRole === 'admin' ? 'Go to Admin Panel' : `Dashboard for ${currentUser.name}`}
                   title={currentUser.name || 'My Profile'}
-                  className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center gap-1 px-2 rounded-lg border border-neutral-200/80 bg-background hover:bg-accent/50 text-foreground text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1 px-2 rounded-lg border border-neutral-200/80 bg-background hover:bg-accent/50 text-foreground text-xs font-semibold transition-colors cursor-pointer shrink-0"
                 >
                   <User size={15} />
                   <span className="text-[11px] max-w-[65px] truncate">{currentUser.name ? currentUser.name.split(' ')[0] : 'User'}</span>
@@ -311,7 +311,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   aria-label="Login or Sign Up"
                   title="Login"
-                  className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-lg border border-neutral-200/80 bg-background hover:bg-accent/50 text-muted-foreground transition-colors shrink-0"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-neutral-200/80 bg-background hover:bg-accent/50 text-muted-foreground transition-colors shrink-0"
                 >
                   <User size={16} />
                 </button>

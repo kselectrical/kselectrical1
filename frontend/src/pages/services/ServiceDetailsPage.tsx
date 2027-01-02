@@ -140,6 +140,13 @@ export const ServiceDetailsPage: React.FC<ServiceDetailsPageProps> = ({
       '@type': 'LocalBusiness',
       'name': businessConfig.name,
       'telephone': `+91-${businessConfig.contacts[0]}`,
+      'contactPoint': businessConfig.contacts.map((num) => ({
+        '@type': 'ContactPoint',
+        'telephone': `+91-${num}`,
+        'contactType': 'customer service',
+        'areaServed': 'IN',
+        'availableLanguage': ['en', 'hi']
+      })),
       'url': siteDomain
     },
     'areaServed': ['Gaur City 1', 'Gaur City 2', 'Greater Noida West', 'Noida Extension', 'Crossing Republik', 'Techzone 4', 'Pari Chowk', 'Bisrakh'],
@@ -264,19 +271,21 @@ export const ServiceDetailsPage: React.FC<ServiceDetailsPageProps> = ({
               <div className="pt-2 flex flex-wrap sm:flex-nowrap gap-3 items-center">
                 {qtyInCart > 0 && itemKey ? (
                   <div className="flex items-center gap-2">
-                    <div className="bg-white text-brand-blue border-2 border-brand-blue rounded-xl py-2 px-4 text-sm font-black flex items-center justify-between min-w-[120px] h-12">
+                    <div className="bg-white text-brand-blue border-2 border-brand-blue rounded-xl px-1 text-sm font-black flex items-center justify-between min-w-[132px] min-h-[44px]">
                       <button
                         type="button"
+                        aria-label={`Decrease quantity of ${service.name}`}
                         onClick={() => onRemoveFromCart(service.id, cart[itemKey]?.brand)}
-                        className="text-brand-blue hover:text-brand-blue-dark hover:bg-blue-50 p-1 rounded cursor-pointer"
+                        className="text-brand-blue hover:text-brand-blue-dark hover:bg-blue-50 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg cursor-pointer"
                       >
                         <Minus size={16} strokeWidth={3} />
                       </button>
-                      <span className="text-sm font-black text-slate-900 px-3">{qtyInCart}</span>
+                      <span className="text-sm font-black text-slate-900 px-2">{qtyInCart}</span>
                       <button
                         type="button"
+                        aria-label={`Increase quantity of ${service.name}`}
                         onClick={() => onAddToCart(service, cart[itemKey]?.brand)}
-                        className="text-brand-blue hover:text-brand-blue-dark hover:bg-blue-50 p-1 rounded cursor-pointer"
+                        className="text-brand-blue hover:text-brand-blue-dark hover:bg-blue-50 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg cursor-pointer"
                       >
                         <Plus size={16} strokeWidth={3} />
                       </button>

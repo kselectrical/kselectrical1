@@ -193,6 +193,13 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
     "url": "https://www.kselectrical.in/emergency-electrician",
     "image": "https://www.kselectrical.in/log.webp",
     "telephone": "+91-7500012911",
+    "contactPoint": (businessConfig.contacts?.length ? businessConfig.contacts : ['7500012911', '7895321472']).map((num) => ({
+      "@type": "ContactPoint",
+      "telephone": `+91-${num}`,
+      "contactType": "emergency service",
+      "areaServed": "IN",
+      "availableLanguage": ["en", "hi"]
+    })),
     "priceRange": "₹399 - ₹999",
     "address": {
       "@type": "PostalAddress",
@@ -280,6 +287,17 @@ PLEASE DISPATCH NEAREST TECHNICIAN IMMEDIATELY!`;
               <span>WhatsApp Emergency</span>
             </a>
           </div>
+          {businessConfig.contacts[1] && (
+            <div className="pt-1">
+              <a
+                href={`tel:+91${businessConfig.contacts[1]}`}
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition-colors"
+              >
+                <PhoneCall size={14} className="text-amber-400" />
+                <span>Alternate Dispatch Desk: +91 {businessConfig.contacts[1]}</span>
+              </a>
+            </div>
+          )}
 
           {/* Key Guarantee Badges */}
           <div className="pt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto text-left text-xs font-semibold">

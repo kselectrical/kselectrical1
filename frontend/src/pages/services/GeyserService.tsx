@@ -79,8 +79,8 @@ export const GeyserService: React.FC<GeyserServiceProps> = (props) => {
 
   /** Point 4: Related services — user can jump to installation or uninstallation in 1 click */
   const relatedServices = [
-    { label: 'Geyser Installation', path: '/services/geyser-service', icon: '🔧', price: '₹499' },
-    { label: 'Geyser Uninstallation', path: '/services/geyser-service', icon: '🔩', price: '₹349' },
+    { label: 'Geyser Installation', path: '/services/geyser-installation', icon: '🔧', price: '₹499' },
+    { label: 'Geyser Uninstallation', path: '/services/geyser-uninstallation', icon: '🔩', price: '₹349' },
     { label: 'Electrician Service', path: '/services/electrician-service', icon: '⚡', price: '₹79' },
     { label: 'RO Water Purifier Service', path: '/services/ro-service', icon: '💧', price: '₹299' }
   ];
