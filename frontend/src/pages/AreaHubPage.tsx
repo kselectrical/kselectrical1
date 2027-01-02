@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, Link, useNavigate, Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { 
   MapPin, CheckCircle2, ShieldCheck, Zap, PhoneCall, 
-  ArrowRight, Star, Clock, Sparkles, Building
+  ArrowRight, Star, Clock, Sparkles, Building, HelpCircle
 } from 'lucide-react';
 import { servicesData, businessConfig } from '../data';
 import type { TechnicalService, CartItem } from '../types';
@@ -18,6 +18,8 @@ const VALID_LOCAL_HUBS = [
   'noida-extension',
   'greater-noida-west',
   'crossings-republik',
+  'sector-16b',
+  'techzone-4',
   'ghaziabad',
 ];
 
@@ -60,72 +62,199 @@ export interface AreaInfo {
   landmarks: string[];
   postalCode: string;
   popularServices: string[];
+  nearbyBelts?: string[];
+  localContext?: string;
+  faqs?: { q: string; a: string }[];
 }
 
 const AREA_LIST: AreaInfo[] = [
   {
     name: 'Gaur City 1',
     slug: 'gaur-city-1',
-    tagline: '1st to 7th Avenues, Gaur Saundaryam, Gaur City Mall & Galaxy Plaza',
-    landmarks: ['1st Avenue', '2nd Avenue', '4th Avenue', '5th Avenue', '6th Avenue', '7th Avenue', 'Gaur Saundaryam', 'Gaur City Mall', 'Galaxy Diamond Plaza', 'City Plaza'],
+    tagline: '1st to 7th Avenues, Amrapali Centurian Park Terrace Homes, Gaur City Center, Boulevard Walk & Gaur Saundaryam',
+    landmarks: ['1st–7th Avenues', 'Amrapali Centurian Park Terrace Homes', 'Gaur City Center', 'Boulevard Walk', 'Gaur Saundaryam', 'Gaur City Mall', 'Galaxy Diamond Plaza', 'City Plaza'],
     postalCode: '201301',
-    popularServices: ['AC Service & Jet Wash', 'Electrician', 'RO Filter Replacement', 'Washing Machine Repair']
+    popularServices: ['AC Service & Jet Wash', 'Electrician', 'RO Filter Replacement', 'Washing Machine Repair'],
+    nearbyBelts: ['Sector 4 Greater Noida West', 'Sector 2', 'Shahberi', 'Char Murti Chowk'],
+    localContext: 'Stationed near the Gaur City 1 main entry plaza, our field team reaches 1st to 7th Avenues, Amrapali Centurian Park Terrace Homes, Boulevard Walk, and Gaur City Center within 15–20 minutes—extending coverage to Sector 2, Sector 4, and nearby Shahberi blocks.',
+    faqs: [
+      {
+        q: 'How fast does a technician reach Gaur City 1 (1st–7th Avenues) & Boulevard Walk from Char Murti?',
+        a: 'Our dispatch team operates right along the Char Murti–Gaur City 1 stretch, so typical arrival time across 1st to 7th Avenues, Amrapali Centurian Park Terrace Homes, Boulevard Walk, and Gaur City Center shops is 15–20 minutes once gate entry is approved.'
+      },
+      {
+        q: 'Do you use waterproof jackets for Split AC servicing in Gaur City 1 high-rise balconies?',
+        a: 'Yes. High-rise towers enforce strict dry-balcony guidelines. Technicians use enclosed waterproof catch jackets with drain buckets so dirty jet-wash water never spills onto lower-floor balconies, alongside checking hard-water drain slime.'
+      },
+      {
+        q: 'What helpline numbers can residents call for urgent Gaur City 1 electrical or geyser faults?',
+        a: 'For sudden MCB tripping, geyser element scaling from hard water, or AC cooling breakdowns, call our official helplines +91 7500012911 or +91 7895321472 for same-day slot confirmation.'
+      }
+    ]
   },
   {
     name: 'Gaur City 2',
     slug: 'gaur-city-2',
-    tagline: '10th, 11th, 12th, 14th, 16th Avenues, Gaur City Center & Galleria Market',
-    landmarks: ['10th Avenue', '11th Avenue', '12th Avenue', '14th Avenue', '16th Avenue', 'Gaur City Center', 'Galleria Market', 'Sanskriti Vihar', 'Radicon Vedantam'],
+    tagline: '10th–16th Avenues, Sam Palm Olympia, VVIP Homes, Divyansh Flora, Casa Woodstock & Geotech Pristine Avenue',
+    landmarks: ['10th–16th Avenues', 'Sam Palm Olympia (Phase 1–3)', 'VVIP Homes', 'Divyansh Flora', 'Casa Woodstock', 'Geotech Pristine Avenue', 'Wall Rock Aishwaryam', 'Krishna Apra Royal Court', 'Galleria Market'],
     postalCode: '201301',
-    popularServices: ['AC Repair & Diagnostics', 'AC Gas Refill', 'Electrician Doorstep Fix', 'Refrigerator Repair']
+    popularServices: ['AC Repair & Diagnostics', 'AC Gas Refill', 'Electrician Doorstep Fix', 'Refrigerator Repair'],
+    nearbyBelts: ['Sector 16C', 'Chipiyana Buzurg', 'Shahberi', 'NH-24 Border'],
+    localContext: 'Serving every Gaur City 2 avenue alongside Sector 16C societies including Sam Palm Olympia (Phase 1, 2 & 3), VVIP Homes, Divyansh Flora, Casa Woodstock, Geotech Pristine Avenue, Wall Rock Aishwaryam, Krishna Apra Royal Court, and neighbouring Chipiyana Buzurg and Shahberi lanes.',
+    faqs: [
+      {
+        q: 'Why do Split ACs and kitchen chimneys choke faster in Gaur City 2 & Sector 16C?',
+        a: 'Traffic and nearby road dust around Sector 16C, Chipiyana Buzurg, and Shahberi coat outdoor condenser fins and chimney baffle filters rapidly. A pre-summer pressure jet wash (₹499) and periodic chimney degreasing keep cooling sharp and cut extra compressor load.'
+      },
+      {
+        q: 'Do you check copper pipe joints before refilling AC gas in VVIP Homes & Sam Palm Olympia?',
+        a: 'Yes. High-rise balcony bends in Sam Palm Olympia, VVIP Homes, Divyansh Flora, and Casa Woodstock often suffer flare-nut seepage. Technicians pressure-test lines first before filling R32, R410A, or R22 refrigerant.'
+      },
+      {
+        q: 'How can Sector 16C residents book same-day electrician or appliance visits?',
+        a: 'Book online or call +91 7500012911 / +91 7895321472 directly with your tower and flat number; we coordinate with MyGate or NoBrokerHood gate approval for 15–20 minute arrival.'
+      }
+    ]
   },
   {
     name: 'Char Murti (Gaur Chowk)',
     slug: 'char-murti',
-    tagline: 'Char Murti Chowk, Gaur Saundaryam, Mahagun Mywoods, Fusion Homes & Kisan Chowk Societies',
+    tagline: 'Char Murti Chowk, Gaur Saundaryam, Mahagun Mywoods, Fusion Homes, Apex Golf Avenue & Kisan Chowk Corridor',
     landmarks: ['Char Murti Chowk', 'Gaur Chowk', 'Kisan Chowk', 'Gaur Saundaryam', 'Mahagun Mywoods', 'Fusion Homes', 'Gaur City Arcade', 'Apex Golf Avenue', 'Amrapali Golf Homes'],
     postalCode: '201301',
-    popularServices: ['AC Jet Wash Service', 'Emergency Electrician', 'RO Water Purifier', 'Kitchen Chimney Service']
+    popularServices: ['AC Jet Wash Service', 'Emergency Electrician', 'RO Water Purifier', 'Kitchen Chimney Service'],
+    nearbyBelts: ['Sector 4', 'Sector 16C', 'Sector 2', 'Shahberi', 'Haibatpur', 'Chipiyana Buzurg'],
+    localContext: 'Char Murti (Gaur Chowk / Kisan Chowk) is our central rapid-dispatch junction linking Sector 4, Sector 16C, Sector 2, Shahberi, Haibatpur, and Chipiyana Buzurg—delivering 15-minute arrival across Mahagun Mywoods, Gaur Saundaryam, Fusion Homes, and surrounding enclaves.',
+    faqs: [
+      {
+        q: 'How quickly does an emergency electrician arrive from Char Murti Chowk?',
+        a: 'Because our electricians stand by near Char Murti Chowk and Kisan Chowk, urgent calls for sparking sockets, melted 16A AC plugs, or main MCB tripping typically see arrival in 15–20 minutes.'
+      },
+      {
+        q: 'Do you handle dual-meter grid/DG changeover and inverter faults in Char Murti towers?',
+        a: 'Yes. High-rise towers around Mahagun Mywoods, Fusion Homes, and Gaur Saundaryam run dual grid-and-DG supply lines. Our electricians test load tripping, distribution board neutral links, and inverter wiring safely.'
+      },
+      {
+        q: 'Can you service outdoor ACs mounted inside recessed shaft ledges around Char Murti?',
+        a: 'Yes. Before starting, our technician checks outdoor unit duct access and balcony railing clearance safely, bringing extension nozzles and insulation tape to clean hard-to-reach condensers properly.'
+      }
+    ]
   },
   {
     name: 'Ek Murti Chowk',
     slug: 'ek-murti',
-    tagline: 'Ek Murti, Eco Village 1-2-3, Panchsheel Greens, Cherry County, Ace City & Nirala Estate',
-    landmarks: ['Ek Murti Chowk', 'Supertech Eco Village 1, 2 & 3', 'Panchsheel Greens 1 & 2', 'Cherry County', 'Ace City', 'Arihant Arden', 'Nirala Estate', 'Stellar Jeevan', 'Hawelia Valencia'],
+    tagline: 'Ek Murti, Sector 1, Sector 10, Sector 12, Eco Village 1–3, Bisrakh & Knowledge Park 5 / Tilpata Corridor',
+    landmarks: ['Ek Murti Chowk', 'Supertech Eco Village 1–3', 'Ace City', 'Stellar One', 'Arihant One', 'ATS Destinaire', 'Happy Trails', 'Eldeco La Vida Bella', 'Imperia H2O Residency'],
     postalCode: '201306',
-    popularServices: ['AC Gas Refill', 'AC Jet Wash Service', 'Emergency Electrician', 'RO Membrane Change', 'Geyser Service']
+    popularServices: ['AC Gas Refill', 'AC Jet Wash Service', 'Emergency Electrician', 'RO Membrane Change', 'Geyser Service'],
+    nearbyBelts: ['Bisrakh', 'Jalpura', 'Aimnabad', 'Patwari', 'Vaidpura', 'Saini', 'Sector 1', 'Sector 2', 'Sector 3', 'Sector 10', 'Sector 12', 'Ecotech 3', 'Milak Lachchhi', 'Achheja', 'Bhanauta', 'Knowledge Park 5'],
+    localContext: 'Operating directly from the Ek Murti Chowk roundabout, our local vans reach Sector 1, Sector 10, Sector 12, and the Tilpata / Knowledge Park 5 corridor along with Bisrakh, Jalpura, Aimnabad, Patwari, Vaidpura, Saini, Ecotech 3, Milak Lachchhi, Achheja, and Bhanauta in 20–25 minutes.',
+    faqs: [
+      {
+        q: 'Why do geysers and RO purifiers need frequent servicing in Sector 1, Sector 10, Sector 12 & Bisrakh?',
+        a: 'Mixed borewell and high-TDS supply across Sector 1, Sector 10, Sector 12, Bisrakh, and Tilpata accelerates calcium scale on geyser heating rods and clogs RO sediment/membrane cartridges. Annual geyser descaling (₹599) and TDS-calibrated RO servicing extend part life significantly.'
+      },
+      {
+        q: 'How does active construction dust around Sector 10, Sector 12 & Achheja impact AC & chimney performance?',
+        a: 'Fine construction dust settles inside AC outdoor fins and suction chimney blowers across new towers like Happy Trails, Arihant Abode, Eldeco La Vida Bella, and Fusion The Brook. Pre-season jet washing keeps airflow free and stops compressor overheating.'
+      },
+      {
+        q: 'What is the typical arrival time from Ek Murti Chowk to Tilpata, Vaidpura & Saini belts?',
+        a: 'From Ek Murti Chowk, our team reaches Sector 1 and Eco Village within 20 minutes and reaches Sector 10, Sector 12, Imperia H2O / Knowledge Park 5, Jalpura, Aimnabad, Vaidpura, and Saini within 25 minutes. Call +91 7500012911 or +91 7895321472 anytime.'
+      }
+    ]
   },
   {
     name: 'Noida Extension',
     slug: 'noida-extension',
-    tagline: 'Greater Noida West High-Rise Societies, Commercial Plazas & Tech Hubs',
-    landmarks: ['Char Murti Chowk', 'Ek Murti Chowk', 'Kisan Chowk', 'Noida Extension Mall', 'Gaur City', 'Eco Village'],
+    tagline: 'Greater Noida West High-Rise Societies across Sector 1, 2, 3, 4, 10, 12, 16B & 16C',
+    landmarks: ['Char Murti Chowk', 'Ek Murti Chowk', 'Kisan Chowk', 'Gaur City 1 & 2', 'Sector 1 & 16B', 'Techzone 4'],
     postalCode: '201301',
-    popularServices: ['AC Service', 'RO Filter Replacement', 'Electrician', 'Appliance Repair']
+    popularServices: ['AC Service', 'RO Filter Replacement', 'Electrician', 'Appliance Repair'],
+    nearbyBelts: ['Bisrakh', 'Shahberi', 'Chipiyana Buzurg', 'Haibatpur', 'Patwari', 'Ithaira', 'Sector 2', 'Sector 3', 'Sector 10', 'Sector 12'],
+    localContext: 'Full Noida Extension coverage connecting Gaur City 1 & 2, Char Murti, Ek Murti, Sector 1, Sector 2, Sector 3, Sector 4, Sector 10, Sector 12, Sector 16B, Sector 16C, Techzone 4, and surrounding residential belts from Shahberi and Haibatpur to Bisrakh and Patwari.',
+    faqs: [
+      {
+        q: 'Do you cover newly handed-over flats across Sector 1, Sector 10 & Sector 12 in Noida Extension?',
+        a: 'Yes. We assist homeowners moving into newly handed-over towers with fresh Split AC installation, heavy chandelier concrete-slab anchoring, RO plumbing setup, ceiling/BLDC fan mounting, and 16A power socket checks.'
+      },
+      {
+        q: 'How do you handle hard-water appliance maintenance in Noida Extension?',
+        a: 'High mineral hardness affects geysers, RO purifiers, and front-load washing machine inlet valves. We offer tank descaling, digital TDS tuning, and pressure drum/inlet cleaning with 30-day warranty.'
+      },
+      {
+        q: 'Which helpline numbers work across Noida Extension societies?',
+        a: 'Both official KS Electrical numbers—+91 7500012911 and +91 7895321472—connect directly to our Greater Noida West dispatch desk.'
+      }
+    ]
   },
   {
     name: 'Crossings Republik',
     slug: 'crossings-republik',
-    tagline: 'NH-24 Crossings Township, Panchsheel & Supertech Societies',
-    landmarks: ['Clement Town', 'Mahagun Mascot', 'Panchsheel Wellington', 'Crossings Galleria', 'GH-7 Crossings'],
+    tagline: 'NH-24 Crossings Township, Panchsheel Wellington, Mahagun Mascot & Supertech Livingstone',
+    landmarks: ['Mahagun Mascot', 'Panchsheel Wellington', 'Crossings Galleria', 'Saviour Greenisle', 'GH-7 Crossings'],
     postalCode: '201016',
-    popularServices: ['Electrician', 'AC Service', 'Chimney Service', 'Geyser Service', 'Fan Repair']
+    popularServices: ['Electrician', 'AC Service', 'Chimney Service', 'Geyser Service', 'Fan Repair'],
+    nearbyBelts: ['Chipiyana Buzurg', 'Dundahera', 'NH-24 Corridor', 'Lal Kuan'],
+    localContext: 'Quick NH-24 dispatch covering Crossings Republik residential towers and adjacent Chipiyana Buzurg / Shahberi borders with transparent online rate cards and verified technicians.',
+    faqs: [
+      {
+        q: 'Can you reach Crossings Republik flats near NH-24 and Chipiyana Buzurg same day?',
+        a: 'Yes. Our field team crosses directly via Chipiyana / NH-24 link roads, covering Mahagun Mascot, Panchsheel Wellington, Saviour Greenisle, and GH-7 apartments on the same day.'
+      },
+      {
+        q: 'Do Crossings Republik rates match the Gaur City & Noida Extension rate card?',
+        a: 'Yes, inspection charges (AC/RO ₹299, Geyser/WM/Fridge ₹249, Chimney ₹199) and standard labour rates remain 100% uniform with no extra hidden travel surcharge.'
+      },
+      {
+        q: 'How can residents book AC gas charging or kitchen chimney cleaning in Crossings Republik?',
+        a: 'Book directly online at kselectrical.in/book or call +91 7500012911 / +91 7895321472 to schedule your preferred time slot.'
+      }
+    ]
   },
   {
     name: 'Sector 4',
     slug: 'sector-4',
-    tagline: 'Noida Extension Sector 4 Township, Gaur Saundaryam & High-Rise Enclaves',
-    landmarks: ['Gaur Saundaryam', 'Amrapali Dream Valley', 'La Residentia', 'Town Park'],
+    tagline: 'Noida Extension Sector 4 Township, Gaur Saundaryam, Amrapali Golf Homes & Gaur City 1 Belt',
+    landmarks: ['Gaur Saundaryam', 'Amrapali Golf Homes', 'La Residentia', 'Town Park Sector 4', 'Boulevard Walk'],
     postalCode: '201306',
-    popularServices: ['AC Repair', 'Electrician', 'Chimney Service', 'RO Purifier Service']
+    popularServices: ['AC Repair', 'Electrician', 'Chimney Service', 'RO Purifier Service'],
+    nearbyBelts: ['Char Murti Chowk', 'Sector 2', 'Shahberi', 'Techzone 4'],
+    localContext: 'Immediate dispatch across Sector 4 high-rise communities, commercial plazas, and adjacent Sector 2 / Char Murti residences with transparent estimates.',
+    faqs: [
+      {
+        q: 'How fast is technician arrival in Sector 4 Greater Noida West?',
+        a: 'From nearby Char Murti Chowk, technicians arrive within 15–20 minutes across Sector 4 complexes and adjoining plazas.'
+      },
+      {
+        q: 'Do you repair kitchen chimneys and RO purifiers at home in Sector 4?',
+        a: 'Yes, all chimney degreasing, suction motor checks, and RO filter/TDS tune-ups are carried out cleanly inside your kitchen without taking appliances away unless major workshop repair is approved.'
+      }
+    ]
   },
   {
     name: 'Sector 16B',
     slug: 'sector-16b',
-    tagline: 'Sector 16B High Rise Townships, AJNARA & Eco Village Belt',
-    landmarks: ['AJNARA Le Garden', 'Supertech Eco Village 2 & 3', 'Panchsheel Greens 2', 'Nirala Aspire'],
+    tagline: 'Ajnara Homes, Ajnara Le Garden, RG Luxury Homes, Shri Radha Sky Gardens, Emenox La Solara & Eco Village 2–3',
+    landmarks: ['Ajnara Homes', 'Ajnara Le Garden', 'RG Luxury Homes (Phase 1 & 2)', 'Shri Radha Sky Gardens', 'Shri Radha Aqua Gardens', 'SKA Divya Towers', 'Emenox La Solara', 'Radhey Casa Greens 1', 'Anthem French Apartments'],
     postalCode: '201306',
-    popularServices: ['Electrician', 'RO Service', 'AC Installation', 'Washing Machine Repair']
+    popularServices: ['Electrician', 'RO Service', 'AC Installation', 'Washing Machine Repair'],
+    nearbyBelts: ['Haibatpur', 'Chipiyana Buzurg', 'Sector 16', 'Ek Murti Road'],
+    localContext: 'Hyper-local Sector 16B coverage spanning Ajnara Homes, Ajnara Le Garden, RG Luxury Homes, Shri Radha Sky & Aqua Gardens, SKA Divya Towers, Emenox La Solara, Radhey Casa Greens 1, Anthem French Apartments, Supertech Eco Village 2–3, and Panchsheel Greens 1–2—extending seamlessly into neighbouring Haibatpur and Chipiyana Buzurg.',
+    faqs: [
+      {
+        q: 'How do technicians manage high-rise outdoor AC installations and balcony bird nets in Sector 16B towers?',
+        a: 'High-floor apartments in Ajnara Homes, RG Luxury Homes, SKA Divya Towers, and Emenox La Solara face strong winds and narrow ODU ledges. Our installers use rust-proof fastener anchors, proper drain slope routing, and heavy-duty safety belts.'
+      },
+      {
+        q: 'Why do washing machine inlet valves and geysers fail often around Sector 16B & Haibatpur?',
+        a: 'Sediment and hard-water scaling choke washing machine inlet screens and geyser elements. We flush inlet valves, perform deep drum tub cleaning (₹999), and descale geyser tanks cleanly.'
+      },
+      {
+        q: 'What is the arrival time and helpline for Sector 16B bookings?',
+        a: 'Dispatch between Ek Murti and Char Murti reaches Sector 16B gates in 15–20 minutes. Call +91 7500012911 or +91 7895321472 or book online for quick confirmation.'
+      }
+    ]
   },
   {
     name: 'Pari Chowk',
@@ -138,18 +267,35 @@ const AREA_LIST: AreaInfo[] = [
   {
     name: 'Bisrakh',
     slug: 'bisrakh',
-    tagline: 'Bisrakh Jalalpur Township & Surrounding High-Rise Societies',
-    landmarks: ['Bisrakh Temple Road', 'Eco Village 1', 'Nirala Estate Phase 1', 'Trident Embassy'],
+    tagline: 'Bisrakh Jalpura Township, Eco Village 1, Sector 1 & Adjoining Residential Enclaves',
+    landmarks: ['Bisrakh Temple Road', 'Eco Village 1', 'Nirala Estate Phase 1', 'Trident Embassy', 'Aimnabad'],
     postalCode: '201306',
-    popularServices: ['Electrician', 'Refrigerator Repair', 'Fan Service', 'AC Wet Wash']
+    popularServices: ['Electrician', 'Refrigerator Repair', 'Fan Service', 'AC Wet Wash'],
+    nearbyBelts: ['Jalpura', 'Aimnabad', 'Patwari', 'Vaidpura', 'Saini', 'Ecotech 3']
   },
   {
     name: 'Techzone 4',
     slug: 'techzone-4',
-    tagline: 'IT Park, Supertech Eco Village 1, Cherry County & Spring Elmas Belt',
-    landmarks: ['Supertech Eco Village 1', 'Cherry County', 'Spring Elmas', 'Stellar Jeevan', 'Patwari'],
+    tagline: 'Amrapali Dream Valley, Verona Heights, Eternia, Saviour Greenarch, Cherry County, CRC Joyous & NX-One',
+    landmarks: ['Amrapali Dream Valley', 'Amrapali Verona Heights', 'Amrapali Leisure Valley / Eternia Residences', 'Saviour Greenarch', 'Mayfair Residency', 'Apex Splendour', 'KVD Wind Park', 'CRC Joyous', 'NX-One', 'Cherry County'],
     postalCode: '201306',
-    popularServices: ['AC Service', 'Electrician', 'Washing Machine Repair', 'RO Service']
+    popularServices: ['AC Service', 'Electrician', 'Washing Machine Repair', 'RO Service'],
+    nearbyBelts: ['Ithaira', 'Patwari', 'Bisrakh', 'Ecotech 3', 'Sector 16B'],
+    localContext: 'Serving the entire Techzone 4 stretch—including Amrapali Dream Valley, Verona Heights, Eternia Residences, Saviour Greenarch, Mayfair Residency, Apex Splendour, KVD Wind Park, CRC Joyous, NX-One studio units, Cherry County, and Eco Village 1—alongside nearby Ithaira, Patwari, Bisrakh, and Ecotech 3.',
+    faqs: [
+      {
+        q: 'Can you service compact studio & commercial ACs in NX-One and Techzone 4 towers?',
+        a: 'Yes. We handle both studio/commercial split units in NX-One and residential apartments/villas across Amrapali Dream Valley, Saviour Greenarch, Verona Heights, and CRC Joyous with full jet-wash protection.'
+      },
+      {
+        q: 'How do voltage spikes near Ithaira, Patwari & Ecotech 3 affect fridges, fans & inverter PCBs?',
+        a: 'Sudden voltage fluctuations around feeder transitions can blow refrigerator PTC relays, BLDC fan drive boards, and AC capacitors. Our electricians carry tested capacitors, relays, and surge protection advice on every doorstep visit.'
+      },
+      {
+        q: 'How fast can a technician reach Techzone 4 from Ek Murti or Char Murti Chowk?',
+        a: 'Both our Char Murti and Ek Murti dispatch teams sit right at the boundary of Techzone 4, giving NX-One, Amrapali Dream Valley, and nearby towers 15–20 minute arrival times. Call +91 7500012911 or +91 7895321472.'
+      }
+    ]
   },
   {
     name: 'Ecotech',
@@ -162,10 +308,26 @@ const AREA_LIST: AreaInfo[] = [
   {
     name: 'Greater Noida West',
     slug: 'greater-noida-west',
-    tagline: 'Complete Greater Noida West Township, Gaur City & Sector Network',
-    landmarks: ['Gaur City 1 & 2', 'Char Murti', 'Ek Murti', 'Shahberi', 'Surajpur', 'Bisrakh'],
+    tagline: 'Complete Greater Noida West Network — Gaur City, Sector 1, 2, 3, 4, 10, 12, 16B, 16C, Techzone 4 & Tilpata Belt',
+    landmarks: ['Gaur City 1 & 2', 'Char Murti', 'Ek Murti', 'Sector 1, 10 & 12', 'Sector 16B & Techzone 4', 'Knowledge Park 5'],
     postalCode: '201306',
-    popularServices: ['AC Service & Repair', 'RO Service', 'Electrician', 'All Appliance Services']
+    popularServices: ['AC Service & Repair', 'RO Service', 'Electrician', 'All Appliance Services'],
+    nearbyBelts: ['Bisrakh', 'Jalpura', 'Aimnabad', 'Patwari', 'Vaidpura', 'Saini', 'Haibatpur', 'Ithaira', 'Chipiyana Buzurg', 'Shahberi', 'Sector 2', 'Sector 3', 'Ecotech 3', 'Milak Lachchhi', 'Achheja', 'Bhanauta'],
+    localContext: 'Unifying every residential zone across Greater Noida West—from Gaur City 1 & 2, Char Murti, and Ek Murti to Sector 1, Sector 2, Sector 3, Sector 10, Sector 12, Sector 16B, Sector 16C, Techzone 4, Knowledge Park 5, Ecotech 3, Bisrakh, Jalpura, Aimnabad, Patwari, Vaidpura, Saini, Haibatpur, Ithaira, Chipiyana Buzurg, Shahberi, Milak Lachchhi, Achheja, and Bhanauta.',
+    faqs: [
+      {
+        q: 'Which residential sectors and villages around Greater Noida West do you serve?',
+        a: `We cover ${GREATER_NOIDA_WEST_SOCIETIES.length} major societies across Gaur City 1 & 2, Char Murti, Ek Murti, Sector 1, 2, 3, 4, 10, 12, 16B, 16C, Techzone 4, and Knowledge Park 5, plus neighbouring belts including Bisrakh, Jalpura, Aimnabad, Patwari, Vaidpura, Saini, Haibatpur, Ithaira, Chipiyana Buzurg, Shahberi, Ecotech 3, Milak Lachchhi, Achheja, and Bhanauta.`
+      },
+      {
+        q: 'Why is an annual pre-summer AC jet wash & RO filter check essential in Greater Noida West?',
+        a: 'High borewell TDS deposits scale geysers and RO filters, while ongoing sector construction dust settles deep inside AC evaporator coils and chimney blowers. Preventive service improves efficiency and prevents expensive compressor or PCB damage.'
+      },
+      {
+        q: 'What are the official KS Electrical helpline numbers for Greater Noida West?',
+        a: 'You can reach our verified local team 7 days a week on +91 7500012911 or +91 7895321472 with upfront rate cards and 30-day service warranty.'
+      }
+    ]
   },
   {
     name: 'Ghaziabad',
@@ -185,6 +347,7 @@ interface AreaHubPageProps {
 export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
   const { areaSlug } = useParams<{ areaSlug?: string }>();
   const navigate = useNavigate();
+  const [zoneSelection, setZoneSelection] = useState<{ scope: string; zone: string }>({ scope: '', zone: 'ALL' });
 
   // Redirect legacy singular alias /we-serve/crossing-republik -> /we-serve/crossings-republik
   const rawSlug = areaSlug?.toLowerCase();
@@ -195,22 +358,43 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
     ? AREA_LIST.find(a => a.slug === rawSlug)
     : null;
 
+  const primaryPhone = businessConfig.contacts[0] || '7500012911';
+  const secondaryPhone = businessConfig.contacts[1] || '7895321472';
+
   // Render Individual Area Landing Page
   if (areaSlug && currentArea) {
     const canonicalSlug = currentArea.slug;
     const isCrossingsHub = canonicalSlug === 'crossings-republik';
     const supportsLocalLanding = VALID_LOCAL_HUBS.includes(canonicalSlug);
+    const activeZone = zoneSelection.scope === canonicalSlug ? zoneSelection.zone : 'ALL';
     // Filter relevant residential societies for this area
     const matchingSocieties = GREATER_NOIDA_WEST_SOCIETIES.filter(s => {
       if (currentArea.slug === 'greater-noida-west' || currentArea.slug === 'noida-extension') return true;
-      if (currentArea.slug === 'gaur-city-1') return s.zone === 'Gaur City 1';
-      if (currentArea.slug === 'gaur-city-2') return s.zone === 'Gaur City 2';
-      if (currentArea.slug === 'char-murti') return s.zone === 'Char Murti' || s.zone === 'Gaur City 1';
-      if (currentArea.slug === 'ek-murti') return s.zone === 'Ek Murti' || s.zone === 'Sector 16B' || s.zone === 'Techzone 4';
-      if (currentArea.slug === 'sector-16b') return s.zone === 'Ek Murti' || s.zone === 'Sector 16B';
-      if (currentArea.slug === 'techzone-4') return s.zone === 'Techzone 4' || s.sector.includes('Techzone 4');
+      if (currentArea.slug === 'gaur-city-1') return s.hubSlug === 'gaur-city-1' || s.zone === 'Gaur City 1';
+      if (currentArea.slug === 'gaur-city-2') return s.hubSlug === 'gaur-city-2' || s.zone === 'Gaur City 2';
+      if (currentArea.slug === 'char-murti') return s.hubSlug === 'char-murti' || s.zone === 'Char Murti' || s.zone === 'Gaur City 1';
+      if (currentArea.slug === 'ek-murti') {
+        return (
+          s.hubSlug === 'ek-murti' ||
+          s.zone === 'Ek Murti' ||
+          s.zone === 'Sector 16B' ||
+          s.zone === 'Techzone 4' ||
+          s.zone === 'Sector 1' ||
+          s.zone === 'Sector 10' ||
+          s.zone === 'Sector 12' ||
+          s.zone === 'Knowledge Park 5'
+        );
+      }
+      if (currentArea.slug === 'sector-16b') return s.hubSlug === 'sector-16b' || s.zone === 'Sector 16B' || s.sector.includes('Sector 16B');
+      if (currentArea.slug === 'techzone-4') return s.hubSlug === 'techzone-4' || s.zone === 'Techzone 4' || s.sector.includes('Techzone 4');
+      if (currentArea.slug === 'sector-4') return s.sector.includes('Sector 4');
       return s.hubSlug === currentArea.slug;
     });
+    const availableHubZones = Array.from(new Set(matchingSocieties.map(s => s.zone)));
+    const displayedSocieties = activeZone === 'ALL'
+      ? matchingSocieties
+      : matchingSocieties.filter(s => s.zone === activeZone);
+    const schemaAreaServed = Array.from(new Set([currentArea.name, ...(currentArea.nearbyBelts || [])]));
 
     return (
       <div className="min-h-screen bg-slate-50 font-sans pb-16">
@@ -240,11 +424,18 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
               "name": `KS Electrical & AC Services - ${currentArea.name}`,
               "description": `Certified doorstep electrician, AC repair, RO service, and appliance repair in ${currentArea.name}. Under 30-minute dispatch guaranteed.`,
               "telephone": `+91-${businessConfig.contacts[0]}`,
+              "contactPoint": businessConfig.contacts.map((num) => ({
+                "@type": "ContactPoint",
+                "telephone": `+91-${num}`,
+                "contactType": "customer service",
+                "areaServed": "IN",
+                "availableLanguage": ["en", "hi"]
+              })),
               "url": `https://www.kselectrical.in/we-serve/${canonicalSlug}`,
-              "areaServed": {
+              "areaServed": schemaAreaServed.map((areaName) => ({
                 "@type": "AdministrativeArea",
-                "name": currentArea.name
-              },
+                "name": areaName
+              })),
               "postalCode": currentArea.postalCode,
               "address": {
                 "@type": "PostalAddress",
@@ -263,6 +454,27 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
             })
           }}
         />
+
+        {/* FAQ Schema for Area Hub */}
+        {currentArea.faqs && currentArea.faqs.length > 0 && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                "mainEntity": currentArea.faqs.map((f) => ({
+                  "@type": "Question",
+                  "name": f.q,
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": f.a
+                  }
+                }))
+              })
+            }}
+          />
+        )}
 
         {/* HERO SECTION FOR AREA */}
         <section className="bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 text-white pt-12 pb-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
@@ -298,7 +510,7 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
             </div>
 
             {/* Quick Action Buttons */}
-            <div className="pt-4 flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
+            <div className="pt-4 flex flex-col sm:flex-row gap-3 justify-center max-w-xl mx-auto">
               <Link
                 to="/book"
                 className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold text-sm uppercase tracking-wider transition-all shadow-lg hover:scale-105"
@@ -307,11 +519,18 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
                 <span>Book Service Now</span>
               </Link>
               <a
-                href={`tel:+91${businessConfig.contacts[0] || '7500012911'}`}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold text-sm transition-all"
+                href={`tel:+91${primaryPhone}`}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold text-sm transition-all"
               >
                 <PhoneCall size={16} />
-                <span>Call Technician</span>
+                <span>Call {primaryPhone}</span>
+              </a>
+              <a
+                href={`tel:+91${secondaryPhone}`}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-100 rounded-xl font-bold text-sm transition-all"
+              >
+                <PhoneCall size={16} />
+                <span>Call {secondaryPhone}</span>
               </a>
             </div>
 
@@ -320,52 +539,100 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
 
         {/* LANDMARKS & COVERED SOCIETIES BADGE BAR */}
         <section className="py-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto -mt-6 relative z-20">
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-lg flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center shrink-0">
-                <Building size={20} />
-              </div>
-              <div>
-                <span className="text-xs font-extrabold text-slate-400 uppercase tracking-wider block">
-                  Top Societies &amp; Landmarks Covered in {currentArea.name}
-                </span>
-                <div className="flex flex-wrap gap-2 mt-1">
-                  {currentArea.landmarks.map((landmark, idx) => (
-                    <span key={idx} className="px-2.5 py-0.5 bg-slate-100 text-slate-700 rounded-md text-xs font-bold">
-                      📍 {landmark}
-                    </span>
-                  ))}
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-lg space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center shrink-0 mt-0.5">
+                  <Building size={20} />
+                </div>
+                <div>
+                  <span className="text-xs font-extrabold text-slate-400 uppercase tracking-wider block">
+                    Top Societies &amp; Landmarks Covered in {currentArea.name}
+                  </span>
+                  <div className="flex flex-wrap gap-2 mt-1.5">
+                    {currentArea.landmarks.map((landmark, idx) => (
+                      <span key={idx} className="px-2.5 py-0.5 bg-slate-100 text-slate-700 rounded-md text-xs font-bold">
+                        📍 {landmark}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
+
+              <Link
+                to="/we-serve"
+                className="text-xs font-bold text-brand-blue hover:underline shrink-0"
+              >
+                View All Locations →
+              </Link>
             </div>
 
-            <Link
-              to="/we-serve"
-              className="text-xs font-bold text-brand-blue hover:underline shrink-0"
-            >
-              View All Locations →
-            </Link>
+            {(currentArea.localContext || (currentArea.nearbyBelts && currentArea.nearbyBelts.length > 0)) && (
+              <div className="pt-3 border-t border-slate-100 space-y-2.5 text-left">
+                {currentArea.localContext && (
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+                    {currentArea.localContext}
+                  </p>
+                )}
+                {currentArea.nearbyBelts && currentArea.nearbyBelts.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 mr-1">
+                      Nearby Belts &amp; Sectors:
+                    </span>
+                    {currentArea.nearbyBelts.map((belt) => (
+                      <span
+                        key={belt}
+                        className="px-2.5 py-0.5 bg-blue-50/70 text-blue-800 border border-blue-100 rounded-md text-[11px] font-bold"
+                      >
+                        {belt}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </section>
 
         {/* DEDICATED RESIDENTIAL SOCIETIES DIRECTORY FOR THIS AREA */}
         {matchingSocieties.length > 0 ? (
           <section className="py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-4">
-            <div className="text-left space-y-1">
-              <div className="flex items-center gap-2 text-brand-orange text-xs font-black uppercase tracking-wider">
-                <Sparkles size={14} />
-                <span>Society Doorstep Coverage</span>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 text-left">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-brand-orange text-xs font-black uppercase tracking-wider">
+                  <Sparkles size={14} />
+                  <span>Society Doorstep Coverage ({matchingSocieties.length} Societies)</span>
+                </div>
+                <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+                  High-Rise Societies We Serve in {currentArea.name} (15–25 Min Visit)
+                </h2>
+                <p className="text-slate-500 text-xs sm:text-sm font-semibold">
+                  Dedicated technician vans stationed near your society gate for instant arrival. Helpline: +91 {primaryPhone} / +91 {secondaryPhone}.
+                </p>
               </div>
-              <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-                High-Rise Societies We Serve in {currentArea.name} (15–20 Min Visit)
-              </h2>
-              <p className="text-slate-500 text-xs sm:text-sm font-semibold">
-                Dedicated technician vans stationed near your society gate for instant arrival.
-              </p>
+
+              {availableHubZones.length > 1 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {['ALL', ...availableHubZones].map((zone) => (
+                    <button
+                      key={zone}
+                      type="button"
+                      onClick={() => setZoneSelection({ scope: canonicalSlug, zone })}
+                      className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                        activeZone === zone
+                          ? 'bg-brand-blue text-white shadow-xs'
+                          : 'bg-white border border-slate-200 text-slate-600 hover:border-brand-blue hover:text-brand-blue'
+                      }`}
+                    >
+                      {zone}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {matchingSocieties.map((soc, idx) => (
+              {displayedSocieties.map((soc, idx) => (
                 <div
                   key={idx}
                   role="button"
@@ -535,9 +802,76 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
           </div>
         </section>
 
+        {/* HYPER-LOCAL FAQ SECTION */}
+        {currentArea.faqs && currentArea.faqs.length > 0 && (
+          <section className="pt-2 pb-10 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-4 text-left">
+            <div className="space-y-1">
+              <span className="text-[11px] font-black uppercase tracking-wider text-brand-orange">
+                Local Troubleshooting &amp; Dispatch Guide
+              </span>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+                Common Questions in {currentArea.name}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3.5">
+              {currentArea.faqs.map((item) => (
+                <div
+                  key={item.q}
+                  className="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs space-y-2"
+                >
+                  <h3 className="font-extrabold text-slate-900 text-sm sm:text-base flex items-start gap-2.5">
+                    <HelpCircle size={18} className="text-brand-blue shrink-0 mt-0.5" />
+                    <span>{item.q}</span>
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pl-7">
+                    {item.a}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="bg-slate-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-0.5">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+                  Direct Greater Noida West Support Desk
+                </span>
+                <p className="text-sm font-bold text-slate-200">
+                  Need urgent AC, electrician, geyser, or RO help in {currentArea.name}?
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <a
+                  href={`tel:+91${primaryPhone}`}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-extrabold transition-colors"
+                >
+                  <PhoneCall size={14} />
+                  <span>+91 {primaryPhone}</span>
+                </a>
+                <a
+                  href={`tel:+91${secondaryPhone}`}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-xl text-xs font-extrabold transition-colors"
+                >
+                  <PhoneCall size={14} />
+                  <span>+91 {secondaryPhone}</span>
+                </a>
+              </div>
+            </div>
+          </section>
+        )}
+
       </div>
     );
   }
+
+  const directoryZones = [
+    'ALL',
+    ...Array.from(new Set(GREATER_NOIDA_WEST_SOCIETIES.map(s => s.zone))),
+  ];
+  const activeDirectoryZone = zoneSelection.scope === 'DIRECTORY' ? zoneSelection.zone : 'ALL';
+  const filteredDirectorySocieties = activeDirectoryZone === 'ALL'
+    ? GREATER_NOIDA_WEST_SOCIETIES
+    : GREATER_NOIDA_WEST_SOCIETIES.filter(s => s.zone === activeDirectoryZone);
 
   // Render MAIN AREA DIRECTORY HUB (`/we-serve`)
   return (
@@ -627,23 +961,43 @@ export const AreaHubPage: React.FC<AreaHubPageProps> = ({ onAddToCart }) => {
 
         {/* COMPLETE RESIDENTIAL SOCIETIES DIRECTORY */}
         <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-xl space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
             <div>
               <span className="text-[10px] text-brand-orange bg-orange-50 border border-orange-200 px-3 py-1 rounded-full font-black uppercase tracking-wider inline-block mb-1">
-                30+ High-Rise Societies
+                {GREATER_NOIDA_WEST_SOCIETIES.length} High-Rise Societies
               </span>
               <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-                Residential Societies Network in Gaur City, Char Murti &amp; Ek Murti
+                Residential Societies Network across Gaur City, Sector 1–16B, Techzone 4 &amp; Ek Murti
               </h2>
+              <p className="text-xs text-slate-500 font-semibold mt-1">
+                Helpline: +91 {primaryPhone} / +91 {secondaryPhone} • Coverage extends across Bisrakh, Jalpura, Aimnabad, Patwari, Vaidpura, Saini, Haibatpur, Ithaira, Chipiyana Buzurg, Shahberi, Ecotech 3 &amp; Tilpata.
+              </p>
             </div>
-            <Link to="/book" className="hidden sm:inline-flex items-center gap-1.5 text-xs font-black text-brand-blue hover:underline">
+            <Link to="/book" className="hidden sm:inline-flex items-center gap-1.5 text-xs font-black text-brand-blue hover:underline shrink-0">
               <span>Book Doorstep Visit</span>
               <ArrowRight size={14} />
             </Link>
           </div>
 
+          <div className="flex flex-wrap gap-2">
+            {directoryZones.map((zone) => (
+              <button
+                key={zone}
+                type="button"
+                onClick={() => setZoneSelection({ scope: 'DIRECTORY', zone })}
+                className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                  activeDirectoryZone === zone
+                    ? 'bg-brand-blue text-white shadow-xs'
+                    : 'bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-brand-blue'
+                }`}
+              >
+                {zone}
+              </button>
+            ))}
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {GREATER_NOIDA_WEST_SOCIETIES.map((soc, idx) => (
+            {filteredDirectorySocieties.map((soc, idx) => (
               <div 
                 key={idx}
                 className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between space-y-3 hover:border-brand-blue hover:bg-white transition-all shadow-2xs"

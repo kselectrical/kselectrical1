@@ -190,7 +190,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       title: 'Electrician Services',
       titleHindi: 'Licensed Wiring & Repairs',
       image: '/images/services/electrician.webp',
-      path: '/services/mcb-upgrade',
+      path: '/services/electrician-service',
       startingPrice: '₹79',
       responseTime: '25 Min',
       desc: 'Residential wiring tracing, short circuit repair, smart MCB & distribution box upgrade, and inverter service.'
@@ -199,7 +199,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       title: 'Fan Services',
       titleHindi: 'Ceiling & Smart BLDC Fans',
       image: '/images/services/ceiling-fan-repair-greater-noida.webp',
-      path: '/services/fan-repair',
+      path: '/services/fan-service',
       startingPrice: '₹99',
       responseTime: '30 Min',
       desc: 'Installing ceiling fans, decorative designer fans, and smart BLDC fans with remote pairing setup.'
@@ -207,7 +207,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   ];
 
   const faqs = [
-    { q: 'How quickly can a technician visit my home in Greater Noida West?', a: 'We typically assign and dispatch a certified technician within 15 to 30 minutes of booking for GaurCity 1, Gaur City 2, and Noida Extension.' },
+    { q: 'How quickly can a technician visit my home in Greater Noida West?', a: 'We typically assign and dispatch a certified technician within 15 to 30 minutes of booking for Gaur City 1, Gaur City 2, and Noida Extension.' },
     { q: 'Do you use genuine spare parts for repairs?', a: 'Yes, we source only 100% genuine, manufacturer-approved spare parts and provide a transparent bill for all replacements.' },
     { q: 'Is there a warranty on your doorstep services?', a: 'Absolutely. We offer a full 30-day doorstep service warranty. If the same issue recurs within 30 days, we fix it at zero cost.' },
     { q: 'How do I pay for the completed service?', a: 'You can pay securely via UPI, Google Pay, PhonePe, Paytm, Cash, or Credit/Debit Cards after the repair is completed to your satisfaction.' }
@@ -414,7 +414,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <Link
                     key={i}
                     to={svc.path}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 text-xs font-medium hover:border-primary hover:text-primary transition-colors shadow-sm cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-gray-200 text-gray-700 text-xs font-medium hover:border-primary hover:text-primary transition-colors shadow-sm cursor-pointer"
                   >
                     {svc.icon}
                     <span>{svc.label}</span>
@@ -1201,10 +1201,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               15–30 Min Doorstep Dispatch • Greater Noida West
             </span>
             <h2 className="text-white font-black text-2xl sm:text-4xl tracking-tight leading-tight">
-              Serving Gaur City 1 &amp; 2, Char Murti, Ek Murti &amp; 30+ Societies
+              Serving Gaur City 1 &amp; 2, Char Murti, Ek Murti &amp; {GREATER_NOIDA_WEST_SOCIETIES.length}+ Societies
             </h2>
             <p className="text-slate-300 text-xs sm:text-sm font-medium leading-relaxed">
-              Our mobile technicians are available 24x7 across <strong className="text-white">Gaur City 1 &amp; 2, Char Murti Chowk, Ek Murti</strong>, and all Greater Noida West societies. Book online or call now.
+              Our mobile technicians cover <strong className="text-white">Gaur City 1 &amp; 2, Char Murti, Ek Murti, Sector 1, Sector 10, Sector 12, Sector 16B, Techzone 4</strong>, and Knowledge Park 5 societies. Helpline: +91 7500012911 / +91 7895321472.
             </p>
           </div>
 
@@ -1237,9 +1237,9 @@ export const HomePage: React.FC<HomePageProps> = ({
               },
               {
                 title: 'Ek Murti Chowk',
-                hindi: 'Buddha Chowk / Sector 1–16B',
+                hindi: 'Sector 1, 10, 12, Bisrakh & Tilpata',
                 slug: 'ek-murti',
-                desc: 'Eco Village 1-2-3, Panchsheel Greens, Cherry County, Ace City & Nirala Estate',
+                desc: 'Eco Village 1-3, Stellar One, ATS Destinaire, Happy Trails, Eldeco La Vida Bella & Knowledge Park 5',
                 pincode: '201306',
                 time: '20 Min Dispatch'
               }
@@ -1289,7 +1289,19 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               {/* Zone Filter Tabs */}
               <div className="flex flex-wrap gap-2">
-                {['ALL', 'Gaur City 1', 'Gaur City 2', 'Char Murti', 'Ek Murti'].map((zone) => (
+                {[
+                  'ALL',
+                  'Gaur City 1',
+                  'Gaur City 2',
+                  'Char Murti',
+                  'Ek Murti',
+                  'Sector 16B',
+                  'Techzone 4',
+                  'Sector 1',
+                  'Sector 10',
+                  'Sector 12',
+                  'Knowledge Park 5',
+                ].map((zone) => (
                   <button
                     key={zone}
                     type="button"

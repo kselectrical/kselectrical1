@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Search, Plus, X, MapPin } from 'lucide-react';
 import { ALL_SEARCHABLE_AREAS, SERVICE_AREA_OPTIONS } from '../technicianConstants';
+import { GREATER_NOIDA_WEST_SOCIETIES } from '../societiesData';
 
 interface SearchableAreaPickerProps {
   selectedAreas: string[];
@@ -12,6 +13,11 @@ interface SearchableAreaPickerProps {
 }
 
 const mainAreaSet = new Set<string>(SERVICE_AREA_OPTIONS.map((a) => a.toLowerCase()));
+
+const SOCIETY_SEARCH_OPTIONS = GREATER_NOIDA_WEST_SOCIETIES.map(
+  (soc) => `${soc.name} (${soc.sector}, ${soc.zone})`
+);
+const SEARCH_POOL = Array.from(new Set([...ALL_SEARCHABLE_AREAS, ...SOCIETY_SEARCH_OPTIONS]));
 
 export const SearchableAreaPicker: React.FC<SearchableAreaPickerProps> = ({
   selectedAreas,
@@ -38,12 +44,12 @@ export const SearchableAreaPicker: React.FC<SearchableAreaPickerProps> = ({
 
   const suggestions = useMemo(() => {
     const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
-    return ALL_SEARCHABLE_AREAS.filter((area) => {
+    return SEARCH_POOL.filter((area) => {
       const lower = area.toLowerCase();
       if (selectedLowerSet.has(lower)) return false;
       if (tokens.length === 0) return true;
       return tokens.every((token) => lower.includes(token));
-    });
+    }).slice(0, tokens.length === 0 ? 45 : 60);
   }, [normalizedQuery, selectedLowerSet]);
 
   const exactAlreadySelected = useMemo(

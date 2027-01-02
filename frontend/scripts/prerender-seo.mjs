@@ -8,6 +8,8 @@ const __dirname = path.dirname(__filename);
 const BASE_URL = 'https://www.kselectrical.in';
 const PHONE_DISPLAY = '+91 7500012911';
 const PHONE_TEL = '+917500012911';
+const PHONE_ALT_DISPLAY = '+91 7895321472';
+const PHONE_ALT_TEL = '+917895321472';
 
 const ROUTES = [
   // 9 Core Service Category Pages (exact rates matched to frontend/src/data.ts)
@@ -312,10 +314,10 @@ const ROUTES = [
     route: '/we-serve/gaur-city-1',
     title: 'Gaur City 1 Doorstep AC Service, Electrician & Appliance Repair | KS Electrical',
     description:
-      'Fast doorstep electrician, AC repair, RO service, and appliance repair in Gaur City 1 (1st to 7th Avenues, Gaur Saundaryam, Gaur City Mall). Verified local technicians with 30-day warranty.',
+      'Fast doorstep electrician, AC repair, RO service, and appliance repair in Gaur City 1 (1st to 7th Avenues, Amrapali Centurian Park Terrace Homes, Gaur City Center, Boulevard Walk). Verified technicians with 30-day warranty.',
     h1: 'Doorstep AC & Electrician Services in Gaur City 1',
     intro:
-      'Serving 1st to 7th Avenues, Gaur Saundaryam, Gaur City Mall, and Galaxy Diamond Plaza with transparent upfront rates and same-day local dispatch.',
+      'Serving 1st to 7th Avenues, Amrapali Centurian Park Terrace Homes, Gaur City Center, Boulevard Walk, Gaur Saundaryam, Sector 4, Sector 2, and Shahberi with upfront rates and 15–20 min dispatch.',
     highlights: [
       'AC Repair Check-up ₹299 • Split Jet Wash ₹499',
       'Electrician Switch/Socket ₹79 • MCB ₹169',
@@ -326,10 +328,10 @@ const ROUTES = [
     route: '/we-serve/gaur-city-2',
     title: 'Gaur City 2 Doorstep AC Service, Electrician & Appliance Repair | KS Electrical',
     description:
-      'Fast doorstep electrician, AC repair, RO service, and appliance repair in Gaur City 2 (10th, 11th, 12th, 14th, 16th Avenues, Gaur City Center). Verified local technicians with 30-day warranty.',
+      'Fast doorstep electrician, AC repair, RO service, and appliance repair in Gaur City 2 & Sector 16C (10th–16th Avenues, Sam Palm Olympia, VVIP Homes, Divyansh Flora, Casa Woodstock). Verified technicians with 30-day warranty.',
     h1: 'Doorstep AC & Electrician Services in Gaur City 2',
     intro:
-      'Local technicians serving 10th to 16th Avenues, Gaur City Center, Galleria Market, and nearby societies for AC, electrical, RO, and appliance work.',
+      'Local technicians serving 10th to 16th Avenues, Sam Palm Olympia, VVIP Homes, Divyansh Flora, Casa Woodstock, Geotech Pristine Avenue, Wall Rock Aishwaryam, Krishna Apra Royal Court, and nearby Chipiyana Buzurg.',
     highlights: [
       'AC Repair Check-up ₹299 • Split Jet Wash ₹499',
       'AC Gas Refill (R32/R22) ₹2,799 • Install ₹1,299',
@@ -340,10 +342,10 @@ const ROUTES = [
     route: '/we-serve/noida-extension',
     title: 'Noida Extension Doorstep AC Service, Electrician & Appliance Repair | KS Electrical',
     description:
-      'Fast doorstep electrician, AC repair, RO service, and appliance repair across Noida Extension high-rise societies & plazas. Transparent rates and 30-day warranty.',
+      'Fast doorstep electrician, AC repair, RO service, and appliance repair across Noida Extension Sector 1, 2, 3, 4, 10, 12, 16B & 16C high-rise societies. Transparent rates and 30-day warranty.',
     h1: 'Doorstep AC & Electrician Services in Noida Extension',
     intro:
-      'Serving Char Murti, Ek Murti, Kisan Chowk, Gaur City, Eco Village, and all major Noida Extension societies with upfront billing and verified technicians.',
+      'Serving Char Murti, Ek Murti, Gaur City 1 & 2, Sector 1–16C, Techzone 4, Knowledge Park 5, Bisrakh, Shahberi, Haibatpur, and Chipiyana Buzurg with upfront billing.',
     highlights: [
       'AC Jet Wash ₹499 • Check-up ₹299',
       'RO Service ₹299 • Chimney Check-up ₹199',
@@ -368,10 +370,10 @@ const ROUTES = [
     route: '/we-serve/greater-noida-west',
     title: 'Greater Noida West Doorstep AC Service, Electrician & Appliance Repair | KS Electrical',
     description:
-      'Complete doorstep AC service, electrician, RO filter, washing machine, fridge, geyser & chimney repair across Greater Noida West. Verified technicians & 30-day warranty.',
+      'Complete doorstep AC service, electrician, RO filter, washing machine, fridge, geyser & chimney repair across 95+ societies in Greater Noida West. Verified technicians & 30-day warranty.',
     h1: 'Doorstep AC & Electrician Services in Greater Noida West',
     intro:
-      'Full coverage across Gaur City 1 & 2, Char Murti, Ek Murti, Techzone 4, Sector 16B, Bisrakh, and surrounding Greater Noida West societies.',
+      'Full coverage across Gaur City 1 & 2, Char Murti, Ek Murti, Sector 1, 2, 3, 4, 10, 12, 16B, 16C, Techzone 4, Knowledge Park 5, Bisrakh, Jalpura, Aimnabad, Patwari, Vaidpura, Saini, Haibatpur, Ithaira, Chipiyana Buzurg, Shahberi, Ecotech 3, Milak Lachchhi, Achheja & Bhanauta.',
     highlights: [
       'AC Check-up ₹299 • Jet Wash ₹499 • Gas ₹2,799',
       'Switch/Socket ₹79 • MCB ₹169 • Wiring from ₹149/5m',
@@ -530,7 +532,7 @@ function buildRootFallbackHtml(page) {
 ${itemsHtml}
         </ul>
         <p style="margin:0;font-size:0.9rem;font-weight:700;color:#0f172a;">
-          Call Helpline: <a href="tel:${PHONE_TEL}" style="color:#ea580c;text-decoration:none;">${PHONE_DISPLAY}</a>
+          Call Helpline: <a href="tel:${PHONE_TEL}" style="color:#ea580c;text-decoration:none;">${PHONE_DISPLAY}</a>${page.route === '/pari-chowk-surajpur' ? '' : ` / <a href="tel:${PHONE_ALT_TEL}" style="color:#ea580c;text-decoration:none;">${PHONE_ALT_DISPLAY}</a>`}
           &nbsp;|&nbsp;
           <a href="/book" style="color:#1d4ed8;text-decoration:none;">Book Online</a>
           &nbsp;|&nbsp;
@@ -672,10 +674,10 @@ function prerenderSeoRoutes() {
       route: '/we-serve/char-murti',
       title: 'Char Murti (Gaur Chowk) Doorstep AC Service, Electrician & Appliance Repair | KS Electrical',
       description:
-        'Doorstep AC service, electrician, chimney cleaning, RO & appliance repair near Char Murti Chowk, Mahagun Mywoods & Fusion Homes with 30-day warranty.',
+        'Doorstep AC service, electrician, chimney cleaning, RO & appliance repair near Char Murti Chowk, Mahagun Mywoods, Fusion Homes, Shahberi & Haibatpur with 30-day warranty.',
       h1: 'Doorstep AC & Electrician Services in Char Murti (Gaur Chowk)',
       intro:
-        'Fast local technician visits around Char Murti Chowk, Gaur Saundaryam, Mahagun Mywoods, Fusion Homes & Kisan Chowk.',
+        'Fast 15-minute local visits around Char Murti Chowk, Gaur Saundaryam, Mahagun Mywoods, Fusion Homes, Apex Golf Avenue, Kisan Chowk, Shahberi, Haibatpur, and Chipiyana Buzurg.',
       highlights: [
         'AC Check-up ₹299 • Split Jet Wash ₹499',
         'Electrician Switch/Socket ₹79 • MCB ₹169',
@@ -686,10 +688,10 @@ function prerenderSeoRoutes() {
       route: '/we-serve/ek-murti',
       title: 'Ek Murti Chowk Doorstep AC Service, Electrician & Appliance Repair | KS Electrical',
       description:
-        'Fast doorstep AC service, electrician, RO purifier & appliance repair in Ek Murti Chowk, Eco Village 1-2-3, Cherry County & Nirala Estate with 30-day warranty.',
+        'Fast doorstep AC service, electrician, RO purifier & appliance repair in Ek Murti Chowk, Sector 1, Sector 10, Sector 12, Bisrakh & Knowledge Park 5 / Tilpata Corridor with 30-day warranty.',
       h1: 'Doorstep AC & Electrician Services in Ek Murti Chowk',
       intro:
-        'Serving Supertech Eco Village 1-2-3, Panchsheel Greens, Cherry County, Ace City & Nirala Estate with upfront rate cards.',
+        'Serving Eco Village 1–3, Sector 1 (Stellar One, Arihant One, ATS Destinaire), Sector 10 (Happy Trails, Coco County), Sector 12 (Fusion The Brook, Eldeco La Vida Bella), Imperia H2O / Knowledge Park 5, Bisrakh, Jalpura, Aimnabad, Patwari, Vaidpura, Saini, Ecotech 3, Milak Lachchhi, Achheja & Bhanauta.',
       highlights: [
         'AC Jet Wash ₹499 • Check-up ₹299',
         'RO Purifier ₹299 • Geyser Repair ₹249',
@@ -700,12 +702,12 @@ function prerenderSeoRoutes() {
       route: '/we-serve/sector-16b',
       title: 'Sector 16B Doorstep AC Service, Electrician & Appliance Repair | KS Electrical',
       description:
-        'Doorstep AC repair, electrician, RO service & washing machine repair in Sector 16B, Ajnara Le Garden & Eco Village 2-3 with 30-day warranty.',
+        'Doorstep AC repair, electrician, RO service & washing machine repair in Sector 16B (Ajnara Homes, Ajnara Le Garden, RG Luxury Homes, Shri Radha Sky Gardens, Emenox La Solara) & Haibatpur with 30-day warranty.',
       h1: 'Doorstep AC & Electrician Services in Sector 16B',
       intro:
-        'Reliable local dispatch across Sector 16B high-rise apartments with transparent pricing and genuine parts.',
+        'Reliable local dispatch across Ajnara Homes, Ajnara Le Garden, RG Luxury Homes, Shri Radha Sky & Aqua Gardens, SKA Divya Towers, Emenox La Solara, Radhey Casa Greens 1, Anthem French Apartments, Eco Village 2–3, Haibatpur, and Chipiyana Buzurg.',
       highlights: [
-        '15–30 Min Dispatch in Sector 16B Societies',
+        '15–20 Min Dispatch in Sector 16B Societies',
         'Upfront Rate Card Before Repair',
         '30-Day Warranty on Eligible Repairs',
       ],
@@ -714,10 +716,10 @@ function prerenderSeoRoutes() {
       route: '/we-serve/techzone-4',
       title: 'Techzone 4 Doorstep AC Service, Electrician & Appliance Repair | KS Electrical',
       description:
-        'Same-day doorstep electrician, AC repair, RO service & appliance repair in Techzone 4, Cherry County, Spring Elmas & Stellar Jeevan with 30-day warranty.',
+        'Same-day doorstep electrician, AC repair, RO service & appliance repair in Techzone 4 (Amrapali Dream Valley, Verona Heights, Eternia, Saviour Greenarch, NX-One, CRC Joyous) with 30-day warranty.',
       h1: 'Doorstep AC & Electrician Services in Techzone 4',
       intro:
-        'Fast doorstep maintenance across Techzone 4 residential towers and commercial hubs.',
+        'Fast doorstep maintenance across Amrapali Dream Valley, Verona Heights, Leisure Valley / Eternia Residences, Saviour Greenarch, Mayfair Residency, Apex Splendour, KVD Wind Park, CRC Joyous, NX-One, Cherry County, Ithaira, Patwari, Bisrakh & Ecotech 3.',
       highlights: [
         'AC Check-up ₹299 • Split Jet Wash ₹499',
         'Electrician, Chimney, RO & Geyser Repair',
@@ -780,6 +782,48 @@ function prerenderSeoRoutes() {
       intro: 'AC aur geyser ke 16A socket load, RCCB safety aur earthing check ke zaroori niyam.',
       highlights: ['16A Appliance Socket Check', 'MCB & RCCB Safety Guide', '24x7 Emergency Electrician Support'],
     },
+    {
+      route: '/privacy-policy',
+      title: 'Privacy Policy | KS Electrical & AC Services',
+      description:
+        'Privacy Policy for KS Electrical & AC Services describing how customer contact, booking, and digital billing details are protected in compliance with Indian law.',
+      h1: 'Privacy Policy',
+      intro:
+        'How KS Electrical & AC Services collects, uses, and protects your booking details, phone numbers, and digital service records.',
+      highlights: [
+        'Customer contact details used strictly for doorstep service coordination',
+        'Public reviews exclude private mobile numbers and emails',
+        'Digital helpline support at +91 7500012911 / +91 7895321472',
+      ],
+    },
+    {
+      route: '/terms-and-cond',
+      title: 'Terms & Conditions & 30-Day Service Warranty | KS Electrical & AC Services',
+      description:
+        'Service terms, 30-day replaced-spares & workmanship warranty policy, inspection fee adjustment, and cancellation rules for KS Electrical & AC Services.',
+      h1: 'Terms of Service & Warranty Conditions',
+      intro:
+        'Official doorstep servicing terms, prior estimate approval policy, inspection adjustment, and 30-day warranty terms.',
+      highlights: [
+        '30-Day Service & Replaced Spares Warranty on Eligible Repairs',
+        'Upfront Quotation & Customer Approval Before Part Replacement',
+        'Helpline Support: +91 7500012911 / +91 7895321472',
+      ],
+    },
+    {
+      route: '/anti-discrimination',
+      title: 'Anti-Discrimination & Customer Respect Policy | KS Electrical & AC Services',
+      description:
+        'Zero-tolerance anti-discrimination and equal treatment policy for homeowners, customers, and field technicians at KS Electrical & AC Services.',
+      h1: 'Non-Discrimination & Mutual Respect Policy',
+      intro:
+        'We serve all residential societies and customers equally with dignity, transparency, and respect across Greater Noida West & Ghaziabad.',
+      highlights: [
+        'Equal transparent rate cards across all homes and societies',
+        'Zero tolerance for discrimination against customers or technicians',
+        'Compliance Helpline: +91 7500012911 / +91 7895321472',
+      ],
+    },
   ];
   for (const page of extraStaticPages) {
     if (!routeMap.has(page.route)) {
@@ -787,7 +831,8 @@ function prerenderSeoRoutes() {
     }
   }
 
-  // Parse all 55+ entries from src/serviceCatalog.ts so every catalog URL gets its own SEO HTML & canonical
+  // Parse active catalog entries from src/serviceCatalog.ts (skipping 301-redirected AC aliases)
+  const REDIRECTED_SERVICE_SLUGS = new Set(['ac-repair', 'ac-installation']);
   const catalogPath = path.join(__dirname, '../src/serviceCatalog.ts');
   if (fs.existsSync(catalogPath)) {
     const catalogSrc = fs.readFileSync(catalogPath, 'utf8');
@@ -795,6 +840,7 @@ function prerenderSeoRoutes() {
     let match;
     while ((match = entryRegex.exec(catalogSrc)) !== null) {
       const [, srvTitle, srvSlug, srvCat] = match;
+      if (REDIRECTED_SERVICE_SLUGS.has(srvSlug)) continue;
       const route = `/services/${srvSlug}`;
       if (!routeMap.has(route)) {
         routeMap.set(route, {
@@ -822,14 +868,14 @@ function prerenderSeoRoutes() {
     { slug: 'refrigerator-repair', name: 'Refrigerator Gas Refill & Repair' },
     { slug: 'chimney-service', name: 'Kitchen Chimney Service & Deep Cleaning' },
     { slug: 'geyser-service', name: 'Geyser Service & Repair' },
-    { slug: 'fan-service', name: 'Ceiling & BLDC Fan Repair' },
+    { slug: 'fan-service', name: 'Ceiling & BLDC Fan Service' },
     { slug: 'light-service', name: 'Light & Chandelier Installation' },
     { slug: 'home-installations', name: 'Home Installations & Pigeon Net' },
     { slug: 'microwave-service', name: 'Microwave Oven Repair & Cleaning' },
   ];
   const specificLocalAdditions = [
     { slug: 'inverter-battery-service', name: 'Inverter & Battery Service' },
-    { slug: 'fan-repair', name: 'Ceiling & BLDC Fan Repair' },
+    { slug: 'fan-repair', name: 'Ceiling Fan Repair & Capacitor Replacement' },
     { slug: 'chandelier-installation', name: 'Chandelier Installation' },
     { slug: 'microwave-cleaning', name: 'Microwave Deep Cleaning' },
     { slug: 'microwave-repair', name: 'Microwave Oven Repair' },

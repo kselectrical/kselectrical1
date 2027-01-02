@@ -1,3 +1,5 @@
+import { GREATER_NOIDA_WEST_SOCIETIES } from '../../societiesData';
+
 /**
  * Local SEO Content & Structured Data Permutation Engine
  * Generates unique, non-duplicative, natural language content (800-1200 words)
@@ -51,47 +53,70 @@ const normalizeLocalLocationSlug = (slug: string): string => {
   return clean;
 };
 
+const getSocietiesForZoneOrHub = (matcher: (s: (typeof GREATER_NOIDA_WEST_SOCIETIES)[number]) => boolean, highlights: string[]) => {
+  const fromCatalog = GREATER_NOIDA_WEST_SOCIETIES.filter(matcher).map((s) => s.name);
+  return Array.from(new Set([...highlights, ...fromCatalog])).slice(0, 12);
+};
+
 const LOCATION_DB: Record<string, LocationMeta> = {
   'gaur-city-1': {
     name: 'Gaur City 1',
     landmarks: ['Gaur City Mall', 'Gaur City Plaza', 'Galaxy Diamond Plaza', 'Char Murti Chowk'],
-    societies: ['Gaur City 1st Avenue', 'Gaur City 4th Avenue', 'Gaur City 5th Avenue', 'Gaur City 6th Avenue', 'Gaur Cascades'],
-    sectors: ['Greater Noida West', 'Noida Sector 121', 'Noida Sector 122', 'Sector 4 Greater Noida'],
+    societies: getSocietiesForZoneOrHub(
+      (s) => s.hubSlug === 'gaur-city-1' || s.zone === 'Gaur City 1',
+      ['Gaur City 1st Avenue', 'Amrapali Centurian Park Terrace Homes', 'Gaur City Center', 'Boulevard Walk', 'Gaur City 4th Avenue']
+    ),
+    sectors: ['Sector 4 Greater Noida West', 'Sector 2', 'Shahberi', 'Char Murti Chowk'],
     pincode: '201301'
   },
   'gaur-city-2': {
     name: 'Gaur City 2',
     landmarks: ['Gaur City Galleria', 'City Park Gaur City 2', 'Char Murti Circle', 'Gaur High Street'],
-    societies: ['Gaur City 10th Avenue', 'Gaur City 11th Avenue', 'Gaur City 12th Avenue', 'Gaur City 14th Avenue', 'Gaur City 16th Avenue', 'Sanskriti Vihar'],
-    sectors: ['Noida Extension', 'Sector 16C Greater Noida', 'Taj Highway Corridor'],
+    societies: getSocietiesForZoneOrHub(
+      (s) => s.hubSlug === 'gaur-city-2' || s.zone === 'Gaur City 2',
+      ['Gaur City 10th Avenue', 'Sam Palm Olympia (Phase 1, 2 & 3)', 'VVIP Homes', 'Divyansh Flora', 'Casa Woodstock', 'Geotech Pristine Avenue']
+    ),
+    sectors: ['Sector 16C Greater Noida West', 'Chipiyana Buzurg', 'Shahberi', 'NH-24 Border'],
     pincode: '201301'
   },
   'char-murti': {
     name: 'Char Murti (Gaur Chowk)',
     landmarks: ['Char Murti Chowk', 'Gaur Chowk', 'Kisan Chowk', 'Gaur City Arcade'],
-    societies: ['Gaur Saundaryam', 'Mahagun Mywoods', 'Fusion Homes', 'Apex Golf Avenue', 'Amrapali Golf Homes'],
-    sectors: ['Greater Noida West', 'Gaur City 1', 'Sector 4 Greater Noida', 'Kisan Chowk Corridor'],
+    societies: getSocietiesForZoneOrHub(
+      (s) => s.hubSlug === 'char-murti' || s.zone === 'Char Murti',
+      ['Gaur Saundaryam', 'Mahagun Mywoods', 'Fusion Homes', 'Apex Golf Avenue', 'Amrapali Golf Homes']
+    ),
+    sectors: ['Sector 4 Greater Noida West', 'Sector 16C', 'Sector 2', 'Shahberi', 'Haibatpur', 'Chipiyana Buzurg'],
     pincode: '201301'
   },
   'ek-murti': {
     name: 'Ek Murti Chowk',
-    landmarks: ['Ek Murti Chowk', 'Supertech Eco Village 1, 2 & 3', 'Cherry County Road', 'Techzone 4 Belt'],
-    societies: ['Supertech Eco Village 1', 'Panchsheel Greens 1 & 2', 'Cherry County', 'Ace City', 'Nirala Estate', 'Stellar Jeevan', 'Arihant Arden', 'Hawelia Valencia'],
-    sectors: ['Sector 16B', 'Techzone 4', 'Noida Extension', 'Bisrakh Corridor'],
+    landmarks: ['Ek Murti Chowk', 'Supertech Eco Village 1, 2 & 3', 'Cherry County Road', 'Tilpata / Knowledge Park 5 Belt'],
+    societies: getSocietiesForZoneOrHub(
+      (s) => s.hubSlug === 'ek-murti' || s.zone === 'Ek Murti',
+      ['Supertech Eco Village 1', 'Panchsheel Greens 1', 'Cherry County', 'Stellar One (Phase 1, 2 & 3)', 'Arihant One', 'ATS HomeKraft Happy Trails', 'Eldeco La Vida Bella', 'Imperia H2O Residency']
+    ),
+    sectors: ['Sector 1', 'Sector 2', 'Sector 3', 'Sector 10', 'Sector 12', 'Bisrakh', 'Jalpura', 'Aimnabad', 'Patwari', 'Vaidpura', 'Saini', 'Ecotech 3', 'Milak Lachchhi', 'Achheja', 'Bhanauta', 'Knowledge Park 5'],
     pincode: '201306'
   },
   'noida-extension': {
     name: 'Noida Extension',
-    landmarks: ['Ek Murti Roundabout', 'Gaur City Mall', 'Char Murti Chowk', 'Noida Extension Metro Pillar Area'],
-    societies: ['Ace City', 'Ace Divino', 'Ace Aspire', 'Fusion Homes', 'Mahagun Mywoods', 'Supertech Eco Village 1', 'Supertech Eco Village 2', 'Ajnara Homes', 'Cherry County'],
-    sectors: ['Sector 1', 'Sector 2', 'Sector 3', 'Sector 4', 'Sector 10', 'Sector 16B', 'Sector 16C'],
+    landmarks: ['Ek Murti Roundabout', 'Gaur City Mall', 'Char Murti Chowk', 'Kisan Chowk'],
+    societies: getSocietiesForZoneOrHub(
+      () => true,
+      ['Sam Palm Olympia (Phase 1, 2 & 3)', 'Ajnara Homes', 'Amrapali Dream Valley', 'Stellar One (Phase 1, 2 & 3)', 'Ace City', 'Fusion Homes', 'Mahagun Mywoods', 'Supertech Eco Village 1']
+    ),
+    sectors: ['Sector 1', 'Sector 2', 'Sector 3', 'Sector 4', 'Sector 10', 'Sector 12', 'Sector 16B', 'Sector 16C', 'Bisrakh', 'Shahberi', 'Haibatpur', 'Chipiyana Buzurg', 'Patwari', 'Ithaira'],
     pincode: '201306'
   },
   'greater-noida-west': {
     name: 'Greater Noida West',
-    landmarks: ['Char Murti Chowk', 'Gaur City Mall', 'Ek Murti Chowk', 'Nirala Estate Complex'],
-    societies: ['La Residentia', 'Panchsheel Greens 1', 'Panchsheel Greens 2', 'Spring Meadows', 'Stellar Jeevan', 'RG Luxury Homes', 'Exotica Dreamville', 'Casa Greens'],
-    sectors: ['Sector 1', 'Sector 2', 'Sector 4', 'Sector 10', 'Sector 12', 'Sector 16C', 'Bisrakh'],
+    landmarks: ['Char Murti Chowk', 'Gaur City Mall', 'Ek Murti Chowk', 'Tilpata / Knowledge Park 5 Road'],
+    societies: getSocietiesForZoneOrHub(
+      () => true,
+      ['La Residentia', 'Ajnara Le Garden', 'Amrapali Dream Valley', 'ATS Destinaire', 'ATS HomeKraft Happy Trails', 'Fusion The Brook & Rivulet', 'Imperia H2O Residency', 'VVIP Homes']
+    ),
+    sectors: ['Sector 1', 'Sector 2', 'Sector 3', 'Sector 4', 'Sector 10', 'Sector 12', 'Sector 16B', 'Sector 16C', 'Techzone 4', 'Bisrakh', 'Jalpura', 'Aimnabad', 'Patwari', 'Vaidpura', 'Saini', 'Haibatpur', 'Ithaira', 'Chipiyana Buzurg', 'Shahberi', 'Ecotech 3', 'Milak Lachchhi', 'Achheja', 'Bhanauta'],
     pincode: '201306'
   },
   'indirapuram': {
@@ -135,6 +160,36 @@ const LOCATION_DB: Record<string, LocationMeta> = {
     societies: ['Overseas Apartments', 'Indian Oil Apartments', 'Shakti Apartments', 'Meghdootam Apartments'],
     sectors: ['Sector 62', 'Sector 63', 'Sector 59', 'Sector 61', 'Sector 22', 'Khora Colony'],
     pincode: '201301'
+  },
+  'sector-16b': {
+    name: 'Sector 16B',
+    landmarks: ['Ek Murti Chowk', 'Ajnara Homes Gate', 'Ajnara Le Garden', 'Panchsheel Greens 2 Road', 'Haibatpur Corridor'],
+    societies: getSocietiesForZoneOrHub(
+      (s) => s.hubSlug === 'sector-16b' || s.zone === 'Sector 16B' || s.sector.includes('Sector 16B'),
+      ['Ajnara Homes', 'Ajnara Le Garden', 'RG Luxury Homes (Phase 1 & 2)', 'Shri Radha Sky Gardens', 'Emenox La Solara', 'SKA Divya Towers', 'Supertech Eco Village 2']
+    ),
+    sectors: ['Sector 16B', 'Haibatpur', 'Chipiyana Buzurg', 'Sector 16C', 'Techzone 4', 'Ek Murti Corridor'],
+    pincode: '201306'
+  },
+  'techzone-4': {
+    name: 'Techzone 4',
+    landmarks: ['NX-One Techzone 4', 'Cherry County Crossing', 'Amrapali Dream Valley', 'Patwari Chowk'],
+    societies: getSocietiesForZoneOrHub(
+      (s) => s.hubSlug === 'techzone-4' || s.zone === 'Techzone 4' || s.sector.includes('Techzone 4'),
+      ['Amrapali Dream Valley', 'Amrapali Verona Heights', 'Amrapali Leisure Valley / Eternia Residences', 'Saviour Greenarch', 'NX-One', 'Cherry County', 'CRC Joyous']
+    ),
+    sectors: ['Techzone 4', 'Ithaira', 'Patwari', 'Bisrakh', 'Ecotech 3', 'Sector 16B'],
+    pincode: '201306'
+  },
+  'sector-4': {
+    name: 'Sector 4',
+    landmarks: ['Gaur Saundaryam Gate', 'Char Murti Link Road', 'La Residentia Arcade', 'Boulevard Walk'],
+    societies: getSocietiesForZoneOrHub(
+      (s) => s.sector.includes('Sector 4'),
+      ['Gaur Saundaryam', 'Amrapali Centurian Park Terrace Homes', 'Gaur City Center', 'Boulevard Walk', 'La Residentia']
+    ),
+    sectors: ['Sector 4', 'Sector 2', 'Shahberi', 'Techzone 4', 'Gaur Chowk'],
+    pincode: '201306'
   }
 };
 
@@ -643,6 +698,13 @@ export const generateLocalSchemas = (
     "name": businessConfig.name,
     "image": `${siteDomain}${businessConfig.logoUrl}`,
     "telephone": `+91-${businessConfig.contacts[0]}`,
+    "contactPoint": businessConfig.contacts.map((num) => ({
+      "@type": "ContactPoint",
+      "telephone": `+91-${num}`,
+      "contactType": "customer service",
+      "areaServed": "IN",
+      "availableLanguage": ["en", "hi"]
+    })),
     "email": businessConfig.email,
     "url": siteDomain,
     "priceRange": "₹99 - ₹4999",
@@ -674,20 +736,12 @@ export const generateLocalSchemas = (
       "opens": "08:00",
       "closes": "22:00"
     },
-    "areaServed": [
-      {
-        "@type": "AdministrativeArea",
-        "name": locMeta.name
-      },
-      {
-        "@type": "AdministrativeArea",
-        "name": "Greater Noida West"
-      },
-      {
-        "@type": "AdministrativeArea",
-        "name": "Noida Extension"
-      }
-    ],
+    "areaServed": Array.from(
+      new Set([locMeta.name, 'Greater Noida West', 'Noida Extension', ...locMeta.sectors.slice(0, 6)])
+    ).map((areaName) => ({
+      "@type": "AdministrativeArea",
+      "name": areaName
+    })),
     "aggregateRating": {
       "@type": "AggregateRating",
       "ratingValue": 4.8,
